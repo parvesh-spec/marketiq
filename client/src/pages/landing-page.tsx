@@ -47,11 +47,18 @@ export default function LandingPage() {
 
     if (channelQuery.data) {
       try {
+        console.log('Starting subscribe tracking...');
+        // Wait for tracking to complete
         await trackSubscribe(channelQuery.data.uuid, channelQuery.data.name);
+        console.log('Subscribe tracking completed');
+
+        // Open link in new tab after tracking
+        window.open(link, '_blank', 'noopener,noreferrer');
       } catch (error) {
         console.error('Failed to track subscribe:', error);
+        // Still open the link even if tracking fails
+        window.open(link, '_blank', 'noopener,noreferrer');
       }
-      window.open(link, '_blank', 'noopener,noreferrer');
     }
   }
 
@@ -97,9 +104,9 @@ export default function LandingPage() {
       </div>
 
       <div className="max-w-[500px] w-[90%] mx-auto bg-white p-5 rounded-lg shadow-md mt-4">
-        <img 
-          src={channel.logo} 
-          alt={channel.name} 
+        <img
+          src={channel.logo}
+          alt={channel.name}
           className="rounded-full mt-5 w-[100px] h-[100px] mx-auto"
           loading="eager"
         />

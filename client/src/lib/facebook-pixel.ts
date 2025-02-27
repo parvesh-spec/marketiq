@@ -32,19 +32,34 @@ export function trackViewContent(name: string, uuid: string) {
 
 // Track Contact event when user clicks telegram link
 export async function trackSubscribe(channelUuid: string, channelName: string) {
-  if (typeof window === 'undefined' || !window.fbq) return;
+  if (typeof window === 'undefined' || !window.fbq) {
+    console.error('Facebook Pixel not available');
+    return;
+  }
 
-  // Client-side tracking
-  window.fbq('track', 'Contact', {
-    content_name: channelName,
-    content_type: 'channel',
-    content_ids: [channelUuid]
-  });
+  try {
+    // Client-side tracking with more detailed parameters
+    window.fbq('track', 'Contact', {
+      content_name: channelName,
+      content_type: 'channel',
+      content_ids: [channelUuid],
+      currency: 'USD',
+      value: 0.00,
+      content_category: 'Telegram Channel'
+    });
 
-  // Server-side tracking
-  await fetch(`/api/channels/${channelUuid}/track-subscribe`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    credentials: 'include'
-  });
+    // Server-side tracking
+    await fetch(`/api/channels/${channelUuid}/track-subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include'
+    });
+
+    console.log('Successfully tracked subscribe event', {
+      channelName,
+      channelUuid
+    });
+  } catch (error) {
+    console.error('Failed to track subscribe:', error);
+  }
 }
