@@ -6,146 +6,149 @@ declare global {
   }
 }
 
+// Global state to track pixel initialization
 let pixelInitialized = false;
 
-// Check if Facebook Pixel is available and working
+// Global function to check fbq availability
 function isFbqAvailable(): boolean {
-  return typeof window !== "undefined" && typeof window.fbq === "function";
+  return typeof window !== "undefined" && window.fbq && typeof window.fbq === "function";
 }
 
-// Load Facebook Pixel script with better error handling
-function loadFacebookScript(): Promise<void> {
-  console.log("📊 Loading Facebook Pixel script...");
-
+// Load Facebook Pixel base code
+async function loadFacebookPixelScript(): Promise<void> {
   return new Promise((resolve, reject) => {
-    if (isFbqAvailable()) {
-      console.log("✅ Facebook Pixel already loaded");
-      resolve();
-      return;
-    }
-
     try {
-      const script = document.createElement("script");
-      script.innerHTML = `
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window,document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-      `;
+      // Check if script already exists
+      if (document.getElementById('facebook-pixel')) {
+        console.log('Facebook Pixel script already exists');
+        resolve();
+        return;
+      }
 
-      // Check if script loads successfully
+      // Create new script element
+      const script = document.createElement('script');
+      script.id = 'facebook-pixel';
+      script.async = true;
+      script.src = 'https://connect.facebook.net/en_US/fbevents.js';
+
+      // Handle script load success
       script.onload = () => {
-        if (isFbqAvailable()) {
-          console.log("✅ Facebook Pixel script loaded successfully");
-          resolve();
-        } else {
-          const error = new Error(
-            "Facebook Pixel script loaded but fbq is not available",
-          );
-          console.error("❌", error);
-          reject(error);
+        console.log('Facebook Pixel script loaded successfully');
+        // Initialize fbq if not already done
+        if (typeof window.fbq === 'undefined') {
+          window.fbq = function(...args: any[]) {
+            if (!window.fbq.callMethod) {
+              window.fbq.queue.push(args);
+            } else {
+              window.fbq.callMethod.apply(window.fbq, args);
+            }
+          };
+          window.fbq.loaded = true;
+          window.fbq.version = '2.0';
+          window.fbq.queue = [];
         }
+        resolve();
       };
 
+      // Handle script load error
       script.onerror = (error) => {
-        console.error("❌ Failed to load Facebook Pixel script:", error);
+        console.error('Failed to load Facebook Pixel script:', error);
         reject(error);
       };
 
+      // Add script to head
       document.head.appendChild(script);
+
     } catch (error) {
-      console.error("❌ Error while loading Facebook Pixel script:", error);
+      console.error('Error in loadFacebookPixelScript:', error);
       reject(error);
     }
   });
 }
 
-// Initialize Facebook Pixel with retry mechanism
+// Initialize Facebook Pixel
 export async function initFacebookPixel(pixelId: string): Promise<void> {
-  if (!pixelId) {
-    console.error("❌ No pixel ID provided");
-    return;
-  }
-
-  console.log(`📊 Initializing Facebook Pixel ID: ${pixelId}`);
-
   try {
-    await loadFacebookScript();
+    console.log(`Initializing Facebook Pixel ID: ${pixelId}`);
 
-    if (!isFbqAvailable()) {
-      throw new Error("Facebook Pixel script not loaded properly");
+    // Load script if not already loaded
+    await loadFacebookPixelScript();
+
+    // Wait for fbq to be available
+    let retries = 0;
+    while (!isFbqAvailable() && retries < 10) {
+      await new Promise(resolve => setTimeout(resolve, 100));
+      retries++;
     }
 
-    window.fbq("init", pixelId);
-    console.log(`✅ Pixel ${pixelId} initialized successfully`);
+    if (!isFbqAvailable()) {
+      throw new Error('Facebook Pixel not available after initialization');
+    }
 
-    // Track initial PageView
-    window.fbq("track", "PageView");
-    console.log("✅ PageView event tracked");
-
+    // Initialize the pixel
+    window.fbq('init', pixelId);
+    console.log(`Pixel ${pixelId} initialized successfully`);
     pixelInitialized = true;
+
   } catch (error) {
-    console.error("❌ Error initializing Facebook Pixel:", error);
+    console.error('Error initializing Facebook Pixel:', error);
     throw error;
   }
 }
 
-// Verify event tracking
-function verifyEventTracking(eventName: string, params?: any): boolean {
+// Verify event can be tracked
+function verifyTracking(eventName: string): boolean {
   if (!isFbqAvailable()) {
-    console.error(`❌ Cannot track ${eventName}: Facebook Pixel not available`);
+    console.error(`Cannot track ${eventName}: Facebook Pixel not available`);
     return false;
   }
-
   if (!pixelInitialized) {
-    console.error(`❌ Cannot track ${eventName}: Pixel not initialized`);
+    console.error(`Cannot track ${eventName}: Pixel not initialized`);
     return false;
   }
-
   return true;
 }
 
-// Track Contact event with verification
-export function trackContact(name: string, uuid: string): boolean {
-  console.log(`📊 Attempting to track Contact event for: ${name}`);
+// Track PageView event
+export function trackPageView(): void {
+  if (!verifyTracking('PageView')) return;
 
-  if (!verifyEventTracking("Contact")) {
-    console.error("❌ Event tracking verification failed");
-    return false;
+  try {
+    window.fbq('track', 'PageView');
+    console.log('PageView event tracked successfully');
+  } catch (error) {
+    console.error('Error tracking PageView:', error);
   }
+}
+
+// Track Contact event
+export function trackContact(name: string, uuid: string): boolean {
+  if (!verifyTracking('Contact')) return false;
 
   try {
     const params = {
       content_name: name,
-      content_type: "channel",
-      content_ids: [uuid],
+      content_type: 'channel',
+      content_ids: [uuid]
     };
-
-    console.log("Tracking Contact event with params:", params);
-    window.fbq("track", "Contact", params);
-    console.log("✅ Contact event tracked successfully");
+    window.fbq('track', 'Contact', params);
+    console.log('Contact event tracked successfully:', params);
     return true;
   } catch (error) {
-    console.error("❌ Error tracking Contact event:", error);
+    console.error('Error tracking Contact event:', error);
     return false;
   }
 }
 
-// Track server-side event with better error handling
+// Track server-side events
 export async function trackServerSide(uuid: string): Promise<Response> {
-  console.log("📊 Sending server-side tracking request for:", uuid);
+  console.log('Sending server-side tracking request for:', uuid);
 
   try {
     const response = await fetch(`/api/channels/${uuid}/track-subscribe`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include'
     });
 
     if (!response.ok) {
@@ -154,25 +157,20 @@ export async function trackServerSide(uuid: string): Promise<Response> {
     }
 
     const result = await response.json();
-    console.log("✅ Server-side tracking successful:", result);
+    console.log('Server-side tracking successful:', result);
     return response;
   } catch (error) {
-    console.error("❌ Server-side tracking failed:", error);
+    console.error('Server-side tracking failed:', error);
     throw error;
   }
 }
 
-// Track PageView event with verification
-export function trackPageView() {
-  if (verifyEventTracking("PageView")) {
-    console.log("Tracking PageView event");
-    window.fbq("track", "PageView");
-  }
-}
+// Export trackServerSide as trackSubscribe for backward compatibility
+export { trackServerSide as trackSubscribe };
 
 // Track ViewContent event with verification
 export function trackViewContent(name: string, uuid: string) {
-  if (verifyEventTracking("ViewContent")) {
+  if (verifyTracking("ViewContent")) {
     const params = {
       content_name: name,
       content_type: "channel",
@@ -183,6 +181,3 @@ export function trackViewContent(name: string, uuid: string) {
     window.fbq("track", "ViewContent", params);
   }
 }
-
-// Renamed function for consistency
-export { trackServerSide as trackSubscribe };

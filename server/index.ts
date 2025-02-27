@@ -43,7 +43,9 @@ app.use((req, res, next) => {
   next();
 });
 
-async function startServer(): Promise<void> {
+let server: any = null;
+
+async function startServer(retryCount = 0): Promise<void> {
   try {
     log(`Starting server setup on port 5000...`);
 
@@ -57,7 +59,7 @@ async function startServer(): Promise<void> {
       log(error.stack || 'No stack trace available');
     });
 
-    const server = await registerRoutes(app);
+    server = await registerRoutes(app);
     log("Routes registered successfully");
 
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
@@ -65,7 +67,6 @@ async function startServer(): Promise<void> {
       const message = err.message || "Internal Server Error";
       res.status(status).json({ message });
       log(`Error middleware caught: ${err.message}`);
-      throw err;
     });
 
     if (app.get("env") === "development") {
@@ -74,6 +75,11 @@ async function startServer(): Promise<void> {
     } else {
       log("Setting up static serving for production");
       serveStatic(app);
+    }
+
+    // Cleanup any existing connections before starting
+    if (server && server.listening) {
+      await new Promise((resolve) => server.close(resolve));
     }
 
     const PORT = 5000;
@@ -86,11 +92,22 @@ async function startServer(): Promise<void> {
 
     // Handle server errors
     server.on('error', (error: any) => {
-      log(`Server error: ${error.message}`);
       if (error.code === 'EADDRINUSE') {
-        log(`Error: Port ${PORT} is already in use`);
+        log(`Port ${PORT} is in use, attempting cleanup...`);
+
+        // Try to recover port and retry
+        if (retryCount < 3) {
+          setTimeout(() => {
+            startServer(retryCount + 1);
+          }, 1000);
+        } else {
+          log(`Failed to start server after ${retryCount} retries`);
+          process.exit(1);
+        }
+      } else {
+        log(`Server error: ${error.message}`);
+        process.exit(1);
       }
-      process.exit(1);
     });
 
   } catch (error) {
@@ -101,6 +118,15 @@ async function startServer(): Promise<void> {
     process.exit(1);
   }
 }
+
+// Graceful shutdown
+process.on('SIGTERM', async () => {
+  log('SIGTERM received, shutting down gracefully...');
+  if (server) {
+    await new Promise((resolve) => server.close(resolve));
+  }
+  process.exit(0);
+});
 
 // Start server on fixed port 5000
 startServer();

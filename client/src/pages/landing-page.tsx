@@ -3,7 +3,6 @@ import { useParams } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect, useCallback } from "react";
-import { initFacebookPixel, trackContact, trackServerSide } from "@/lib/facebook-pixel";
 
 declare global {
   interface Window {
@@ -15,98 +14,114 @@ export default function LandingPage() {
   const { uuid } = useParams();
   const channelQuery = useQuery<Channel>({
     queryKey: [`/api/channels/${uuid}`],
-    staleTime: 300000, // Cache for 5 minutes
-    gcTime: 3600000, // Keep in cache for 1 hour
+    staleTime: 300000,
+    gcTime: 3600000,
   });
 
-  // Initialize Facebook Pixel
+  // Load Facebook Pixel
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    console.log('=== Facebook Pixel Setup ===');
+    try {
+      // Add noscript fallback first
+      const noscript = document.createElement('noscript');
+      const img = document.createElement('img');
+      img.height = 1;
+      img.width = 1;
+      img.style.display = 'none';
+      img.src = `https://www.facebook.com/tr?id=520700944254644&ev=PageView&noscript=1`;
+      noscript.appendChild(img);
+      document.body.appendChild(noscript);
 
-    const setupPixel = async () => {
-      try {
-        // Initialize default pixel first
-        await initFacebookPixel('520700944254644');
-        console.log('✅ Default pixel initialized');
+      // Add Facebook base code
+      const script = document.createElement('script');
+      script.innerHTML = `
+        !function(f,b,e,v,n,t,s) {
+          if(f.fbq)return;
+          n=f.fbq=function(){n.callMethod? n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+          if(!f._fbq)f._fbq=n;
+          n.push=n;n.loaded=!0;n.version='2.0';
+          n.queue=[];t=b.createElement(e);t.async=!0;
+          t.src=v;s=b.getElementsByTagName(e)[0];
+          s.parentNode.insertBefore(t,s)
+        }(window, document,'script', 'https://connect.facebook.net/en_US/fbevents.js');
+      `;
+      document.head.appendChild(script);
 
-        // Initialize custom pixel if available
-        if (channelQuery.data?.customPixelId) {
-          console.log('📊 Setting up custom pixel:', channelQuery.data.customPixelId);
-          await initFacebookPixel(channelQuery.data.customPixelId);
-          console.log('✅ Custom pixel initialized');
+      // Initialize after script loads
+      script.onload = () => {
+        if (window.fbq) {
+          // Initialize default pixel
+          window.fbq('init', '520700944254644');
+          window.fbq('track', 'PageView');
+
+          // Initialize custom pixel if available
+          if (channelQuery.data.customPixelId) {
+            window.fbq('init', channelQuery.data.customPixelId);
+            window.fbq('track', 'PageView');
+          }
+
+          // Track ViewContent
+          window.fbq('track', 'ViewContent', {
+            content_name: channelQuery.data.name,
+            content_type: 'channel',
+            content_ids: [channelQuery.data.uuid]
+          });
         }
-      } catch (error) {
-        console.error('❌ Error in pixel setup:', error);
+      };
+
+      // Setup countdown
+      const countdownElement = document.getElementById("countdown");
+      let countdownTime = 10;
+
+      function updateCountdown() {
+        if (!countdownElement) return;
+        countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
+        if (countdownTime > 0) {
+          countdownTime--;
+          setTimeout(updateCountdown, 1000);
+        }
       }
-    };
 
-    setupPixel();
-
-    // Setup countdown
-    const countdownElement = document.getElementById("countdown");
-    let countdownTime = 10;
-
-    function updateCountdown() {
-      if (!countdownElement) return;
-      countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
-      if (countdownTime > 0) {
-        countdownTime--;
-        setTimeout(updateCountdown, 1000);
-      }
+      updateCountdown();
+    } catch (error) {
+      console.error('Error setting up Facebook Pixel:', error);
     }
-
-    updateCountdown();
   }, [channelQuery.data]);
 
+  // Handle Telegram click
   const handleTelegramClick = useCallback(async (
     event: React.MouseEvent<HTMLAnchorElement>
   ) => {
     event.preventDefault();
     const link = event.currentTarget.href;
 
-    if (!channelQuery.data) {
-      console.warn('❌ No channel data available for tracking');
+    if (!channelQuery.data || !window.fbq) {
       window.open(link, '_blank', 'noopener,noreferrer');
       return;
     }
 
-    console.log('=== Processing Telegram Click ===');
-    console.log('Channel Data:', channelQuery.data);
-
     try {
       // Track client-side Contact event
-      console.log('Attempting to track Contact event...');
-      const contactTracked = trackContact(
-        channelQuery.data.name, 
-        channelQuery.data.uuid
-      );
-
-      if (contactTracked) {
-        console.log('✅ Contact event tracked successfully');
-      } else {
-        console.warn('❌ Contact event tracking failed');
-      }
+      window.fbq('track', 'Contact', {
+        content_name: channelQuery.data.name,
+        content_type: 'channel',
+        content_ids: [channelQuery.data.uuid]
+      });
 
       // Track server-side event
-      console.log('Attempting to track server-side event...');
-      const serverResponse = await trackServerSide(channelQuery.data.uuid);
-      const result = await serverResponse.json();
-      console.log('✅ Tracking complete:', result);
+      await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+      });
 
-      // Only delay if tracking was successful
-      if (contactTracked) {
-        setTimeout(() => {
-          window.open(link, '_blank', 'noopener,noreferrer');
-        }, 500);
-      } else {
-        // Open immediately if tracking failed
+      // Open link after tracking
+      setTimeout(() => {
         window.open(link, '_blank', 'noopener,noreferrer');
-      }
+      }, 500);
     } catch (error) {
-      console.error('❌ Error during tracking:', error);
-      // Ensure link still opens if tracking fails
+      console.error('Error tracking click:', error);
       window.open(link, '_blank', 'noopener,noreferrer');
     }
   }, [channelQuery.data]);
@@ -172,15 +187,6 @@ export default function LandingPage() {
           If you have Telegram you can view and join {channel.name} right away.
         </p>
       </div>
-
-      <noscript>
-        <img
-          height="1"
-          width="1"
-          style={{ display: "none" }}
-          src={`https://www.facebook.com/tr?id=${channel.customPixelId || '520700944254644'}&ev=PageView&noscript=1`}
-        />
-      </noscript>
     </div>
   );
 }
