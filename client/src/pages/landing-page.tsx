@@ -1,9 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "wouter";
+import { useParams, Link } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { initFacebookPixel, trackPageView, trackSubscribe } from "@/lib/facebook-pixel";
+import { Button } from "@/components/ui/button";
 
 declare global {
   interface Window {
@@ -83,7 +84,19 @@ export default function LandingPage() {
   }
 
   if (!channelQuery.data) {
-    return <div>Channel not found</div>;
+    return (
+      <div className="min-h-screen bg-[#f8f9fa] font-sans">
+        <div className="container mx-auto px-4 py-16 text-center">
+          <h1 className="text-3xl font-bold text-gray-800 mb-4">Channel Not Found</h1>
+          <p className="text-gray-600 mb-8">The channel you're looking for doesn't exist or has been removed.</p>
+          <Link href="/">
+            <Button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-full">
+              Create Your Own Landing Page
+            </Button>
+          </Link>
+        </div>
+      </div>
+    );
   }
 
   const channel = channelQuery.data;
@@ -135,6 +148,17 @@ export default function LandingPage() {
         <p className="text-gray-600 text-sm mt-5">
           If you have Telegram you can view and join {channel.name} right away.
         </p>
+      </div>
+
+      {/* Create Your Own Landing Page CTA */}
+      <div className="max-w-[500px] w-[90%] mx-auto mt-8 mb-12 bg-gradient-to-r from-blue-600 to-blue-500 p-6 rounded-lg shadow-lg text-white">
+        <h2 className="text-2xl font-bold mb-3">Want Your Own Landing Page?</h2>
+        <p className="mb-4">Create professional landing pages for your Telegram channels in minutes.</p>
+        <Link href="/">
+          <Button className="bg-white text-blue-600 hover:bg-blue-50 font-semibold py-2 px-6 rounded-full transition-all duration-200 transform hover:scale-105">
+            Create Your Landing Page
+          </Button>
+        </Link>
       </div>
 
       <noscript>
