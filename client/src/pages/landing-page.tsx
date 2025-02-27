@@ -2,30 +2,24 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
-import { useEffect, useCallback } from "react";
-import { initFacebookPixel, trackPageView, trackViewContent, trackSubscribe } from "@/lib/facebook-pixel";
+import { useEffect } from "react";
+import { initFacebookPixel, trackViewContent, trackSubscribe } from "@/lib/facebook-pixel";
 import { Button } from "@/components/ui/button";
-
-const DEFAULT_PIXEL_ID = '520700944254644';
 
 export default function LandingPage() {
   const { uuid } = useParams();
   const channelQuery = useQuery<Channel>({
     queryKey: [`/api/channels/${uuid}`],
-    staleTime: 300000, // Cache for 5 minutes
-    gcTime: 3600000, // Keep in cache for 1 hour
+    staleTime: 300000,
+    gcTime: 3600000,
   });
 
-  // Initialize Facebook Pixel only once when data is available
+  // Initialize Facebook Pixel and track initial events
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    // Get pixel ID and initialize
-    const pixelId = channelQuery.data.customPixelId || DEFAULT_PIXEL_ID;
+    const pixelId = channelQuery.data.customPixelId || '520700944254644';
     initFacebookPixel(pixelId);
-    trackPageView(); // Track PageView on component mount
-
-    // Track ViewContent after initialization
     trackViewContent(channelQuery.data.name, channelQuery.data.uuid);
 
     // Setup countdown
@@ -44,22 +38,19 @@ export default function LandingPage() {
     updateCountdown();
   }, [channelQuery.data]);
 
-  // Handle Telegram link click with tracking
-  const handleTelegramClick = useCallback(async (event: React.MouseEvent<HTMLAnchorElement>) => {
+  async function handleTelegramClick(event: React.MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     const link = event.currentTarget.href;
 
     if (channelQuery.data) {
       try {
         await trackSubscribe(channelQuery.data.uuid, channelQuery.data.name);
-        window.open(link, '_blank', 'noopener,noreferrer');
       } catch (error) {
-        console.error('Error tracking subscribe event:', error);
-        // Still open the link even if tracking fails
-        window.open(link, '_blank', 'noopener,noreferrer');
+        console.error('Failed to track subscribe:', error);
       }
+      window.open(link, '_blank', 'noopener,noreferrer');
     }
-  }, [channelQuery.data]);
+  }
 
   if (channelQuery.isLoading) {
     return (
@@ -74,7 +65,7 @@ export default function LandingPage() {
       <div className="min-h-screen bg-[#f8f9fa] font-sans">
         <div className="container mx-auto px-4 py-16 text-center">
           <h1 className="text-3xl font-bold text-gray-800 mb-4">Channel Not Found</h1>
-          <p className="text-gray-600 mb-8">The channel you're looking for doesn't exist or has been removed.</p>
+          <p className="text-gray-600 mb-8">This channel doesn't exist or has been removed.</p>
           <Link href="/">
             <Button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-full">
               Create Your Own Landing Page
@@ -91,16 +82,14 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#f8f9fa] font-sans text-center">
       <div className="bg-[#00AEEF] text-white p-3">
         Don't have{" "}
-        <strong>
-          <a
-            href="https://web.telegram.org/k/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-white"
-          >
-            Telegram
-          </a>
-        </strong>{" "}
+        <a
+          href="https://web.telegram.org/k/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-white"
+        >
+          <strong>Telegram</strong>
+        </a>{" "}
         yet? Try it now!
       </div>
 
@@ -110,11 +99,8 @@ export default function LandingPage() {
           alt={channel.name} 
           className="rounded-full mt-5 w-[100px] h-[100px] mx-auto"
           loading="eager"
-          decoding="async"
         />
-        <h1 className="text-2xl font-bold mt-4">
-          {channel.name}
-        </h1>
+        <h1 className="text-2xl font-bold mt-4">{channel.name}</h1>
         <p className="mt-0 text-gray-500">
           <small>{channel.subscribers} subscribers</small>
         </p>
@@ -135,7 +121,6 @@ export default function LandingPage() {
         </p>
       </div>
 
-      {/* Create Your Own Landing Page CTA */}
       <div className="max-w-[500px] w-[90%] mx-auto mt-8 mb-12 bg-gradient-to-r from-blue-600 to-blue-500 p-6 rounded-lg shadow-lg text-white">
         <h2 className="text-2xl font-bold mb-3">Want Your Own Landing Page?</h2>
         <p className="mb-4">Create professional landing pages for your Telegram channels in minutes.</p>
@@ -145,16 +130,6 @@ export default function LandingPage() {
           </Button>
         </Link>
       </div>
-
-      {/* Noscript Facebook Pixel */}
-      <noscript>
-        <img
-          height="1"
-          width="1"
-          style={{ display: "none" }}
-          src={`https://www.facebook.com/tr?id=${channel.customPixelId || DEFAULT_PIXEL_ID}&ev=PageView&noscript=1`}
-        />
-      </noscript>
     </div>
   );
 }
