@@ -11,7 +11,7 @@ declare global {
   }
 }
 
-// Initialize Facebook Pixel if provided a custom pixel ID
+// Initialize Facebook Pixel
 export function initFacebookPixel(pixelId: string) {
   if (typeof window === 'undefined' || !window.fbq) {
     console.error('Facebook Pixel not available');
@@ -19,32 +19,16 @@ export function initFacebookPixel(pixelId: string) {
   }
 
   try {
-    // Only initialize if it's a custom pixel ID
-    if (pixelId !== '520700944254644') {
-      console.log('Initializing custom pixel:', pixelId);
-      window.fbq('init', pixelId);
-    }
+    // Initialize pixel
+    window.fbq('init', pixelId);
+    window.fbq('track', 'PageView');
   } catch (error) {
     console.error('Error initializing Facebook Pixel:', error);
   }
 }
 
-// Track PageView event
-export function trackPageView() {
-  if (typeof window === 'undefined' || !window.fbq) {
-    console.error('Facebook Pixel not available');
-    return;
-  }
-
-  try {
-    window.fbq('track', 'PageView');
-  } catch (error) {
-    console.error('Error tracking PageView:', error);
-  }
-}
-
 // Track ViewContent event
-export function trackViewContent(name: string, uuid: string) {
+export function trackViewContent(name: string) {
   if (typeof window === 'undefined' || !window.fbq) {
     console.error('Facebook Pixel not available');
     return;
@@ -53,9 +37,7 @@ export function trackViewContent(name: string, uuid: string) {
   try {
     window.fbq('track', 'ViewContent', {
       content_name: name,
-      content_type: 'channel',
-      content_ids: [uuid],
-      content_category: 'Telegram Channel'
+      content_type: 'channel'
     });
   } catch (error) {
     console.error('Error tracking ViewContent:', error);
@@ -63,29 +45,18 @@ export function trackViewContent(name: string, uuid: string) {
 }
 
 // Track Contact event when user clicks telegram link
-export async function trackSubscribe(channelUuid: string) {
+export async function trackContact(channelName: string) {
   if (typeof window === 'undefined' || !window.fbq) {
     console.error('Facebook Pixel not available');
     return;
   }
 
   try {
-    // Server-side tracking
-    const response = await fetch(`/api/channels/${channelUuid}/track-subscribe`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include'
-    });
-
-    if (!response.ok) {
-      throw new Error(`Server tracking failed: ${response.statusText}`);
-    }
-
-    console.log('Successfully tracked subscribe event', {
-      channelUuid
+    window.fbq('track', 'Contact', {
+      content_name: channelName,
+      content_type: 'channel'
     });
   } catch (error) {
-    console.error('Failed to track subscribe:', error);
-    throw error;
+    console.error('Error tracking Contact:', error);
   }
 }

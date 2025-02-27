@@ -218,7 +218,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         body: JSON.stringify({
           data: [{
-            event_name: 'Lead',
+            event_name: 'Contact',  // Changed from 'Lead' to 'Contact'
             event_time: Math.floor(Date.now() / 1000),
             action_source: 'website',
             event_source_url: referer,
