@@ -3,7 +3,7 @@ import { useParams } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
-import { Button } from "@/components/ui/button";
+import { initFacebookPixel, trackPageView, trackSubscribe } from "@/lib/facebook-pixel";
 
 declare global {
   interface Window {
@@ -15,8 +15,8 @@ export default function LandingPage() {
   const { uuid } = useParams();
   const channelQuery = useQuery<Channel>({
     queryKey: [`/api/channels/${uuid}`],
-    staleTime: 300000,
-    gcTime: 3600000,
+    staleTime: 300000, // Cache for 5 minutes
+    gcTime: 3600000, // Keep in cache for 1 hour
   });
 
   useEffect(() => {
@@ -43,7 +43,8 @@ export default function LandingPage() {
       // Track ViewContent
       fbq('track', 'ViewContent', {
         content_name: '${channelQuery.data.name}',
-        content_type: 'channel'
+        content_type: 'channel',
+        content_ids: ['${channelQuery.data.uuid}']
       });
     `;
     document.head.appendChild(script);
@@ -64,37 +65,28 @@ export default function LandingPage() {
     updateCountdown();
   }, [channelQuery.data]);
 
-  async function handleTelegramClick(event: React.MouseEvent<HTMLAnchorElement>) {
+  async function handleTelegramClick(
+    event: React.MouseEvent<HTMLAnchorElement>,
+  ) {
     event.preventDefault();
     const link = event.currentTarget.href;
 
-    if (!channelQuery.data) return;
-
     try {
-      // Track Contact event
-      if (window.fbq) {
-        window.fbq('track', 'Contact', {
+      if (window.fbq && channelQuery.data) {
+        window.fbq("track", "Contact", {
           content_name: channelQuery.data.name,
-          content_type: 'channel'
+          content_type: 'channel',
+          content_ids: [channelQuery.data.uuid]
         });
       }
-
-      // Server-side tracking
-      await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include'
-      });
-
-      // Open link after tracking
-      setTimeout(() => {
-        window.open(link, '_blank', 'noopener,noreferrer');
-      }, 500);
+      await trackSubscribe(uuid!);
     } catch (error) {
-      console.error('Error tracking contact:', error);
-      // If tracking fails, still open the link
-      window.open(link, '_blank', 'noopener,noreferrer');
+      console.error("Failed to track event:", error);
     }
+
+    setTimeout(() => {
+      window.open(link, '_blank', 'noopener,noreferrer');
+    }, 500);
   }
 
   if (channelQuery.isLoading) {
@@ -106,14 +98,7 @@ export default function LandingPage() {
   }
 
   if (!channelQuery.data) {
-    return (
-      <div className="min-h-screen bg-[#f8f9fa] font-sans">
-        <div className="container mx-auto px-4 py-16 text-center">
-          <h1 className="text-3xl font-bold text-gray-800 mb-4">Channel Not Found</h1>
-          <p className="text-gray-600 mb-8">This channel doesn't exist or has been removed.</p>
-        </div>
-      </div>
-    );
+    return <div>Channel not found</div>;
   }
 
   const channel = channelQuery.data;
@@ -122,25 +107,30 @@ export default function LandingPage() {
     <div className="min-h-screen bg-[#f8f9fa] font-sans text-center">
       <div className="bg-[#00AEEF] text-white p-3">
         Don't have{" "}
-        <a
-          href="https://web.telegram.org/k/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-white font-bold"
-        >
-          Telegram
-        </a>{" "}
+        <strong>
+          <a
+            href="https://web.telegram.org/k/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-white"
+          >
+            Telegram
+          </a>
+        </strong>{" "}
         yet? Try it now!
       </div>
 
       <div className="max-w-[500px] w-[90%] mx-auto bg-white p-5 rounded-lg shadow-md mt-4">
-        <img
-          src={channel.logo}
-          alt={channel.name}
+        <img 
+          src={channel.logo} 
+          alt={channel.name} 
           className="rounded-full mt-5 w-[100px] h-[100px] mx-auto"
           loading="eager"
+          decoding="async"
         />
-        <h1 className="text-2xl font-bold mt-4">{channel.name}</h1>
+        <h1 className="text-2xl font-bold mt-4">
+          {channel.name}
+        </h1>
         <p className="mt-0 text-gray-500">
           <small>{channel.subscribers} subscribers</small>
         </p>
@@ -161,7 +151,6 @@ export default function LandingPage() {
         </p>
       </div>
 
-      {/* Add noscript fallback */}
       <noscript>
         <img
           height="1"
