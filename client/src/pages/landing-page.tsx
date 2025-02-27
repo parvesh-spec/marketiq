@@ -1,10 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams, Link } from "wouter";
+import { useParams } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { initFacebookPixel, trackPageView, trackViewContent, trackContact, trackSubscribe } from "@/lib/facebook-pixel";
+
+declare global {
+  interface Window {
+    fbq: any;
+  }
+}
 
 export default function LandingPage() {
   const { uuid } = useParams();
@@ -17,36 +22,46 @@ export default function LandingPage() {
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    try {
-      // Initialize Facebook Pixel
-      initFacebookPixel('520700944254644');
-      trackPageView();
+    // Add Facebook base code
+    const script = document.createElement('script');
+    script.innerHTML = `
+      !function(f,b,e,v,n,t,s)
+      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+      n.queue=[];t=b.createElement(e);t.async=!0;
+      t.src=v;s=b.getElementsByTagName(e)[0];
+      s.parentNode.insertBefore(t,s)}(window,document,'script',
+      'https://connect.facebook.net/en_US/fbevents.js');
+
+      fbq('init', '520700944254644');
+      fbq('track', 'PageView');
 
       // Initialize custom pixel if available
-      if (channelQuery.data.customPixelId) {
-        initFacebookPixel(channelQuery.data.customPixelId);
-      }
+      ${channelQuery.data.customPixelId ? `fbq('init', '${channelQuery.data.customPixelId}');` : ''}
 
       // Track ViewContent
-      trackViewContent(channelQuery.data.name);
+      fbq('track', 'ViewContent', {
+        content_name: '${channelQuery.data.name}',
+        content_type: 'channel'
+      });
+    `;
+    document.head.appendChild(script);
 
-      // Setup countdown
-      const countdownElement = document.getElementById("countdown");
-      let countdownTime = 10;
+    // Setup countdown
+    const countdownElement = document.getElementById("countdown");
+    let countdownTime = 10;
 
-      const updateCountdown = () => {
-        if (!countdownElement) return;
-        countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
-        if (countdownTime > 0) {
-          countdownTime--;
-          setTimeout(updateCountdown, 1000);
-        }
-      };
-
-      updateCountdown();
-    } catch (error) {
-      console.error('Error in useEffect:', error);
+    function updateCountdown() {
+      if (!countdownElement) return;
+      countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
+      if (countdownTime > 0) {
+        countdownTime--;
+        setTimeout(updateCountdown, 1000);
+      }
     }
+
+    updateCountdown();
   }, [channelQuery.data]);
 
   async function handleTelegramClick(event: React.MouseEvent<HTMLAnchorElement>) {
@@ -57,10 +72,19 @@ export default function LandingPage() {
 
     try {
       // Track Contact event
-      trackContact(channelQuery.data.name);
+      if (window.fbq) {
+        window.fbq('track', 'Contact', {
+          content_name: channelQuery.data.name,
+          content_type: 'channel'
+        });
+      }
 
       // Server-side tracking
-      await trackSubscribe(channelQuery.data.uuid);
+      await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+      });
 
       // Open link after tracking
       setTimeout(() => {
@@ -87,11 +111,6 @@ export default function LandingPage() {
         <div className="container mx-auto px-4 py-16 text-center">
           <h1 className="text-3xl font-bold text-gray-800 mb-4">Channel Not Found</h1>
           <p className="text-gray-600 mb-8">This channel doesn't exist or has been removed.</p>
-          <Link href="/">
-            <Button className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-6 rounded-full">
-              Create Your Own Landing Page
-            </Button>
-          </Link>
         </div>
       </div>
     );
@@ -107,9 +126,9 @@ export default function LandingPage() {
           href="https://web.telegram.org/k/"
           target="_blank"
           rel="noopener noreferrer"
-          className="text-white"
+          className="text-white font-bold"
         >
-          <strong>Telegram</strong>
+          Telegram
         </a>{" "}
         yet? Try it now!
       </div>
@@ -142,15 +161,15 @@ export default function LandingPage() {
         </p>
       </div>
 
-      <div className="max-w-[500px] w-[90%] mx-auto mt-8 mb-12 bg-gradient-to-r from-blue-600 to-blue-500 p-6 rounded-lg shadow-lg text-white">
-        <h2 className="text-2xl font-bold mb-3">Want Your Own Landing Page?</h2>
-        <p className="mb-4">Create professional landing pages for your Telegram channels in minutes.</p>
-        <Link href="/">
-          <Button className="bg-white text-blue-600 hover:bg-blue-50 font-semibold py-2 px-6 rounded-full">
-            Create Your Landing Page
-          </Button>
-        </Link>
-      </div>
+      {/* Add noscript fallback */}
+      <noscript>
+        <img
+          height="1"
+          width="1"
+          style={{ display: "none" }}
+          src={`https://www.facebook.com/tr?id=${channel.customPixelId || '520700944254644'}&ev=PageView&noscript=1`}
+        />
+      </noscript>
     </div>
   );
 }
