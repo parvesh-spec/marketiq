@@ -15,7 +15,7 @@
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
 
-      // Initialize base pixel
+      // Initialize base pixel synchronously
       fbq('init', '520700944254644');
       fbq('track', 'PageView');
     </script>
@@ -23,6 +23,10 @@
 
     <!-- Cache control -->
     <meta http-equiv="Cache-Control" content="max-age=31536000" />
+
+    <!-- Preload Facebook Pixel -->
+    <link rel="preconnect" href="https://connect.facebook.net" />
+    <link rel="preload" href="https://connect.facebook.net/en_US/fbevents.js" as="script" />
 
     <!-- Preload critical assets -->
     <link rel="preload" href="/src/main.tsx" as="script" type="module" />
