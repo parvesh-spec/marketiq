@@ -184,7 +184,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'Channel not found' });
       }
 
-      // Default pixel ID and access token
+      // Default pixel ID and access token that were working before
       const defaultPixelId = '520700944254644';
       const defaultAccessToken = 'EAAPoZCvDqZC9QBO1NQZA2uVe8hDUXSWw6WtgW7qmJYgvQafzjXhWUvlSZBZCY65mgTR2Xw6XZCtSMfVhj5Q0IVNP2Hj8x5Mn1WrZCwZBjUuFNkYvjJULZBPnYWRvA3XKYnuKDtlGVZCU5YCZC09ZAZCxZA3yg7QTGMP1T1hPJxBo6y';
 
