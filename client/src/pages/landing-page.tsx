@@ -14,13 +14,25 @@ export default function LandingPage() {
     gcTime: 3600000,
   });
 
-  // Initialize Facebook Pixel and track initial events
+  // Initialize Facebook Pixel and track events
   useEffect(() => {
-    if (!channelQuery.data) return;
+    async function initializeTracking() {
+      if (!channelQuery.data) return;
 
-    const pixelId = channelQuery.data.customPixelId || '520700944254644';
-    initFacebookPixel(pixelId);
-    trackViewContent(channelQuery.data.name, channelQuery.data.uuid);
+      try {
+        // Initialize custom pixel if available
+        if (channelQuery.data.customPixelId) {
+          await initFacebookPixel(channelQuery.data.customPixelId);
+        }
+
+        // Track ViewContent event
+        await trackViewContent(channelQuery.data.name, channelQuery.data.uuid);
+      } catch (error) {
+        console.error('Failed to initialize tracking:', error);
+      }
+    }
+
+    initializeTracking();
 
     // Setup countdown
     const countdownElement = document.getElementById("countdown");
@@ -38,6 +50,7 @@ export default function LandingPage() {
     updateCountdown();
   }, [channelQuery.data]);
 
+  // Handle Telegram button click with tracking
   async function handleTelegramClick(event: React.MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     const link = event.currentTarget.href;
@@ -45,10 +58,12 @@ export default function LandingPage() {
     if (channelQuery.data) {
       try {
         await trackSubscribe(channelQuery.data.uuid, channelQuery.data.name);
+        window.open(link, '_blank', 'noopener,noreferrer');
       } catch (error) {
         console.error('Failed to track subscribe:', error);
+        // Still open the link even if tracking fails
+        window.open(link, '_blank', 'noopener,noreferrer');
       }
-      window.open(link, '_blank', 'noopener,noreferrer');
     }
   }
 
@@ -125,7 +140,7 @@ export default function LandingPage() {
         <h2 className="text-2xl font-bold mb-3">Want Your Own Landing Page?</h2>
         <p className="mb-4">Create professional landing pages for your Telegram channels in minutes.</p>
         <Link href="/">
-          <Button className="bg-white text-blue-600 hover:bg-blue-50 font-semibold py-2 px-6 rounded-full transition-all duration-200 transform hover:scale-105">
+          <Button className="bg-white text-blue-600 hover:bg-blue-50 font-semibold py-2 px-6 rounded-full">
             Create Your Landing Page
           </Button>
         </Link>
