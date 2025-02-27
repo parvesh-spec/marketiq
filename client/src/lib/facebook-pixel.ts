@@ -1,25 +1,43 @@
 declare global {
   interface Window {
-    fbq: Function;
+    fbq: (
+      type: 'init' | 'track' | 'trackCustom',
+      eventName: string,
+      params?: Record<string, any>
+    ) => void;
     _fbq: any;
+    fbAsyncInit: () => void;
   }
 }
 
 const DEFAULT_PIXEL_ID = '520700944254644';
 
-// Initialize Facebook Pixel
-export function initFacebookPixel(pixelId: string = DEFAULT_PIXEL_ID) {
-  if (typeof window === 'undefined' || !window.fbq) return;
+function waitForFbq(): Promise<void> {
+  return new Promise((resolve) => {
+    if (window.fbq) {
+      resolve();
+      return;
+    }
 
-  // Initialize the pixel
-  window.fbq('init', pixelId);
-  window.fbq('track', 'PageView');
+    // Wait for Facebook Pixel to initialize
+    const checkFbq = setInterval(() => {
+      if (window.fbq) {
+        clearInterval(checkFbq);
+        resolve();
+      }
+    }, 100);
+  });
 }
 
-// Track channel view
-export function trackViewContent(name: string, uuid: string) {
-  if (typeof window === 'undefined' || !window.fbq) return;
+// Initialize additional pixel ID if provided
+export async function initFacebookPixel(pixelId: string = DEFAULT_PIXEL_ID) {
+  await waitForFbq();
+  window.fbq('init', pixelId);
+}
 
+// Track ViewContent event
+export async function trackViewContent(name: string, uuid: string) {
+  await waitForFbq();
   window.fbq('track', 'ViewContent', {
     content_name: name,
     content_type: 'channel',
@@ -27,31 +45,21 @@ export function trackViewContent(name: string, uuid: string) {
   });
 }
 
-// Track subscribe event (both client and server side)
+// Track Contact event when user clicks telegram link
 export async function trackSubscribe(channelUuid: string, channelName: string) {
-  if (typeof window === 'undefined') return;
+  await waitForFbq();
 
   // Client-side tracking
-  if (window.fbq) {
-    window.fbq('track', 'Contact', {
-      content_name: channelName,
-      content_type: 'channel',
-      content_ids: [channelUuid]
-    });
-  }
+  window.fbq('track', 'Contact', {
+    content_name: channelName,
+    content_type: 'channel',
+    content_ids: [channelUuid]
+  });
 
   // Server-side tracking
-  try {
-    const response = await fetch(`/api/channels/${channelUuid}/track-subscribe`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'include'
-    });
-
-    if (!response.ok) {
-      throw new Error('Failed to track server-side event');
-    }
-  } catch (error) {
-    console.error('Server-side tracking error:', error);
-  }
+  await fetch(`/api/channels/${channelUuid}/track-subscribe`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include'
+  });
 }
