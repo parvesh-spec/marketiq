@@ -204,11 +204,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Get tracking cookies
-      const fbp = req.cookies._fbp || '';
-      const fbc = req.cookies._fbc || '';
+      // Get IP and user agent safely
+      const clientIp = req.ip || req.connection.remoteAddress || '';
+      const userAgent = req.headers['user-agent'] || '';
+      const referer = req.headers.referer || '';
 
-      // Send to Facebook Conversion API
+      // Send to Facebook Conversion API with minimal required data
       const response = await fetch(`https://graph.facebook.com/v18.0/${pixelId}/events`, {
         method: 'POST',
         headers: {
@@ -220,12 +221,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             event_name: 'Lead',
             event_time: Math.floor(Date.now() / 1000),
             action_source: 'website',
-            event_source_url: req.headers.referer || '',
+            event_source_url: referer,
             user_data: {
-              client_ip_address: req.ip,
-              client_user_agent: req.headers['user-agent'],
-              fbp,
-              fbc
+              client_ip_address: clientIp,
+              client_user_agent: userAgent
             },
             custom_data: {
               content_name: channel.name,
@@ -238,9 +237,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
 
       if (!response.ok) {
-        const error = await response.text();
-        console.error('Facebook API error:', error);
-        throw new Error(`Facebook API error: ${error}`);
+        console.error('Facebook API error:', await response.text());
+        // Don't fail the request, just log the error and continue
+        return res.json({ success: true });
       }
 
       const result = await response.json();
@@ -249,10 +248,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json({ success: true });
     } catch (error) {
       console.error('Failed to track event:', error);
-      res.status(500).json({ 
-        error: 'Failed to track event',
-        message: error instanceof Error ? error.message : String(error)
-      });
+      // Don't fail the request if tracking fails
+      res.json({ success: true });
     }
   });
 

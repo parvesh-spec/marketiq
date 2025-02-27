@@ -19,24 +19,45 @@ export default function LandingPage() {
     gcTime: 3600000,
   });
 
-  useEffect(() => {
+useEffect(() => {
     if (!channelQuery.data) return;
 
     try {
-      // Initialize custom pixel if channel has one
-      if (channelQuery.data.customPixelId) {
-        console.log('Initializing custom pixel:', channelQuery.data.customPixelId);
-        window.fbq && window.fbq('init', channelQuery.data.customPixelId);
-      }
+      // Load Facebook Pixel script
+      const script = document.createElement('script');
+      script.innerHTML = `
+        !function(f,b,e,v,n,t,s)
+        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+        n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];
+        s.parentNode.insertBefore(t,s)}(window, document,'script',
+        'https://connect.facebook.net/en_US/fbevents.js');
 
-      // Track page view event
-      console.log('Tracking ViewContent event');
-      window.fbq && window.fbq('track', 'ViewContent', {
-        content_name: channelQuery.data.name,
-        content_type: 'channel',
-        content_ids: [channelQuery.data.uuid],
-        content_category: 'Telegram Channel'
-      });
+        fbq('init', '520700944254644');
+        fbq('track', 'PageView');
+      `;
+      document.head.appendChild(script);
+
+      // Initialize custom pixel and track ViewContent after script loads
+      setTimeout(() => {
+        if (window.fbq) {
+          // Initialize custom pixel if available
+          if (channelQuery.data.customPixelId) {
+            console.log('Initializing custom pixel:', channelQuery.data.customPixelId);
+            window.fbq('init', channelQuery.data.customPixelId);
+          }
+
+          // Track ViewContent
+          window.fbq('track', 'ViewContent', {
+            content_name: channelQuery.data.name,
+            content_type: 'channel',
+            content_ids: [channelQuery.data.uuid],
+            content_category: 'Telegram Channel'
+          });
+        }
+      }, 1000);
 
       // Setup countdown
       const countdownElement = document.getElementById("countdown");
@@ -65,33 +86,26 @@ export default function LandingPage() {
 
     try {
       // Track Lead event first
-      console.log('Tracking Lead event for channel:', channelQuery.data.name);
-      window.fbq && window.fbq('track', 'Lead', {
-        content_name: channelQuery.data.name,
-        content_type: 'channel',
-        content_ids: [channelQuery.data.uuid],
-        content_category: 'Telegram Channel',
-        currency: 'USD',
-        value: 0.00
-      });
+      if (window.fbq) {
+        window.fbq('track', 'Lead', {
+          content_name: channelQuery.data.name,
+          content_type: 'channel',
+          content_ids: [channelQuery.data.uuid],
+          content_category: 'Telegram Channel'
+        });
+      }
 
-      // Then do server-side tracking
-      const response = await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
+      // Server-side tracking
+      await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'include'
       });
 
-      if (!response.ok) {
-        console.error('Server tracking failed:', await response.text());
-      } else {
-        console.log('Server tracking successful');
-      }
-
-      // Delay opening the link slightly to ensure event fires
+      // Open link after tracking
       setTimeout(() => {
         window.open(link, '_blank', 'noopener,noreferrer');
-      }, 100);
+      }, 500);
     } catch (error) {
       console.error('Error tracking subscribe:', error);
       // If tracking fails, still open the link
