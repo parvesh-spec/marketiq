@@ -4,13 +4,7 @@ import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import { initFacebookPixel, trackViewContent, trackContact } from "@/lib/facebook-pixel";
-
-declare global {
-  interface Window {
-    fbq: any;
-  }
-}
+import { initFacebookPixel, trackPageView, trackViewContent, trackContact, trackSubscribe } from "@/lib/facebook-pixel";
 
 export default function LandingPage() {
   const { uuid } = useParams();
@@ -24,33 +18,17 @@ export default function LandingPage() {
     if (!channelQuery.data) return;
 
     try {
-      // Load Facebook Pixel script
-      const script = document.createElement('script');
-      script.innerHTML = `
-        !function(f,b,e,v,n,t,s)
-        {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-        if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-        n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];
-        s.parentNode.insertBefore(t,s)}(window, document,'script',
-        'https://connect.facebook.net/en_US/fbevents.js');
-      `;
-      document.head.appendChild(script);
+      // Initialize Facebook Pixel
+      initFacebookPixel('520700944254644');
+      trackPageView();
 
-      // Initialize pixels after script loads
-      setTimeout(() => {
-        // Initialize default pixel
-        initFacebookPixel('520700944254644');
+      // Initialize custom pixel if available
+      if (channelQuery.data.customPixelId) {
+        initFacebookPixel(channelQuery.data.customPixelId);
+      }
 
-        // Initialize custom pixel if available
-        if (channelQuery.data.customPixelId) {
-          initFacebookPixel(channelQuery.data.customPixelId);
-        }
-
-        // Track ViewContent
-        trackViewContent(channelQuery.data.name);
-      }, 1000);
+      // Track ViewContent
+      trackViewContent(channelQuery.data.name);
 
       // Setup countdown
       const countdownElement = document.getElementById("countdown");
@@ -82,11 +60,7 @@ export default function LandingPage() {
       trackContact(channelQuery.data.name);
 
       // Server-side tracking
-      await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include'
-      });
+      await trackSubscribe(channelQuery.data.uuid);
 
       // Open link after tracking
       setTimeout(() => {

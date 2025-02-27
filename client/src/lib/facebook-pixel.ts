@@ -13,50 +13,55 @@ declare global {
 
 // Initialize Facebook Pixel
 export function initFacebookPixel(pixelId: string) {
-  if (typeof window === 'undefined' || !window.fbq) {
-    console.error('Facebook Pixel not available');
-    return;
-  }
+  if (typeof window === 'undefined') return;
 
-  try {
-    // Initialize pixel
-    window.fbq('init', pixelId);
+  // Add Facebook Pixel base code
+  !function(f,b,e,v,n,t,s)
+  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+  n.queue=[];t=b.createElement(e);t.async=!0;
+  t.src=v;s=b.getElementsByTagName(e)[0];
+  s.parentNode.insertBefore(t,s)}(window,document,'script',
+  'https://connect.facebook.net/en_US/fbevents.js');
+
+  fbq('init', pixelId);
+}
+
+// Track pageview
+export function trackPageView() {
+  if (typeof window !== 'undefined' && window.fbq) {
     window.fbq('track', 'PageView');
-  } catch (error) {
-    console.error('Error initializing Facebook Pixel:', error);
   }
 }
 
 // Track ViewContent event
 export function trackViewContent(name: string) {
-  if (typeof window === 'undefined' || !window.fbq) {
-    console.error('Facebook Pixel not available');
-    return;
-  }
-
-  try {
+  if (typeof window !== 'undefined' && window.fbq) {
     window.fbq('track', 'ViewContent', {
       content_name: name,
       content_type: 'channel'
     });
-  } catch (error) {
-    console.error('Error tracking ViewContent:', error);
   }
 }
 
 // Track Contact event when user clicks telegram link
-export async function trackContact(channelName: string) {
-  if (typeof window === 'undefined' || !window.fbq) {
-    console.error('Facebook Pixel not available');
-    return;
-  }
-
-  try {
+export function trackContact(channelName: string) {
+  if (typeof window !== 'undefined' && window.fbq) {
     window.fbq('track', 'Contact', {
       content_name: channelName,
       content_type: 'channel'
     });
-  } catch (error) {
-    console.error('Error tracking Contact:', error);
   }
+}
+
+// Track subscribe event server-side
+export function trackSubscribe(channelUuid: string) {
+  return fetch(`/api/channels/${channelUuid}/track-subscribe`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    credentials: 'include'
+  });
 }
