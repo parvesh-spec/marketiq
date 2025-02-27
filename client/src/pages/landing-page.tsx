@@ -26,12 +26,12 @@ export default function LandingPage() {
       // Initialize custom pixel if channel has one
       if (channelQuery.data.customPixelId) {
         console.log('Initializing custom pixel:', channelQuery.data.customPixelId);
-        window.fbq('init', channelQuery.data.customPixelId);
+        window.fbq && window.fbq('init', channelQuery.data.customPixelId);
       }
 
       // Track page view event
       console.log('Tracking ViewContent event');
-      window.fbq('track', 'ViewContent', {
+      window.fbq && window.fbq('track', 'ViewContent', {
         content_name: channelQuery.data.name,
         content_type: 'channel',
         content_ids: [channelQuery.data.uuid],
@@ -70,7 +70,9 @@ export default function LandingPage() {
         content_name: channelQuery.data.name,
         content_type: 'channel',
         content_ids: [channelQuery.data.uuid],
-        content_category: 'Telegram Channel'
+        content_category: 'Telegram Channel',
+        currency: 'USD',
+        value: 0.00
       });
 
       // Then do server-side tracking
