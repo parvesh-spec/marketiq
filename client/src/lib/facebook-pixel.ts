@@ -11,7 +11,7 @@ declare global {
   }
 }
 
-// Initialize additional pixel ID if provided
+// Initialize Facebook Pixel if provided a custom pixel ID
 export function initFacebookPixel(pixelId: string) {
   if (typeof window === 'undefined' || !window.fbq) {
     console.error('Facebook Pixel not available');
@@ -37,7 +37,6 @@ export function trackPageView() {
   }
 
   try {
-    console.log('Tracking PageView');
     window.fbq('track', 'PageView');
   } catch (error) {
     console.error('Error tracking PageView:', error);
@@ -52,7 +51,6 @@ export function trackViewContent(name: string, uuid: string) {
   }
 
   try {
-    console.log('Tracking ViewContent:', { name, uuid });
     window.fbq('track', 'ViewContent', {
       content_name: name,
       content_type: 'channel',
@@ -72,8 +70,6 @@ export async function trackSubscribe(channelUuid: string) {
   }
 
   try {
-    console.log('Starting subscribe tracking...', { channelUuid });
-
     // Server-side tracking
     const response = await fetch(`/api/channels/${channelUuid}/track-subscribe`, {
       method: 'POST',
@@ -90,6 +86,6 @@ export async function trackSubscribe(channelUuid: string) {
     });
   } catch (error) {
     console.error('Failed to track subscribe:', error);
-    throw error; // Re-throw to be handled by caller
+    throw error;
   }
 }
