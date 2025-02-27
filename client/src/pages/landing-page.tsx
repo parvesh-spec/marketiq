@@ -17,28 +17,34 @@ export default function LandingPage() {
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    // Initialize custom pixel if available
-    if (channelQuery.data.customPixelId) {
-      initFacebookPixel(channelQuery.data.customPixelId);
-    }
-
-    // Track ViewContent event
-    trackViewContent(channelQuery.data.name, channelQuery.data.uuid);
-
-    // Setup countdown
-    const countdownElement = document.getElementById("countdown");
-    let countdownTime = 10;
-
-    function updateCountdown() {
-      if (!countdownElement) return;
-      countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
-      if (countdownTime > 0) {
-        countdownTime--;
-        setTimeout(updateCountdown, 1000);
+    try {
+      // Initialize custom pixel if available
+      if (channelQuery.data.customPixelId) {
+        console.log('Initializing custom pixel:', channelQuery.data.customPixelId);
+        initFacebookPixel(channelQuery.data.customPixelId);
       }
-    }
 
-    updateCountdown();
+      // Track ViewContent event
+      console.log('Tracking ViewContent event');
+      trackViewContent(channelQuery.data.name, channelQuery.data.uuid);
+
+      // Setup countdown
+      const countdownElement = document.getElementById("countdown");
+      let countdownTime = 10;
+
+      function updateCountdown() {
+        if (!countdownElement) return;
+        countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
+        if (countdownTime > 0) {
+          countdownTime--;
+          setTimeout(updateCountdown, 1000);
+        }
+      }
+
+      updateCountdown();
+    } catch (error) {
+      console.error('Error in useEffect:', error);
+    }
   }, [channelQuery.data]);
 
   async function handleTelegramClick(event: React.MouseEvent<HTMLAnchorElement>) {
@@ -48,7 +54,7 @@ export default function LandingPage() {
     if (channelQuery.data) {
       try {
         console.log('Starting subscribe tracking...');
-        // Wait for tracking to complete
+        // Wait for tracking to complete before opening link
         await trackSubscribe(channelQuery.data.uuid, channelQuery.data.name);
         console.log('Subscribe tracking completed');
 
