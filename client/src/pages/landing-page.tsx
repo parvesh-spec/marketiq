@@ -2,16 +2,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
-import { useEffect } from "react";
+import { useEffect, useCallback } from "react";
 import { initFacebookPixel, trackPageView, trackViewContent, trackSubscribe } from "@/lib/facebook-pixel";
 import { Button } from "@/components/ui/button";
-
-declare global {
-  interface Window {
-    fbq: any;
-    _fbq: any;
-  }
-}
 
 const DEFAULT_PIXEL_ID = '520700944254644';
 
@@ -23,13 +16,16 @@ export default function LandingPage() {
     gcTime: 3600000, // Keep in cache for 1 hour
   });
 
+  // Initialize Facebook Pixel only once when data is available
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    // Initialize tracking
+    // Get pixel ID and initialize
     const pixelId = channelQuery.data.customPixelId || DEFAULT_PIXEL_ID;
     initFacebookPixel(pixelId);
-    trackPageView();
+    trackPageView(); // Track PageView on component mount
+
+    // Track ViewContent after initialization
     trackViewContent(channelQuery.data.name, channelQuery.data.uuid);
 
     // Setup countdown
@@ -48,17 +44,22 @@ export default function LandingPage() {
     updateCountdown();
   }, [channelQuery.data]);
 
-  async function handleTelegramClick(event: React.MouseEvent<HTMLAnchorElement>) {
+  // Handle Telegram link click with tracking
+  const handleTelegramClick = useCallback(async (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     const link = event.currentTarget.href;
 
     if (channelQuery.data) {
-      await trackSubscribe(channelQuery.data.uuid, channelQuery.data.name);
+      try {
+        await trackSubscribe(channelQuery.data.uuid, channelQuery.data.name);
+        window.open(link, '_blank', 'noopener,noreferrer');
+      } catch (error) {
+        console.error('Error tracking subscribe event:', error);
+        // Still open the link even if tracking fails
+        window.open(link, '_blank', 'noopener,noreferrer');
+      }
     }
-
-    // Open Telegram link
-    window.open(link, '_blank', 'noopener,noreferrer');
-  }
+  }, [channelQuery.data]);
 
   if (channelQuery.isLoading) {
     return (
@@ -145,6 +146,7 @@ export default function LandingPage() {
         </Link>
       </div>
 
+      {/* Noscript Facebook Pixel */}
       <noscript>
         <img
           height="1"
