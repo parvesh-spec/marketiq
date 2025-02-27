@@ -186,7 +186,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       // Default pixel ID and access token that were working before
       const defaultPixelId = '520700944254644';
-      const defaultAccessToken = 'EAAPoZCvDqZC9QBO1NQZA2uVe8hDUXSWw6WtgW7qmJYgvQafzjXhWUvlSZBZCY65mgTR2Xw6XZCtSMfVhj5Q0IVNP2Hj8x5Mn1WrZCwZBjUuFNkYvjJULZBPnYWRvA3XKYnuKDtlGVZCU5YCZC09ZAZCxZA3yg7QTGMP1T1hPJxBo6y';
+      const defaultAccessToken = process.env.FACEBOOK_ACCESS_TOKEN;
 
       // Use custom pixel settings if available, otherwise use default
       let pixelId = channel.customPixelId || defaultPixelId;
@@ -204,11 +204,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       }
 
-      // Get IP and user agent safely
-      const clientIp = req.ip || req.connection.remoteAddress || '';
-      const userAgent = req.headers['user-agent'] || '';
-      const referer = req.headers.referer || '';
-
       // Send to Facebook Conversion API with minimal required data
       const response = await fetch(`https://graph.facebook.com/v18.0/${pixelId}/events`, {
         method: 'POST',
@@ -221,10 +216,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
             event_name: 'Contact',  // Changed from 'Lead' to 'Contact'
             event_time: Math.floor(Date.now() / 1000),
             action_source: 'website',
-            event_source_url: referer,
+            event_source_url: req.headers.referer || '',
             user_data: {
-              client_ip_address: clientIp,
-              client_user_agent: userAgent
+              client_ip_address: req.ip || req.connection.remoteAddress || '',
+              client_user_agent: req.headers['user-agent'] || ''
             },
             custom_data: {
               content_name: channel.name,
