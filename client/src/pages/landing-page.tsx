@@ -64,16 +64,16 @@ export default function LandingPage() {
     if (!channelQuery.data) return;
 
     try {
-      // Track the click event directly with Facebook
-      console.log('Tracking subscribe event');
-      window.fbq('track', 'Contact', {
+      // Track Lead event first
+      console.log('Tracking Lead event for channel:', channelQuery.data.name);
+      window.fbq && window.fbq('track', 'Lead', {
         content_name: channelQuery.data.name,
         content_type: 'channel',
         content_ids: [channelQuery.data.uuid],
         content_category: 'Telegram Channel'
       });
 
-      // Server-side tracking
+      // Then do server-side tracking
       const response = await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -81,14 +81,18 @@ export default function LandingPage() {
       });
 
       if (!response.ok) {
-        throw new Error(`Server tracking failed: ${response.statusText}`);
+        console.error('Server tracking failed:', await response.text());
+      } else {
+        console.log('Server tracking successful');
       }
 
-      // Open telegram link
-      window.open(link, '_blank', 'noopener,noreferrer');
+      // Delay opening the link slightly to ensure event fires
+      setTimeout(() => {
+        window.open(link, '_blank', 'noopener,noreferrer');
+      }, 100);
     } catch (error) {
       console.error('Error tracking subscribe:', error);
-      // Still open the link even if tracking fails
+      // If tracking fails, still open the link
       window.open(link, '_blank', 'noopener,noreferrer');
     }
   }
