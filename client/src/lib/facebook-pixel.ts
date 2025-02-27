@@ -15,22 +15,14 @@ const defaultPixelId = '520700944254644';
 
 // Initialize Facebook Pixel if provided a custom pixel ID
 export function initFacebookPixel(pixelId: string) {
-  if (typeof window === 'undefined') {
-    console.warn('Cannot initialize Facebook Pixel: window is undefined');
-    return;
-  }
+  if (typeof window === 'undefined') return;
 
   try {
     // Wait for fbq to be available
     const initializePixel = () => {
       if (window.fbq) {
-        // Only initialize if it's a custom pixel ID
-        if (pixelId !== defaultPixelId) {
-          console.log('Initializing custom pixel:', pixelId);
-          window.fbq('init', pixelId);
-        }
+        window.fbq('init', pixelId);
       } else {
-        // Retry after a short delay if fbq is not available
         setTimeout(initializePixel, 100);
       }
     };
@@ -43,10 +35,7 @@ export function initFacebookPixel(pixelId: string) {
 
 // Track PageView event
 export function trackPageView() {
-  if (typeof window === 'undefined') {
-    console.warn('Cannot track PageView: window is undefined');
-    return;
-  }
+  if (typeof window === 'undefined') return;
 
   const trackEvent = () => {
     if (window.fbq) {
@@ -65,10 +54,7 @@ export function trackPageView() {
 
 // Track ViewContent event
 export function trackViewContent(name: string, uuid: string) {
-  if (typeof window === 'undefined') {
-    console.warn('Cannot track ViewContent: window is undefined');
-    return;
-  }
+  if (typeof window === 'undefined') return;
 
   const trackEvent = () => {
     if (window.fbq) {
@@ -92,10 +78,7 @@ export function trackViewContent(name: string, uuid: string) {
 
 // Track Subscribe event when user clicks telegram link
 export async function trackSubscribe(channelUuid: string) {
-  if (typeof window === 'undefined') {
-    console.warn('Cannot track Subscribe: window is undefined');
-    return;
-  }
+  if (typeof window === 'undefined') return;
 
   try {
     // Server-side tracking first
@@ -127,8 +110,6 @@ export async function trackSubscribe(channelUuid: string) {
     };
 
     trackEvent();
-
-    console.log('Successfully tracked subscribe event', { channelUuid });
   } catch (error) {
     console.error('Failed to track subscribe:', error);
     throw error;
