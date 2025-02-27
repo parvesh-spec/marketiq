@@ -179,21 +179,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Track subscribe events with channel-specific or user's default pixel settings
   app.post("/api/channels/:uuid/track-subscribe", async (req, res) => {
     try {
-      console.log('Tracking channel contact event for:', req.params.uuid);
-
       const channel = await storage.getChannel(req.params.uuid);
       if (!channel) {
-        console.error('Channel not found:', req.params.uuid);
-        return res.sendStatus(404);
+        return res.status(404).json({ error: 'Channel not found' });
       }
 
-      console.log('Found channel:', channel.name, 'userId:', channel.userId);
-
-      // Use channel-specific pixel settings if available, otherwise use default pixel ID
+      // Get pixel settings
       let pixelId = channel.customPixelId || '520700944254644';
       let accessToken = channel.customAccessToken;
 
-      // Only fetch pixel settings if no custom pixel is set
+      // If no custom pixel, try user's default settings
       if (!channel.customPixelId) {
         const pixelSettings = await storage.getPixelSettings(channel.userId);
         if (pixelSettings) {
@@ -203,17 +198,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       if (!accessToken) {
-        console.error('No access token available');
-        return res.status(500).json({ error: 'Access token not configured' });
+        return res.status(400).json({ error: 'Pixel access token not configured' });
       }
 
-      // Get available cookies, defaulting to empty strings if not present
-      const fbp = req.cookies?._fbp || '';
-      const fbc = req.cookies?._fbc || '';
+      // Get tracking cookies
+      const fbp = req.cookies._fbp || '';
+      const fbc = req.cookies._fbc || '';
 
-      console.log('Sending event to Facebook API with pixelId:', pixelId);
-
-      // Track event using Facebook Conversion API
+      // Send to Facebook Conversion API
       const response = await fetch(`https://graph.facebook.com/v18.0/${pixelId}/events`, {
         method: 'POST',
         headers: {
@@ -227,42 +219,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
             action_source: 'website',
             event_source_url: req.headers.referer || '',
             user_data: {
-              client_ip_address: req.ip || '',
-              client_user_agent: req.headers['user-agent'] || '',
-              fbp: fbp || undefined,
-              fbc: fbc || undefined
+              client_ip_address: req.ip,
+              client_user_agent: req.headers['user-agent'],
+              fbp,
+              fbc
             },
             custom_data: {
               content_name: channel.name,
               content_type: 'channel',
               content_ids: [channel.uuid]
             }
-          }],
-        }),
+          }]
+        })
       });
 
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('Facebook API Error:', {
-          status: response.status,
-          statusText: response.statusText,
-          error: errorText,
-          pixelId,
-          channelId: channel.uuid
-        });
-        return res.status(500).json({
-          error: 'Failed to track event',
-          details: errorText
-        });
+        const error = await response.text();
+        throw new Error(`Facebook API error: ${error}`);
       }
 
-      const responseData = await response.json();
-      console.log('Facebook API Response:', responseData);
       res.json({ success: true });
     } catch (error) {
-      console.error('Error tracking event:', error);
-      res.status(500).json({
-        error: 'Internal server error',
+      res.status(500).json({ 
+        error: 'Failed to track event',
         message: error instanceof Error ? error.message : String(error)
       });
     }

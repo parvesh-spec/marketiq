@@ -1,14 +1,12 @@
 // Initialize Facebook Pixel
 export function initFacebookPixel(pixelId: string) {
-  console.log('Initializing Facebook Pixel with ID:', pixelId);
+  // Skip if window is not available
+  if (typeof window === 'undefined') return;
 
-  if (typeof window === 'undefined') {
-    console.log('Window object not available');
-    return;
-  }
+  // Skip if already initialized
+  if (window.fbq) return;
 
   // Add Facebook Pixel base code
-  // @ts-ignore - Facebook's code doesn't match TypeScript's expectations
   !function(f:any,b:any,e:any,v:any,n:any,t:any,s:any)
   {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
   n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -18,46 +16,51 @@ export function initFacebookPixel(pixelId: string) {
   s.parentNode.insertBefore(t,s)}(window,document,'script',
   'https://connect.facebook.net/en_US/fbevents.js');
 
-  // Initialize with provided pixel ID
+  // Initialize pixel
   window.fbq('init', pixelId);
-  console.log('Facebook Pixel initialization completed');
 }
 
 // Track pageview
 export function trackPageView() {
-  console.log('Attempting to track PageView');
-  if (typeof window === 'undefined') {
-    console.log('Window object not available for PageView');
-    return;
+  if (window.fbq) {
+    window.fbq('track', 'PageView');
   }
-
-  if (!window.fbq) {
-    console.error('Facebook Pixel not initialized for PageView');
-    return;
-  }
-
-  window.fbq('track', 'PageView');
-  console.log('PageView event tracked successfully');
 }
 
-// Track subscribe event
-export function trackSubscribe(channelUuid: string) {
-  console.log('Tracking subscribe event for channel:', channelUuid);
-  return fetch(`/api/channels/${channelUuid}/track-subscribe`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json'
-    },
-    credentials: 'include' // Important: Send cookies for session tracking
-  }).then(response => {
+// Track ViewContent
+export function trackViewContent(name: string, uuid: string) {
+  if (window.fbq) {
+    window.fbq('track', 'ViewContent', {
+      content_name: name,
+      content_type: 'channel',
+      content_ids: [uuid]
+    });
+  }
+}
+
+// Track subscribe event (both client and server side)
+export async function trackSubscribe(channelUuid: string, channelName: string) {
+  // Track client-side first
+  if (window.fbq) {
+    window.fbq('track', 'Contact', {
+      content_name: channelName,
+      content_type: 'channel',
+      content_ids: [channelUuid]
+    });
+  }
+
+  // Then track server-side
+  try {
+    const response = await fetch(`/api/channels/${channelUuid}/track-subscribe`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include'
+    });
+
     if (!response.ok) {
-      console.error('Failed to track subscribe event:', response.status);
-      throw new Error('Failed to track subscribe event');
+      throw new Error('Server-side tracking failed');
     }
-    console.log('Subscribe event tracked successfully');
-    return response;
-  }).catch(error => {
-    console.error('Error tracking subscribe event:', error);
-    throw error;
-  });
+  } catch (error) {
+    console.error('Server-side tracking error:', error);
+  }
 }
