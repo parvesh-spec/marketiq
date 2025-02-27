@@ -296,36 +296,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Add registration endpoint
-  app.post("/api/register", async (req, res) => {
-    try {
-      // Check if user already exists
-      const existingUser = await storage.getUserByUsername(req.body.username);
-      if (existingUser) {
-        return res.status(400).json({ error: "Username already exists" });
-      }
-
-      // Create new user with default role as "user"
-      const newUser = await storage.createUser({
-        ...req.body,
-        role: "employee", // Default role
-        isActive: true
-      });
-
-      // Log the user in after registration
-      req.login(newUser, (err) => {
-        if (err) {
-          console.error('Login after registration failed:', err);
-          return res.status(500).json({ error: "Failed to login after registration" });
-        }
-        res.status(201).json(newUser);
-      });
-    } catch (error) {
-      console.error('Registration error:', error);
-      res.status(400).json({ error: String(error) });
-    }
-  });
-
 
   // Create http server and return it
   const httpServer = createServer(app);
