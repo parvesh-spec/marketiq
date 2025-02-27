@@ -4,6 +4,7 @@ import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
+import { initFacebookPixel, trackViewContent, trackContact } from "@/lib/facebook-pixel";
 
 declare global {
   interface Window {
@@ -19,7 +20,7 @@ export default function LandingPage() {
     gcTime: 3600000,
   });
 
-useEffect(() => {
+  useEffect(() => {
     if (!channelQuery.data) return;
 
     try {
@@ -34,29 +35,21 @@ useEffect(() => {
         t.src=v;s=b.getElementsByTagName(e)[0];
         s.parentNode.insertBefore(t,s)}(window, document,'script',
         'https://connect.facebook.net/en_US/fbevents.js');
-
-        fbq('init', '520700944254644');
-        fbq('track', 'PageView');
       `;
       document.head.appendChild(script);
 
-      // Initialize custom pixel and track ViewContent after script loads
+      // Initialize pixels after script loads
       setTimeout(() => {
-        if (window.fbq) {
-          // Initialize custom pixel if available
-          if (channelQuery.data.customPixelId) {
-            console.log('Initializing custom pixel:', channelQuery.data.customPixelId);
-            window.fbq('init', channelQuery.data.customPixelId);
-          }
+        // Initialize default pixel
+        initFacebookPixel('520700944254644');
 
-          // Track ViewContent
-          window.fbq('track', 'ViewContent', {
-            content_name: channelQuery.data.name,
-            content_type: 'channel',
-            content_ids: [channelQuery.data.uuid],
-            content_category: 'Telegram Channel'
-          });
+        // Initialize custom pixel if available
+        if (channelQuery.data.customPixelId) {
+          initFacebookPixel(channelQuery.data.customPixelId);
         }
+
+        // Track ViewContent
+        trackViewContent(channelQuery.data.name);
       }, 1000);
 
       // Setup countdown
@@ -85,15 +78,8 @@ useEffect(() => {
     if (!channelQuery.data) return;
 
     try {
-      // Track Lead event first
-      if (window.fbq) {
-        window.fbq('track', 'Lead', {
-          content_name: channelQuery.data.name,
-          content_type: 'channel',
-          content_ids: [channelQuery.data.uuid],
-          content_category: 'Telegram Channel'
-        });
-      }
+      // Track Contact event
+      trackContact(channelQuery.data.name);
 
       // Server-side tracking
       await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
@@ -107,7 +93,7 @@ useEffect(() => {
         window.open(link, '_blank', 'noopener,noreferrer');
       }, 500);
     } catch (error) {
-      console.error('Error tracking subscribe:', error);
+      console.error('Error tracking contact:', error);
       // If tracking fails, still open the link
       window.open(link, '_blank', 'noopener,noreferrer');
     }
