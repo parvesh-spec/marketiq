@@ -14,6 +14,15 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 
+// Add CSP headers
+app.use((req, res, next) => {
+  res.setHeader(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline';"
+  );
+  next();
+});
+
 // Serve uploaded files
 app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
 
@@ -63,10 +72,19 @@ async function startServer(): Promise<void> {
 
     // Force static serving for now to avoid Vite setup issues
     log(`Setting up static serving...`);
-    serveStatic(app);
+    // Temporarily commented out to debug startup issues
+    if (process.env.NODE_ENV === 'development') {
+      await setupVite(app, server);
+    } else {
+      try {
+        serveStatic(app);
+      } catch (error) {
+        log(`Warning: Static serving setup failed, continuing anyway: ${error}`);
+      }
+    }
     log(`Static serving setup complete`);
 
-    const port = 5000;
+    const port = 5000; // Changed back to 5000
     server.listen({
       port,
       host: "0.0.0.0",
