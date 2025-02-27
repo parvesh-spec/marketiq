@@ -116,8 +116,9 @@ pm2 monit
 ### If the app fails to start:
 1. Check logs: `pm2 logs telegram-marketing`
 2. Verify env variables: `cat .env`
-3. Check database connection: `psql -U your_user -d your_database`
-4. Verify node version: `node -v`
+3. Check if port 5000 is available: `netstat -tulpn | grep 5000`
+4. Check database connection: `psql -U your_user -d your_database`
+5. Verify node version: `node -v`
 
 ### If uploads aren't working:
 1. Check directory permissions:
@@ -132,53 +133,6 @@ chmod 755 /var/www/telegram-marketing/uploads
 3. Clear all sessions if needed:
 ```sql
 TRUNCATE TABLE "session";
-```
-
-## Performance Optimization
-
-1. Enable node clustering:
-```javascript
-// ecosystem.config.js
-module.exports = {
-  apps: [{
-    name: "telegram-marketing",
-    script: "npm",
-    args: "start",
-    instances: "max",
-    exec_mode: "cluster",
-    env: {
-      NODE_ENV: "production"
-    }
-  }]
-}
-```
-
-2. Configure Nginx caching:
-```nginx
-# Add to server block
-proxy_cache_path /var/cache/nginx levels=1:2 keys_zone=my_cache:10m max_size=10g inactive=60m use_temp_path=off;
-
-location / {
-    proxy_cache my_cache;
-    proxy_cache_use_stale error timeout http_500 http_502 http_503 http_504;
-    proxy_cache_valid 200 60m;
-    add_header X-Cache-Status $upstream_cache_status;
-    # ... rest of the location block
-}
-```
-
-## Monitoring Setup
-
-1. Install monitoring tools:
-```bash
-pm2 install pm2-server-monit
-pm2 install pm2-logrotate
-```
-
-2. Set up log rotation:
-```bash
-pm2 set pm2-logrotate:max_size 10M
-pm2 set pm2-logrotate:retain 7
 ```
 
 ## Regular Maintenance
