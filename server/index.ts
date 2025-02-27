@@ -6,9 +6,13 @@ import { createServer } from "http";
 import cookieParser from "cookie-parser";
 
 const app = express();
+
+// Log immediately after app creation
+log(`Express app created, starting setup...`);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(cookieParser()); // Add cookie parser middleware
+app.use(cookieParser());
 
 // Serve uploaded files
 app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
@@ -43,10 +47,12 @@ app.use((req, res, next) => {
   next();
 });
 
-async function startServer(port: number): Promise<void> {
+async function startServer(): Promise<void> {
   try {
     log(`Starting server setup...`);
+
     const server = await registerRoutes(app);
+    log(`Routes registered successfully`);
 
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
@@ -55,29 +61,28 @@ async function startServer(port: number): Promise<void> {
       throw err;
     });
 
-    if (app.get("env") === "development") {
-      await setupVite(app, server);
-    } else {
-      serveStatic(app);
-    }
+    // Force static serving for now to avoid Vite setup issues
+    log(`Setting up static serving...`);
+    serveStatic(app);
+    log(`Static serving setup complete`);
 
+    const port = 5000;
     server.listen({
       port,
       host: "0.0.0.0",
-      reusePort: true,
     }, () => {
       log(`Server started successfully on port ${port}`);
     });
 
-    // Handle server errors
     server.on('error', (error: any) => {
+      log(`Server startup error: ${error.message}`);
+      log(`Error code: ${error.code}`);
       if (error.code === 'EADDRINUSE') {
-        log(`Port ${port} is already in use. Trying next port...`);
-        startServer(port + 1);
-      } else {
-        log(`Server error: ${error.message}`);
+        log(`Critical error: Port ${port} is already in use`);
+        log(`Please ensure no other process is using port ${port}`);
         process.exit(1);
       }
+      process.exit(1);
     });
 
   } catch (error) {
@@ -86,5 +91,5 @@ async function startServer(port: number): Promise<void> {
   }
 }
 
-// Start with initial port
-startServer(5000);
+// Start the server
+startServer();
