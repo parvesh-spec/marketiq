@@ -3,8 +3,13 @@ import { useParams, Link } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
-import { initFacebookPixel, trackViewContent, trackSubscribe } from "@/lib/facebook-pixel";
 import { Button } from "@/components/ui/button";
+
+declare global {
+  interface Window {
+    fbq: any;
+  }
+}
 
 export default function LandingPage() {
   const { uuid } = useParams();
@@ -18,28 +23,33 @@ export default function LandingPage() {
     if (!channelQuery.data) return;
 
     try {
-      // Initialize custom pixel if available
+      // Initialize custom pixel if channel has one
       if (channelQuery.data.customPixelId) {
         console.log('Initializing custom pixel:', channelQuery.data.customPixelId);
-        initFacebookPixel(channelQuery.data.customPixelId);
+        window.fbq('init', channelQuery.data.customPixelId);
       }
 
-      // Track ViewContent event
+      // Track page view event
       console.log('Tracking ViewContent event');
-      trackViewContent(channelQuery.data.name, channelQuery.data.uuid);
+      window.fbq('track', 'ViewContent', {
+        content_name: channelQuery.data.name,
+        content_type: 'channel',
+        content_ids: [channelQuery.data.uuid],
+        content_category: 'Telegram Channel'
+      });
 
       // Setup countdown
       const countdownElement = document.getElementById("countdown");
       let countdownTime = 10;
 
-      function updateCountdown() {
+      const updateCountdown = () => {
         if (!countdownElement) return;
         countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
         if (countdownTime > 0) {
           countdownTime--;
           setTimeout(updateCountdown, 1000);
         }
-      }
+      };
 
       updateCountdown();
     } catch (error) {
@@ -51,20 +61,35 @@ export default function LandingPage() {
     event.preventDefault();
     const link = event.currentTarget.href;
 
-    if (channelQuery.data) {
-      try {
-        console.log('Starting subscribe tracking...');
-        // Wait for tracking to complete before opening link
-        await trackSubscribe(channelQuery.data.uuid, channelQuery.data.name);
-        console.log('Subscribe tracking completed');
+    if (!channelQuery.data) return;
 
-        // Open link in new tab after tracking
-        window.open(link, '_blank', 'noopener,noreferrer');
-      } catch (error) {
-        console.error('Failed to track subscribe:', error);
-        // Still open the link even if tracking fails
-        window.open(link, '_blank', 'noopener,noreferrer');
+    try {
+      // Track the click event directly with Facebook
+      console.log('Tracking subscribe event');
+      window.fbq('track', 'Contact', {
+        content_name: channelQuery.data.name,
+        content_type: 'channel',
+        content_ids: [channelQuery.data.uuid],
+        content_category: 'Telegram Channel'
+      });
+
+      // Server-side tracking
+      const response = await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
+      });
+
+      if (!response.ok) {
+        throw new Error(`Server tracking failed: ${response.statusText}`);
       }
+
+      // Open telegram link
+      window.open(link, '_blank', 'noopener,noreferrer');
+    } catch (error) {
+      console.error('Error tracking subscribe:', error);
+      // Still open the link even if tracking fails
+      window.open(link, '_blank', 'noopener,noreferrer');
     }
   }
 
