@@ -4,17 +4,6 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1" />
 
-    <!-- Preconnect to critical domains -->
-    <link rel="preconnect" href="https://www.facebook.com" crossorigin />
-    <link rel="preconnect" href="https://connect.facebook.net" crossorigin />
-
-    <!-- Preload critical assets -->
-    <link rel="preload" href="/src/main.tsx" as="script" type="module" />
-    <link rel="preload" href="/src/index.css" as="style" />
-
-    <!-- Cache control -->
-    <meta http-equiv="Cache-Control" content="max-age=31536000" />
-
     <!-- Facebook Pixel Code -->
     <script>
       !function(f,b,e,v,n,t,s)
@@ -25,13 +14,17 @@
       t.src=v;s=b.getElementsByTagName(e)[0];
       s.parentNode.insertBefore(t,s)}(window, document,'script',
       'https://connect.facebook.net/en_US/fbevents.js');
-
-      window.fbAsyncInit = function() {
-        window.fbq('init', '520700944254644');
-        window.fbq('track', 'PageView');
-      };
+      fbq('init', '520700944254644');
+      fbq('track', 'PageView');
     </script>
     <!-- End Facebook Pixel Code -->
+
+    <!-- Cache control -->
+    <meta http-equiv="Cache-Control" content="max-age=31536000" />
+
+    <!-- Preload critical assets -->
+    <link rel="preload" href="/src/main.tsx" as="script" type="module" />
+    <link rel="preload" href="/src/index.css" as="style" />
   </head>
   <body>
     <div id="root"></div>
@@ -39,7 +32,7 @@
 
     <!-- Facebook Pixel Noscript -->
     <noscript>
-      <img class="hidden" height="1" width="1" src="https://www.facebook.com/tr?id=520700944254644&ev=PageView&noscript=1" alt="" />
+      <img height="1" width="1" class="hidden" src="https://www.facebook.com/tr?id=520700944254644&ev=PageView&noscript=1" alt="" />
     </noscript>
   </body>
 </html>

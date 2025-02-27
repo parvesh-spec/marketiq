@@ -14,25 +14,16 @@ export default function LandingPage() {
     gcTime: 3600000,
   });
 
-  // Initialize Facebook Pixel and track events
   useEffect(() => {
-    async function initializeTracking() {
-      if (!channelQuery.data) return;
+    if (!channelQuery.data) return;
 
-      try {
-        // Initialize custom pixel if available
-        if (channelQuery.data.customPixelId) {
-          await initFacebookPixel(channelQuery.data.customPixelId);
-        }
-
-        // Track ViewContent event
-        await trackViewContent(channelQuery.data.name, channelQuery.data.uuid);
-      } catch (error) {
-        console.error('Failed to initialize tracking:', error);
-      }
+    // Initialize custom pixel if available
+    if (channelQuery.data.customPixelId) {
+      initFacebookPixel(channelQuery.data.customPixelId);
     }
 
-    initializeTracking();
+    // Track ViewContent event
+    trackViewContent(channelQuery.data.name, channelQuery.data.uuid);
 
     // Setup countdown
     const countdownElement = document.getElementById("countdown");
@@ -50,7 +41,6 @@ export default function LandingPage() {
     updateCountdown();
   }, [channelQuery.data]);
 
-  // Handle Telegram button click with tracking
   async function handleTelegramClick(event: React.MouseEvent<HTMLAnchorElement>) {
     event.preventDefault();
     const link = event.currentTarget.href;
@@ -58,12 +48,10 @@ export default function LandingPage() {
     if (channelQuery.data) {
       try {
         await trackSubscribe(channelQuery.data.uuid, channelQuery.data.name);
-        window.open(link, '_blank', 'noopener,noreferrer');
       } catch (error) {
         console.error('Failed to track subscribe:', error);
-        // Still open the link even if tracking fails
-        window.open(link, '_blank', 'noopener,noreferrer');
       }
+      window.open(link, '_blank', 'noopener,noreferrer');
     }
   }
 
