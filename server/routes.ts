@@ -189,23 +189,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log('Found channel:', channel.name, 'userId:', channel.userId);
 
-      // Use channel-specific pixel settings if available, otherwise fall back to user's default settings
-      let pixelId: string | undefined;
-      let accessToken: string | undefined;
+      // Use channel-specific pixel settings if available, otherwise use default pixel ID
+      let pixelId = channel.customPixelId || '520700944254644';
+      let accessToken = channel.customAccessToken;
 
-      if (channel.customPixelId && channel.customAccessToken) {
-        pixelId = channel.customPixelId;
-        accessToken = channel.customAccessToken;
-        console.log('Using channel-specific pixel settings');
-      } else {
+      // Only fetch pixel settings if no custom pixel is set
+      if (!channel.customPixelId) {
         const pixelSettings = await storage.getPixelSettings(channel.userId);
-        if (!pixelSettings) {
-          console.error('Pixel settings not found for userId:', channel.userId);
-          return res.status(500).json({ error: 'Pixel settings not configured' });
+        if (pixelSettings) {
+          pixelId = pixelSettings.pixelId;
+          accessToken = pixelSettings.accessToken;
         }
-        pixelId = pixelSettings.pixelId;
-        accessToken = pixelSettings.accessToken;
-        console.log('Using default pixel settings');
+      }
+
+      if (!accessToken) {
+        console.error('No access token available');
+        return res.status(500).json({ error: 'Access token not configured' });
       }
 
       // Get available cookies, defaulting to empty strings if not present
