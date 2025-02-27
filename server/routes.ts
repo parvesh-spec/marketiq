@@ -179,72 +179,94 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Track subscribe events with channel-specific or user's default pixel settings
   app.post("/api/channels/:uuid/track-subscribe", async (req, res) => {
     try {
+      console.log('Tracking channel contact event for:', req.params.uuid);
+
       const channel = await storage.getChannel(req.params.uuid);
       if (!channel) {
+        console.error('Channel not found:', req.params.uuid);
         return res.status(404).json({ error: 'Channel not found' });
       }
 
-      // Default pixel ID and access token that were working before
+      console.log('Found channel:', channel.name, 'userId:', channel.userId);
+
+      // Default pixel ID and access token
       const defaultPixelId = '520700944254644';
       const defaultAccessToken = process.env.FACEBOOK_ACCESS_TOKEN;
 
-      // Use custom pixel settings if available, otherwise use default
-      let pixelId = channel.customPixelId || defaultPixelId;
+      // Use channel-specific pixel settings if available, otherwise use default
+      const pixelId = channel.customPixelId || defaultPixelId;
       let accessToken = channel.customAccessToken;
 
       // If no custom access token, try user's default settings
-      if (!channel.customAccessToken) {
+      if (!accessToken) {
         const pixelSettings = await storage.getPixelSettings(channel.userId);
         if (pixelSettings) {
-          pixelId = pixelSettings.pixelId;
           accessToken = pixelSettings.accessToken;
         } else {
-          // If no custom settings found, use default token
           accessToken = defaultAccessToken;
         }
       }
 
-      // Send to Facebook Conversion API with minimal required data
+      if (!accessToken) {
+        console.error('No access token available');
+        return res.status(500).json({ error: 'Pixel settings not configured' });
+      }
+
+      // Send to Facebook Conversion API
+      const eventData = {
+        data: [{
+          event_name: 'Contact',
+          event_time: Math.floor(Date.now() / 1000),
+          action_source: 'website',
+          event_source_url: req.headers.referer || '',
+          user_data: {
+            client_ip_address: req.ip || req.connection.remoteAddress || '',
+            client_user_agent: req.headers['user-agent'] || ''
+          },
+          custom_data: {
+            content_name: channel.name,
+            content_type: 'channel',
+            content_ids: [channel.uuid]
+          }
+        }]
+      };
+
+      console.log('Sending event to Facebook:', {
+        pixelId,
+        eventData
+      });
+
       const response = await fetch(`https://graph.facebook.com/v18.0/${pixelId}/events`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${accessToken}`
         },
-        body: JSON.stringify({
-          data: [{
-            event_name: 'Contact',  // Changed from 'Lead' to 'Contact'
-            event_time: Math.floor(Date.now() / 1000),
-            action_source: 'website',
-            event_source_url: req.headers.referer || '',
-            user_data: {
-              client_ip_address: req.ip || req.connection.remoteAddress || '',
-              client_user_agent: req.headers['user-agent'] || ''
-            },
-            custom_data: {
-              content_name: channel.name,
-              content_type: 'channel',
-              content_ids: [channel.uuid],
-              content_category: 'Telegram Channel'
-            }
-          }]
-        })
+        body: JSON.stringify(eventData)
       });
 
       if (!response.ok) {
-        console.error('Facebook API error:', await response.text());
-        // Don't fail the request, just log the error and continue
-        return res.json({ success: true });
+        const errorText = await response.text();
+        console.error('Facebook API Error:', {
+          status: response.status,
+          statusText: response.statusText,
+          error: errorText
+        });
+        return res.status(500).json({
+          error: 'Failed to track event',
+          details: errorText
+        });
       }
 
-      const result = await response.json();
-      console.log('Facebook API success:', result);
-
+      const responseData = await response.json();
+      console.log('Facebook API Response:', responseData);
       res.json({ success: true });
     } catch (error) {
-      console.error('Failed to track event:', error);
-      // Don't fail the request if tracking fails
-      res.json({ success: true });
+      console.error('Error tracking event:', error);
+      res.status(500).json({
+        error: 'Internal server error',
+        message: error instanceof Error ? error.message : String(error)
+      });
     }
   });
 

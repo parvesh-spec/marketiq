@@ -2,8 +2,8 @@ import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
-import { useEffect } from "react";
-import { initFacebookPixel, trackPageView, trackSubscribe } from "@/lib/facebook-pixel";
+import { useEffect, useCallback } from "react";
+import { initFacebookPixel, trackPageView, trackContact, trackSubscribe } from "@/lib/facebook-pixel";
 
 declare global {
   interface Window {
@@ -19,35 +19,20 @@ export default function LandingPage() {
     gcTime: 3600000, // Keep in cache for 1 hour
   });
 
+  // Initialize Facebook Pixel
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    // Add Facebook base code
-    const script = document.createElement('script');
-    script.innerHTML = `
-      !function(f,b,e,v,n,t,s)
-      {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-      n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-      if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-      n.queue=[];t=b.createElement(e);t.async=!0;
-      t.src=v;s=b.getElementsByTagName(e)[0];
-      s.parentNode.insertBefore(t,s)}(window,document,'script',
-      'https://connect.facebook.net/en_US/fbevents.js');
+    // Initialize default pixel
+    console.log('Setting up Facebook Pixel');
+    initFacebookPixel('520700944254644');
+    trackPageView();
 
-      fbq('init', '520700944254644');
-      fbq('track', 'PageView');
-
-      // Initialize custom pixel if available
-      ${channelQuery.data.customPixelId ? `fbq('init', '${channelQuery.data.customPixelId}');` : ''}
-
-      // Track ViewContent
-      fbq('track', 'ViewContent', {
-        content_name: '${channelQuery.data.name}',
-        content_type: 'channel',
-        content_ids: ['${channelQuery.data.uuid}']
-      });
-    `;
-    document.head.appendChild(script);
+    // Initialize custom pixel if available
+    if (channelQuery.data.customPixelId) {
+      console.log('Setting up custom pixel:', channelQuery.data.customPixelId);
+      initFacebookPixel(channelQuery.data.customPixelId);
+    }
 
     // Setup countdown
     const countdownElement = document.getElementById("countdown");
@@ -65,29 +50,33 @@ export default function LandingPage() {
     updateCountdown();
   }, [channelQuery.data]);
 
-  async function handleTelegramClick(
+  const handleTelegramClick = useCallback(async (
     event: React.MouseEvent<HTMLAnchorElement>,
-  ) {
+  ) => {
     event.preventDefault();
     const link = event.currentTarget.href;
 
+    if (!channelQuery.data) return;
+
     try {
-      if (window.fbq && channelQuery.data) {
-        window.fbq("track", "Contact", {
-          content_name: channelQuery.data.name,
-          content_type: 'channel',
-          content_ids: [channelQuery.data.uuid]
-        });
-      }
-      await trackSubscribe(uuid!);
+      console.log('Handling Telegram click');
+
+      // Track Contact event
+      trackContact(channelQuery.data.name, channelQuery.data.uuid);
+
+      // Track server-side event
+      await trackSubscribe(channelQuery.data.uuid);
+
+      // Delay opening link slightly to ensure events are tracked
+      setTimeout(() => {
+        window.open(link, '_blank', 'noopener,noreferrer');
+      }, 500);
     } catch (error) {
       console.error("Failed to track event:", error);
-    }
-
-    setTimeout(() => {
+      // If tracking fails, still open the link
       window.open(link, '_blank', 'noopener,noreferrer');
-    }, 500);
-  }
+    }
+  }, [channelQuery.data]);
 
   if (channelQuery.isLoading) {
     return (
