@@ -1,23 +1,17 @@
+declare global {
+  interface Window {
+    fbq: Function;
+    _fbq: any;
+  }
+}
+
 // Initialize Facebook Pixel
 export function initFacebookPixel(pixelId: string) {
-  // Skip if window is not available
   if (typeof window === 'undefined') return;
 
-  // Skip if already initialized
-  if (window.fbq) return;
-
-  // Add Facebook Pixel base code
-  !function(f:any,b:any,e:any,v:any,n:any,t:any,s:any)
-  {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-  n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-  if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-  n.queue=[];t=b.createElement(e);t.async=!0;
-  t.src=v;s=b.getElementsByTagName(e)[0];
-  s.parentNode.insertBefore(t,s)}(window,document,'script',
-  'https://connect.facebook.net/en_US/fbevents.js');
-
-  // Initialize pixel
+  // Initialize the pixel
   window.fbq('init', pixelId);
+  window.fbq('track', 'PageView');
 }
 
 // Track pageview
@@ -38,9 +32,9 @@ export function trackViewContent(name: string, uuid: string) {
   }
 }
 
-// Track subscribe event (both client and server side)
+// Track subscribe event
 export async function trackSubscribe(channelUuid: string, channelName: string) {
-  // Track client-side first
+  // Track client-side event
   if (window.fbq) {
     window.fbq('track', 'Contact', {
       content_name: channelName,
@@ -49,7 +43,7 @@ export async function trackSubscribe(channelUuid: string, channelName: string) {
     });
   }
 
-  // Then track server-side
+  // Track server-side event
   try {
     const response = await fetch(`/api/channels/${channelUuid}/track-subscribe`, {
       method: 'POST',
