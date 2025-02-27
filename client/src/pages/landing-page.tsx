@@ -73,15 +73,24 @@ export default function LandingPage() {
     }
 
     console.log('=== Processing Telegram Click ===');
+    console.log('Channel Data:', channelQuery.data);
 
     try {
       // Track client-side Contact event
+      console.log('Attempting to track Contact event...');
       const contactTracked = trackContact(
         channelQuery.data.name, 
         channelQuery.data.uuid
       );
 
+      if (contactTracked) {
+        console.log('✅ Contact event tracked successfully');
+      } else {
+        console.warn('❌ Contact event tracking failed');
+      }
+
       // Track server-side event
+      console.log('Attempting to track server-side event...');
       const serverResponse = await trackServerSide(channelQuery.data.uuid);
       const result = await serverResponse.json();
       console.log('✅ Tracking complete:', result);
