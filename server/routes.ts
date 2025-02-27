@@ -214,7 +214,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         },
         body: JSON.stringify({
           data: [{
-            event_name: 'Contact',
+            event_name: 'Lead',
             event_time: Math.floor(Date.now() / 1000),
             action_source: 'website',
             event_source_url: req.headers.referer || '',
@@ -227,7 +227,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
             custom_data: {
               content_name: channel.name,
               content_type: 'channel',
-              content_ids: [channel.uuid]
+              content_ids: [channel.uuid],
+              content_category: 'Telegram Channel'
             }
           }]
         })
@@ -235,11 +236,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!response.ok) {
         const error = await response.text();
+        console.error('Facebook API error:', error);
         throw new Error(`Facebook API error: ${error}`);
       }
 
+      const result = await response.json();
+      console.log('Facebook API success:', result);
+
       res.json({ success: true });
     } catch (error) {
+      console.error('Failed to track event:', error);
       res.status(500).json({ 
         error: 'Failed to track event',
         message: error instanceof Error ? error.message : String(error)
