@@ -95,6 +95,14 @@ export function setupAuth(app: Express) {
   // Add registration endpoint
   app.post("/api/register", async (req, res) => {
     try {
+      if (!req.isAuthenticated()) {
+        return res.sendStatus(401);
+      }
+
+      if (req.user.role !== "admin") {
+        return res.sendStatus(403);
+      }
+
       const userData = insertUserSchema.parse(req.body);
 
       // Check if username already exists
@@ -106,15 +114,7 @@ export function setupAuth(app: Express) {
       // Create new user
       const user = await storage.createUser(userData);
       console.log('User created successfully:', user);
-
-      // Log the user in after registration
-      req.logIn(user, (err) => {
-        if (err) {
-          console.error('Auto-login after registration failed:', err);
-          return res.status(500).json({ error: "Failed to login after registration" });
-        }
-        res.status(201).json(user);
-      });
+      res.status(201).json(user);
     } catch (error) {
       console.error('Registration error:', error);
       res.status(400).json({ error: String(error) });

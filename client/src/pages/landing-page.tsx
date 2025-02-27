@@ -137,20 +137,6 @@ export default function LandingPage() {
         </p>
       </div>
 
-      {/* Create your own landing pages section */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-500 text-white py-8 mt-12">
-        <div className="max-w-[500px] w-[90%] mx-auto">
-          <h2 className="text-2xl font-bold mb-4">Want to Create Your Own Landing Pages?</h2>
-          <p className="mb-6">Generate high-converting landing pages for your Telegram channels in minutes.</p>
-          <a
-            href="/"
-            className="bg-white text-blue-600 px-6 py-3 rounded-lg font-semibold hover:bg-blue-50 transition-colors inline-block"
-          >
-            Get Started Free
-          </a>
-        </div>
-      </div>
-
       <noscript>
         <img
           height="1"
