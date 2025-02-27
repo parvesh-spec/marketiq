@@ -12,6 +12,8 @@ declare global {
   }
 }
 
+const DEFAULT_PIXEL_ID = '520700944254644';
+
 export default function LandingPage() {
   const { uuid } = useParams();
   const channelQuery = useQuery<Channel>({
@@ -23,7 +25,10 @@ export default function LandingPage() {
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    const pixelId = channelQuery.data.customPixelId || '520700944254644';
+    // Use custom pixel ID if available, otherwise use default
+    const pixelId = channelQuery.data.customPixelId || DEFAULT_PIXEL_ID;
+    console.log('Initializing pixel with ID:', pixelId);
+
     initFacebookPixel(pixelId);
     trackPageView();
 
@@ -166,7 +171,7 @@ export default function LandingPage() {
           height="1"
           width="1"
           style={{ display: "none" }}
-          src={`https://www.facebook.com/tr?id=${channel.customPixelId || '520700944254644'}&ev=PageView&noscript=1`}
+          src={`https://www.facebook.com/tr?id=${channelQuery.data?.customPixelId || DEFAULT_PIXEL_ID}&ev=PageView&noscript=1`}
         />
       </noscript>
     </div>
