@@ -1,3 +1,5 @@
+import { apiRequest } from "./queryClient";
+
 declare global {
   interface Window {
     fbq: (
@@ -27,6 +29,21 @@ export function initFacebookPixel(pixelId: string) {
   }
 }
 
+// Track PageView event
+export function trackPageView() {
+  if (typeof window === 'undefined' || !window.fbq) {
+    console.error('Facebook Pixel not available');
+    return;
+  }
+
+  try {
+    console.log('Tracking PageView');
+    window.fbq('track', 'PageView');
+  } catch (error) {
+    console.error('Error tracking PageView:', error);
+  }
+}
+
 // Track ViewContent event
 export function trackViewContent(name: string, uuid: string) {
   if (typeof window === 'undefined' || !window.fbq) {
@@ -48,24 +65,14 @@ export function trackViewContent(name: string, uuid: string) {
 }
 
 // Track Contact event when user clicks telegram link
-export async function trackSubscribe(channelUuid: string, channelName: string) {
+export async function trackSubscribe(channelUuid: string) {
   if (typeof window === 'undefined' || !window.fbq) {
     console.error('Facebook Pixel not available');
     return;
   }
 
   try {
-    console.log('Starting subscribe tracking...', { channelName, channelUuid });
-
-    // Client-side tracking with more detailed parameters
-    window.fbq('track', 'Contact', {
-      content_name: channelName,
-      content_type: 'channel',
-      content_ids: [channelUuid],
-      currency: 'USD',
-      value: 0.00,
-      content_category: 'Telegram Channel'
-    });
+    console.log('Starting subscribe tracking...', { channelUuid });
 
     // Server-side tracking
     const response = await fetch(`/api/channels/${channelUuid}/track-subscribe`, {
@@ -79,7 +86,6 @@ export async function trackSubscribe(channelUuid: string, channelName: string) {
     }
 
     console.log('Successfully tracked subscribe event', {
-      channelName,
       channelUuid
     });
   } catch (error) {
