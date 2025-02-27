@@ -11,23 +11,19 @@ declare global {
   }
 }
 
-const defaultPixelId = '520700944254644';
-
 // Initialize Facebook Pixel if provided a custom pixel ID
 export function initFacebookPixel(pixelId: string) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !window.fbq) {
+    console.error('Facebook Pixel not available');
+    return;
+  }
 
   try {
-    // Wait for fbq to be available
-    const initializePixel = () => {
-      if (window.fbq) {
-        window.fbq('init', pixelId);
-      } else {
-        setTimeout(initializePixel, 100);
-      }
-    };
-
-    initializePixel();
+    // Only initialize if it's a custom pixel ID
+    if (pixelId !== '520700944254644') {
+      console.log('Initializing custom pixel:', pixelId);
+      window.fbq('init', pixelId);
+    }
   } catch (error) {
     console.error('Error initializing Facebook Pixel:', error);
   }
@@ -35,53 +31,46 @@ export function initFacebookPixel(pixelId: string) {
 
 // Track PageView event
 export function trackPageView() {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !window.fbq) {
+    console.error('Facebook Pixel not available');
+    return;
+  }
 
-  const trackEvent = () => {
-    if (window.fbq) {
-      try {
-        window.fbq('track', 'PageView');
-      } catch (error) {
-        console.error('Error tracking PageView:', error);
-      }
-    } else {
-      setTimeout(trackEvent, 100);
-    }
-  };
-
-  trackEvent();
+  try {
+    window.fbq('track', 'PageView');
+  } catch (error) {
+    console.error('Error tracking PageView:', error);
+  }
 }
 
 // Track ViewContent event
 export function trackViewContent(name: string, uuid: string) {
-  if (typeof window === 'undefined') return;
-
-  const trackEvent = () => {
-    if (window.fbq) {
-      try {
-        window.fbq('track', 'ViewContent', {
-          content_name: name,
-          content_type: 'channel',
-          content_ids: [uuid],
-          content_category: 'Telegram Channel'
-        });
-      } catch (error) {
-        console.error('Error tracking ViewContent:', error);
-      }
-    } else {
-      setTimeout(trackEvent, 100);
-    }
-  };
-
-  trackEvent();
-}
-
-// Track Subscribe event when user clicks telegram link
-export async function trackSubscribe(channelUuid: string) {
-  if (typeof window === 'undefined') return;
+  if (typeof window === 'undefined' || !window.fbq) {
+    console.error('Facebook Pixel not available');
+    return;
+  }
 
   try {
-    // Server-side tracking first
+    window.fbq('track', 'ViewContent', {
+      content_name: name,
+      content_type: 'channel',
+      content_ids: [uuid],
+      content_category: 'Telegram Channel'
+    });
+  } catch (error) {
+    console.error('Error tracking ViewContent:', error);
+  }
+}
+
+// Track Contact event when user clicks telegram link
+export async function trackSubscribe(channelUuid: string) {
+  if (typeof window === 'undefined' || !window.fbq) {
+    console.error('Facebook Pixel not available');
+    return;
+  }
+
+  try {
+    // Server-side tracking
     const response = await fetch(`/api/channels/${channelUuid}/track-subscribe`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -92,24 +81,9 @@ export async function trackSubscribe(channelUuid: string) {
       throw new Error(`Server tracking failed: ${response.statusText}`);
     }
 
-    // Client-side tracking
-    const trackEvent = () => {
-      if (window.fbq) {
-        try {
-          window.fbq('track', 'Lead', {
-            content_type: 'channel',
-            content_ids: [channelUuid],
-            content_category: 'Telegram Channel'
-          });
-        } catch (error) {
-          console.error('Error tracking Lead event:', error);
-        }
-      } else {
-        setTimeout(trackEvent, 100);
-      }
-    };
-
-    trackEvent();
+    console.log('Successfully tracked subscribe event', {
+      channelUuid
+    });
   } catch (error) {
     console.error('Failed to track subscribe:', error);
     throw error;
