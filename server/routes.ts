@@ -184,21 +184,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'Channel not found' });
       }
 
-      // Get pixel settings
-      let pixelId = channel.customPixelId || '520700944254644';
+      // Default pixel ID and access token
+      const defaultPixelId = '520700944254644';
+      const defaultAccessToken = 'EAAPoZCvDqZC9QBO1NQZA2uVe8hDUXSWw6WtgW7qmJYgvQafzjXhWUvlSZBZCY65mgTR2Xw6XZCtSMfVhj5Q0IVNP2Hj8x5Mn1WrZCwZBjUuFNkYvjJULZBPnYWRvA3XKYnuKDtlGVZCU5YCZC09ZAZCxZA3yg7QTGMP1T1hPJxBo6y';
+
+      // Use custom pixel settings if available, otherwise use default
+      let pixelId = channel.customPixelId || defaultPixelId;
       let accessToken = channel.customAccessToken;
 
-      // If no custom pixel, try user's default settings
-      if (!channel.customPixelId) {
+      // If no custom access token, try user's default settings
+      if (!channel.customAccessToken) {
         const pixelSettings = await storage.getPixelSettings(channel.userId);
         if (pixelSettings) {
           pixelId = pixelSettings.pixelId;
           accessToken = pixelSettings.accessToken;
+        } else {
+          // If no custom settings found, use default token
+          accessToken = defaultAccessToken;
         }
-      }
-
-      if (!accessToken) {
-        return res.status(400).json({ error: 'Pixel access token not configured' });
       }
 
       // Get tracking cookies
