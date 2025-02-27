@@ -1,6 +1,11 @@
 // Initialize Facebook Pixel
 export function initFacebookPixel(pixelId: string) {
-  if (typeof window === 'undefined') return;
+  console.log('Initializing Facebook Pixel with ID:', pixelId);
+
+  if (typeof window === 'undefined') {
+    console.log('Window object not available');
+    return;
+  }
 
   // Add Facebook Pixel base code
   // @ts-ignore - Facebook's code doesn't match TypeScript's expectations
@@ -15,15 +20,24 @@ export function initFacebookPixel(pixelId: string) {
 
   // Initialize with provided pixel ID
   window.fbq('init', pixelId);
-  console.log('Facebook Pixel initialized with ID:', pixelId);
+  console.log('Facebook Pixel initialization completed');
 }
 
 // Track pageview
 export function trackPageView() {
-  if (typeof window !== 'undefined' && window.fbq) {
-    window.fbq('track', 'PageView');
-    console.log('PageView event tracked');
+  console.log('Attempting to track PageView');
+  if (typeof window === 'undefined') {
+    console.log('Window object not available for PageView');
+    return;
   }
+
+  if (!window.fbq) {
+    console.error('Facebook Pixel not initialized for PageView');
+    return;
+  }
+
+  window.fbq('track', 'PageView');
+  console.log('PageView event tracked successfully');
 }
 
 // Track subscribe event
@@ -33,12 +47,17 @@ export function trackSubscribe(channelUuid: string) {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json'
-    }
+    },
+    credentials: 'include' // Important: Send cookies for session tracking
   }).then(response => {
     if (!response.ok) {
+      console.error('Failed to track subscribe event:', response.status);
       throw new Error('Failed to track subscribe event');
     }
     console.log('Subscribe event tracked successfully');
     return response;
+  }).catch(error => {
+    console.error('Error tracking subscribe event:', error);
+    throw error;
   });
 }

@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 declare global {
   interface Window {
     fbq: any;
+    _fbq: any;
   }
 }
 
@@ -25,20 +26,32 @@ export default function LandingPage() {
   useEffect(() => {
     if (!channelQuery.data) return;
 
+    console.log('Setting up Facebook Pixel tracking');
+
     // Use custom pixel ID if available, otherwise use default
     const pixelId = channelQuery.data.customPixelId || DEFAULT_PIXEL_ID;
-    console.log('Initializing pixel with ID:', pixelId);
+    console.log('Using Pixel ID:', pixelId);
 
-    initFacebookPixel(pixelId);
-    trackPageView();
+    try {
+      // Initialize Facebook Pixel
+      initFacebookPixel(pixelId);
 
-    // Track channel view
-    if (window.fbq) {
-      window.fbq("track", "ViewContent", {
-        content_name: channelQuery.data.name,
-        content_type: 'channel',
-        content_ids: [channelQuery.data.uuid]
-      });
+      // Track page view
+      trackPageView();
+
+      // Track channel view
+      if (window.fbq) {
+        window.fbq('track', 'ViewContent', {
+          content_name: channelQuery.data.name,
+          content_type: 'channel',
+          content_ids: [channelQuery.data.uuid]
+        });
+        console.log('ViewContent event tracked');
+      } else {
+        console.error('Facebook Pixel not available for ViewContent event');
+      }
+    } catch (error) {
+      console.error('Error setting up Facebook Pixel:', error);
     }
 
     // Setup countdown
@@ -62,22 +75,32 @@ export default function LandingPage() {
   ) {
     event.preventDefault();
     const link = event.currentTarget.href;
-    const newWindow = window.open(link, '_blank', 'noopener,noreferrer');
 
     try {
+      console.log('Handling Telegram click');
+
+      // Track client-side event
       if (window.fbq && channelQuery.data) {
-        window.fbq("track", "Contact", {
+        window.fbq('track', 'Contact', {
           content_name: channelQuery.data.name,
           content_type: 'channel',
           content_ids: [uuid]
         });
+        console.log('Client-side Contact event tracked');
+      } else {
+        console.error('Facebook Pixel not available for Contact event');
       }
-      await trackSubscribe(uuid!);
-    } catch (error) {
-      console.error("Failed to track event:", error);
-    }
 
-    if (newWindow) newWindow.focus();
+      // Track server-side event
+      await trackSubscribe(uuid!);
+      console.log('Server-side tracking completed');
+
+      // Open Telegram link
+      const newWindow = window.open(link, '_blank', 'noopener,noreferrer');
+      if (newWindow) newWindow.focus();
+    } catch (error) {
+      console.error('Error in handleTelegramClick:', error);
+    }
   }
 
   if (channelQuery.isLoading) {
@@ -171,7 +194,7 @@ export default function LandingPage() {
           height="1"
           width="1"
           style={{ display: "none" }}
-          src={`https://www.facebook.com/tr?id=${channelQuery.data?.customPixelId || DEFAULT_PIXEL_ID}&ev=PageView&noscript=1`}
+          src={`https://www.facebook.com/tr?id=${channel.customPixelId || DEFAULT_PIXEL_ID}&ev=PageView&noscript=1`}
         />
       </noscript>
     </div>
