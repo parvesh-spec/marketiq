@@ -4,12 +4,7 @@ import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect } from "react";
 import { Button } from "@/components/ui/button";
-
-declare global {
-  interface Window {
-    fbq: any;
-  }
-}
+import { initFacebookPixel, trackSubscribe } from "@/lib/facebook-pixel";
 
 export default function LandingPage() {
   const { uuid } = useParams();
@@ -25,18 +20,8 @@ export default function LandingPage() {
     try {
       // Initialize custom pixel if channel has one
       if (channelQuery.data.customPixelId) {
-        console.log('Initializing custom pixel:', channelQuery.data.customPixelId);
-        window.fbq && window.fbq('init', channelQuery.data.customPixelId);
+        initFacebookPixel(channelQuery.data.customPixelId);
       }
-
-      // Track page view event
-      console.log('Tracking ViewContent event');
-      window.fbq && window.fbq('track', 'ViewContent', {
-        content_name: channelQuery.data.name,
-        content_type: 'channel',
-        content_ids: [channelQuery.data.uuid],
-        content_category: 'Telegram Channel'
-      });
 
       // Setup countdown
       const countdownElement = document.getElementById("countdown");
@@ -64,29 +49,8 @@ export default function LandingPage() {
     if (!channelQuery.data) return;
 
     try {
-      // Track Lead event first
-      console.log('Tracking Lead event for channel:', channelQuery.data.name);
-      window.fbq && window.fbq('track', 'Lead', {
-        content_name: channelQuery.data.name,
-        content_type: 'channel',
-        content_ids: [channelQuery.data.uuid],
-        content_category: 'Telegram Channel',
-        currency: 'USD',
-        value: 0.00
-      });
-
-      // Then do server-side tracking
-      const response = await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include'
-      });
-
-      if (!response.ok) {
-        console.error('Server tracking failed:', await response.text());
-      } else {
-        console.log('Server tracking successful');
-      }
+      // Track the subscribe event
+      await trackSubscribe(channelQuery.data.uuid, channelQuery.data.name);
 
       // Delay opening the link slightly to ensure event fires
       setTimeout(() => {
