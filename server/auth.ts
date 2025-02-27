@@ -2,9 +2,11 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Express } from "express";
 import session from "express-session";
-import { randomBytes } from "crypto";
+import { randomBytes, scrypt } from "crypto";
+import { promisify } from "util";
 import { storage } from "./storage";
-import { User as SelectUser, insertUserSchema } from "@shared/schema";
+import { User as SelectUser, insertUserSchema, type InsertUser } from "@shared/schema";
+import { ZodError } from "zod";
 
 declare global {
   namespace Express {
@@ -12,22 +14,43 @@ declare global {
   }
 }
 
-// Temporarily compare passwords directly for testing
+const scryptAsync = promisify(scrypt);
+
+async function hashPassword(password: string) {
+  try {
+    const salt = randomBytes(16).toString('hex');
+    const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+    console.log('Password hashed successfully');
+    return `${buf.toString('hex')}.${salt}`;
+  } catch (error) {
+    console.error('Error hashing password:', error);
+    if (error instanceof Error) {
+      console.error('Error stack:', error.stack);
+    }
+    throw new Error('Failed to hash password');
+  }
+}
+
 async function comparePasswords(supplied: string, stored: string) {
-  return supplied === stored;
+  try {
+    const [hashed, salt] = stored.split('.');
+    const hashedBuf = Buffer.from(hashed, 'hex');
+    const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+    return hashedBuf.equals(suppliedBuf);
+  } catch (error) {
+    console.error('Error comparing passwords:', error);
+    return false;
+  }
 }
 
 export function setupAuth(app: Express) {
-  // Add trust proxy to handle potential proxy issues
-  app.set('trust proxy', 1);
-
   const sessionSettings: session.SessionOptions = {
     secret: process.env.SESSION_SECRET || randomBytes(32).toString('hex'),
-    resave: true, // Changed to true for better compatibility
-    saveUninitialized: true, // Changed to true for better compatibility
+    resave: true,
+    saveUninitialized: true,
     store: storage.sessionStore,
     cookie: {
-      secure: false, // Allow non-HTTPS for development
+      secure: false,
       httpOnly: true,
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
       sameSite: 'lax'
@@ -55,11 +78,6 @@ export function setupAuth(app: Express) {
         if (!passwordMatch) {
           console.log('Login failed: Password mismatch');
           return done(null, false, { message: 'Invalid username or password' });
-        }
-
-        if (!user.isActive) {
-          console.log('Login failed: User is inactive');
-          return done(null, false, { message: 'Account is inactive' });
         }
 
         console.log('Login successful:', { username, role: user.role });
@@ -92,38 +110,80 @@ export function setupAuth(app: Express) {
     }
   });
 
-  // Add registration endpoint
   app.post("/api/register", async (req, res) => {
     try {
-      if (!req.isAuthenticated()) {
-        return res.sendStatus(401);
+      console.log('Registration request received:', req.body);
+
+      // Validate request body
+      let userData: InsertUser;
+      try {
+        userData = insertUserSchema.parse({
+          username: req.body.username,
+          password: req.body.password,
+          role: "employee" // Set default role
+        });
+      } catch (error) {
+        if (error instanceof ZodError) {
+          console.error('Validation error:', error.errors);
+          return res.status(400).json({ error: error.errors[0].message });
+        }
+        throw error;
       }
 
-      if (req.user.role !== "admin") {
-        return res.sendStatus(403);
-      }
-
-      const userData = insertUserSchema.parse(req.body);
-
-      // Check if username already exists
+      // Check if username exists
       const existingUser = await storage.getUserByUsername(userData.username);
       if (existingUser) {
+        console.log('Registration failed: Username exists:', userData.username);
         return res.status(400).json({ error: "Username already exists" });
       }
 
-      // Create new user
-      const user = await storage.createUser(userData);
-      console.log('User created successfully:', user);
-      res.status(201).json(user);
+      // Hash password
+      let hashedPassword;
+      try {
+        hashedPassword = await hashPassword(userData.password);
+      } catch (error) {
+        console.error('Password hashing failed:', error);
+        return res.status(500).json({ error: "Failed to process password" });
+      }
+
+      // Create user
+      try {
+        const user = await storage.createUser({
+          username: userData.username,
+          password: hashedPassword,
+          role: userData.role
+        });
+
+        console.log('User created successfully:', { id: user.id, username: user.username });
+
+        // Log user in immediately after creation
+        req.login(user, (err) => {
+          if (err) {
+            console.error('Auto-login after registration failed:', err);
+            return res.status(500).json({ error: "Failed to login after registration" });
+          }
+          console.log('User logged in after registration');
+          res.status(201).json(user);
+        });
+      } catch (error) {
+        console.error('User creation failed:', error);
+        if (error instanceof Error) {
+          console.error('Error stack:', error.stack);
+        }
+        return res.status(500).json({ error: "Failed to create user" });
+      }
     } catch (error) {
       console.error('Registration error:', error);
-      res.status(400).json({ error: String(error) });
+      if (error instanceof Error) {
+        console.error('Error stack:', error.stack);
+      }
+      res.status(500).json({ error: "Registration failed" });
     }
   });
 
   app.post("/api/login", (req, res, next) => {
     console.log('Login request received:', req.body);
-    passport.authenticate("local", (err, user, info) => {
+    passport.authenticate("local", (err: any, user: any, info: any) => {
       if (err) {
         console.error('Authentication error:', err);
         return next(err);
