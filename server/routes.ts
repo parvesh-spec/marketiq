@@ -179,15 +179,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Track subscribe events with channel-specific or user's default pixel settings
   app.post("/api/channels/:uuid/track-subscribe", async (req, res) => {
     try {
+      console.log('\n=== Server-Side Event Tracking ===');
       console.log('Tracking channel contact event for:', req.params.uuid);
 
       const channel = await storage.getChannel(req.params.uuid);
       if (!channel) {
-        console.error('Channel not found:', req.params.uuid);
+        console.error('❌ Channel not found:', req.params.uuid);
         return res.status(404).json({ error: 'Channel not found' });
       }
 
-      console.log('Found channel:', channel.name, 'userId:', channel.userId);
+      console.log('✅ Found channel:', {
+        name: channel.name,
+        userId: channel.userId,
+        uuid: channel.uuid
+      });
 
       // Default pixel ID and access token
       const defaultPixelId = '520700944254644';
@@ -197,18 +202,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const pixelId = channel.customPixelId || defaultPixelId;
       let accessToken = channel.customAccessToken;
 
+      console.log('Using pixel ID:', pixelId);
+
       // If no custom access token, try user's default settings
       if (!accessToken) {
+        console.log('No custom access token, checking user settings...');
         const pixelSettings = await storage.getPixelSettings(channel.userId);
         if (pixelSettings) {
+          console.log('Using pixel settings from user');
           accessToken = pixelSettings.accessToken;
         } else {
+          console.log('Using default access token');
           accessToken = defaultAccessToken;
         }
       }
 
       if (!accessToken) {
-        console.error('No access token available');
+        console.error('❌ No access token available');
         return res.status(500).json({ error: 'Pixel settings not configured' });
       }
 
@@ -221,7 +231,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           event_source_url: req.headers.referer || '',
           user_data: {
             client_ip_address: req.ip || req.connection.remoteAddress || '',
-            client_user_agent: req.headers['user-agent'] || ''
+            client_user_agent: req.headers['user-agent'] || '',
+            fbp: req.cookies._fbp || '',
+            fbc: req.cookies._fbc || ''
           },
           custom_data: {
             content_name: channel.name,
@@ -231,7 +243,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }]
       };
 
-      console.log('Sending event to Facebook:', {
+      console.log('📤 Sending event to Facebook:', {
         pixelId,
         eventData
       });
@@ -247,7 +259,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       if (!response.ok) {
         const errorText = await response.text();
-        console.error('Facebook API Error:', {
+        console.error('❌ Facebook API Error:', {
           status: response.status,
           statusText: response.statusText,
           error: errorText
@@ -259,10 +271,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const responseData = await response.json();
-      console.log('Facebook API Response:', responseData);
-      res.json({ success: true });
+      console.log('✅ Facebook API Response:', responseData);
+
+      // Add debug information to response
+      res.json({ 
+        success: true,
+        debug: {
+          pixelId,
+          eventName: 'Contact',
+          channelName: channel.name,
+          timestamp: new Date().toISOString()
+        }
+      });
     } catch (error) {
-      console.error('Error tracking event:', error);
+      console.error('❌ Error tracking event:', error);
       res.status(500).json({
         error: 'Internal server error',
         message: error instanceof Error ? error.message : String(error)

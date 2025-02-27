@@ -3,7 +3,7 @@ import { useParams } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect, useCallback } from "react";
-import { initFacebookPixel, trackPageView, trackContact, trackSubscribe } from "@/lib/facebook-pixel";
+import { initFacebookPixel, trackContact, trackServerSide } from "@/lib/facebook-pixel";
 
 declare global {
   interface Window {
@@ -23,16 +23,26 @@ export default function LandingPage() {
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    // Initialize default pixel
-    console.log('Setting up Facebook Pixel');
-    initFacebookPixel('520700944254644');
-    trackPageView();
+    console.log('=== Facebook Pixel Setup ===');
 
-    // Initialize custom pixel if available
-    if (channelQuery.data.customPixelId) {
-      console.log('Setting up custom pixel:', channelQuery.data.customPixelId);
-      initFacebookPixel(channelQuery.data.customPixelId);
-    }
+    const setupPixel = async () => {
+      try {
+        // Initialize default pixel first
+        await initFacebookPixel('520700944254644');
+        console.log('✅ Default pixel initialized');
+
+        // Initialize custom pixel if available
+        if (channelQuery.data?.customPixelId) {
+          console.log('📊 Setting up custom pixel:', channelQuery.data.customPixelId);
+          await initFacebookPixel(channelQuery.data.customPixelId);
+          console.log('✅ Custom pixel initialized');
+        }
+      } catch (error) {
+        console.error('❌ Error in pixel setup:', error);
+      }
+    };
+
+    setupPixel();
 
     // Setup countdown
     const countdownElement = document.getElementById("countdown");
@@ -51,29 +61,43 @@ export default function LandingPage() {
   }, [channelQuery.data]);
 
   const handleTelegramClick = useCallback(async (
-    event: React.MouseEvent<HTMLAnchorElement>,
+    event: React.MouseEvent<HTMLAnchorElement>
   ) => {
     event.preventDefault();
     const link = event.currentTarget.href;
 
-    if (!channelQuery.data) return;
+    if (!channelQuery.data) {
+      console.warn('❌ No channel data available for tracking');
+      window.open(link, '_blank', 'noopener,noreferrer');
+      return;
+    }
+
+    console.log('=== Processing Telegram Click ===');
 
     try {
-      console.log('Handling Telegram click');
-
-      // Track Contact event
-      trackContact(channelQuery.data.name, channelQuery.data.uuid);
+      // Track client-side Contact event
+      const contactTracked = trackContact(
+        channelQuery.data.name, 
+        channelQuery.data.uuid
+      );
 
       // Track server-side event
-      await trackSubscribe(channelQuery.data.uuid);
+      const serverResponse = await trackServerSide(channelQuery.data.uuid);
+      const result = await serverResponse.json();
+      console.log('✅ Tracking complete:', result);
 
-      // Delay opening link slightly to ensure events are tracked
-      setTimeout(() => {
+      // Only delay if tracking was successful
+      if (contactTracked) {
+        setTimeout(() => {
+          window.open(link, '_blank', 'noopener,noreferrer');
+        }, 500);
+      } else {
+        // Open immediately if tracking failed
         window.open(link, '_blank', 'noopener,noreferrer');
-      }, 500);
+      }
     } catch (error) {
-      console.error("Failed to track event:", error);
-      // If tracking fails, still open the link
+      console.error('❌ Error during tracking:', error);
+      // Ensure link still opens if tracking fails
       window.open(link, '_blank', 'noopener,noreferrer');
     }
   }, [channelQuery.data]);
