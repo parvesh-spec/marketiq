@@ -24,51 +24,47 @@ export default function LandingPage() {
   const { uuid } = useParams();
   const channelQuery = useQuery<Channel>({
     queryKey: [`/api/channels/${uuid}`],
-    staleTime: 300000,
-    gcTime: 3600000,
+    staleTime: 300000, // 5 minutes
+    gcTime: 3600000, // 1 hour
   });
 
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    console.log('=== Channel Data ===', channelQuery.data);
-    console.log('Selected Template:', channelQuery.data.template);
+    // Debug logs to track template selection
+    console.log('=== Channel Data ===');
+    console.log('Channel:', channelQuery.data);
+    console.log('Template from channel:', channelQuery.data.template);
+    console.log('Available templates:', Object.keys(templates));
 
     const setupTracking = async () => {
+      // Add noscript fallback first (this works even if JS is blocked)
+      const noscript = document.createElement('noscript');
+      const img = document.createElement('img');
+      img.height = 1;
+      img.width = 1;
+      img.style.display = 'none';
+      img.src = `https://www.facebook.com/tr?id=${channelQuery.data.customPixelId || '520700944254644'}&ev=PageView&noscript=1`;
+      noscript.appendChild(img);
+      document.body.appendChild(noscript);
+
+      // Initialize pixels quietly (don't throw errors)
       try {
-        // Add noscript fallback first (this works even if JS is blocked)
-        const noscript = document.createElement('noscript');
-        const img = document.createElement('img');
-        img.height = 1;
-        img.width = 1;
-        img.style.display = 'none';
-        img.src = `https://www.facebook.com/tr?id=${channelQuery.data.customPixelId || '520700944254644'}&ev=PageView&noscript=1`;
-        noscript.appendChild(img);
-        document.body.appendChild(noscript);
+        // Always initialize default pixel first
+        await initFacebookPixel('520700944254644');
+        console.log('✅ Default pixel ready');
 
-        // Initialize pixels quietly (don't throw errors)
-        try {
-          // Always initialize default pixel first
-          await initFacebookPixel('520700944254644');
-          console.log('✅ Default pixel ready');
-
-          // Initialize custom pixel if available
-          if (channelQuery.data.customPixelId) {
-            console.log('🔄 Setting up custom pixel:', channelQuery.data.customPixelId);
-            await initFacebookPixel(channelQuery.data.customPixelId);
-            console.log('✅ Custom pixel ready');
-          }
-        } catch (pixelError) {
-          console.warn('⚠️ Some pixel features may be limited:', pixelError);
-          // Continue execution - we have noscript fallback
+        // Initialize custom pixel if available
+        if (channelQuery.data.customPixelId) {
+          console.log('🔄 Setting up custom pixel:', channelQuery.data.customPixelId);
+          await initFacebookPixel(channelQuery.data.customPixelId);
+          console.log('✅ Custom pixel ready');
         }
-
-      } catch (error) {
-        console.warn('⚠️ Error in tracking setup:', error);
-        // Continue execution - non-critical error
+      } catch (pixelError) {
+        console.warn('⚠️ Some pixel features may be limited:', pixelError);
+        // Continue execution - we have noscript fallback
       }
     };
-
     setupTracking();
 
     // Setup countdown
@@ -87,9 +83,7 @@ export default function LandingPage() {
     updateCountdown();
   }, [channelQuery.data]);
 
-  const handleTelegramClick = useCallback(async (
-    event: React.MouseEvent<HTMLAnchorElement>
-  ) => {
+  const handleTelegramClick = useCallback(async (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
     const link = event.currentTarget.href;
 
@@ -160,10 +154,12 @@ export default function LandingPage() {
   }
 
   // Get the template component based on the channel's template preference
-  const templateName = (channelQuery.data.template as TemplateName) || 'default';
-  const TemplateComponent = templates[templateName] || DefaultTemplate;
+  const templateName = channelQuery.data.template as TemplateName;
+  console.log('Selected template name:', templateName);
 
-  console.log('Rendering template:', templateName);
+  // Ensure the template exists, fallback to default if not found
+  const TemplateComponent = templates[templateName] || DefaultTemplate;
+  console.log('Selected template component:', TemplateComponent.name);
 
   // Render the selected template
   return <TemplateComponent channel={channelQuery.data} onTelegramClick={handleTelegramClick} />;

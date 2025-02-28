@@ -104,13 +104,17 @@ export class DatabaseStorage implements IStorage {
 
     const logoUrl = `/uploads/logos/${filename}`;
 
-    // Log the channel data being created
+    // Enhanced logging for debugging
     console.log('Creating channel with data:', {
       ...insertChannel,
       userId,
       uuid,
       logo: logoUrl,
+      template: insertChannel.template, // Log template specifically
     });
+
+    // Ensure template is set, default to 'default' if not provided
+    const template = insertChannel.template || 'default';
 
     const [channel] = await db
       .insert(channels)
@@ -119,10 +123,12 @@ export class DatabaseStorage implements IStorage {
         userId,
         uuid,
         logo: logoUrl,
+        template, // Explicitly set template
       })
       .returning();
 
     console.log('Created channel:', channel);
+    console.log('Template in created channel:', channel.template);
     return channel;
   }
 
