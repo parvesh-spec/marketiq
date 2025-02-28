@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -9,6 +10,7 @@ import { insertChannelSchema } from "@shared/schema";
 import { ChevronDown, ChevronUp, Settings } from "lucide-react";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
+import { TEMPLATE_OPTIONS } from "@/templates/types";
 
 interface ChannelFormProps {
   onSubmit: (data: FormData) => void;
@@ -29,6 +31,7 @@ export function ChannelForm({ onSubmit, isLoading = false }: ChannelFormProps) {
       logo: undefined,
       customPixelId: "",
       customAccessToken: "",
+      template: "default", // Added default template
     },
   });
 
@@ -38,6 +41,7 @@ export function ChannelForm({ onSubmit, isLoading = false }: ChannelFormProps) {
     formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
     formData.append("inviteLink", data.inviteLink);
+    formData.append("template", data.template); // Added template to form data
     if (data.description) {
       formData.append("description", data.description);
     }
@@ -60,6 +64,37 @@ export function ChannelForm({ onSubmit, isLoading = false }: ChannelFormProps) {
   return (
     <Form {...form}>
       <form onSubmit={handleSubmit} className="space-y-4 pb-6">
+        <FormField
+          control={form.control}
+          name="template"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel>Landing Page Template</FormLabel>
+              <Select
+                onValueChange={field.onChange}
+                defaultValue={field.value}
+              >
+                <FormControl>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select a template" />
+                  </SelectTrigger>
+                </FormControl>
+                <SelectContent>
+                  {TEMPLATE_OPTIONS.map(template => (
+                    <SelectItem key={template.id} value={template.id}>
+                      <div>
+                        <div className="font-medium">{template.name}</div>
+                        <div className="text-sm text-gray-500">{template.description}</div>
+                      </div>
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
+
         <FormField
           control={form.control}
           name="name"
