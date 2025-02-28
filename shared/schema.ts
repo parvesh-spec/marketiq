@@ -32,10 +32,9 @@ export const channels = pgTable("channels", {
   customPixelId: text("custom_pixel_id"),
   customAccessToken: text("custom_access_token"),
   deleted: boolean("deleted").notNull().default(false),
-  template: text("template").default("default"), // Added template field with default template
+  template: text("template").notNull(), // Removed default value to match DB
 });
 
-// Schemas remain unchanged except for adding template to insertChannelSchema
 export const insertChannelSchema = createInsertSchema(channels)
   .pick({
     name: true,
@@ -45,7 +44,7 @@ export const insertChannelSchema = createInsertSchema(channels)
     customPixelId: true,
     customAccessToken: true,
     nickname: true,
-    template: true, // Added template to schema
+    template: true,
   })
   .extend({
     subscribers: z.coerce.number().min(0),
@@ -54,7 +53,7 @@ export const insertChannelSchema = createInsertSchema(channels)
     customPixelId: z.string().optional(),
     customAccessToken: z.string().optional(),
     nickname: z.string().optional(),
-    template: z.enum(["default", "modern", "minimal", "professional", "dark"]).default("default"), // Added template validation
+    template: z.enum(["default", "modern", "minimal", "professional", "dark"]),
   });
 
 export const insertUserSchema = createInsertSchema(users).pick({

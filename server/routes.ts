@@ -102,6 +102,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('Raw template from form:', req.body.template);
         console.log('Raw form data:', req.body);
 
+        // Ensure template is present in request
+        if (!req.body.template) {
+            throw new Error("Template is required");
+        }
+
         const channelData = insertChannelSchema.parse({
             name: req.body.name,
             nickname: req.body.nickname || undefined,
@@ -110,7 +115,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             description: req.body.description || undefined,
             customPixelId: req.body.customPixelId || undefined,
             customAccessToken: req.body.customAccessToken || undefined,
-            template: req.body.template, // Don't provide default here, let schema handle it
+            template: req.body.template // Pass template value directly
         });
 
         console.log('After schema validation:', {
