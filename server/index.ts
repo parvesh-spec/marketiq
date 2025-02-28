@@ -45,34 +45,6 @@ app.use((req, res, next) => {
 
 let server: any = null;
 
-// Function to try binding to a port
-async function tryPort(port: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const testServer = express()
-      .listen(port, "0.0.0.0", () => {
-        testServer.close(() => resolve(true));
-      })
-      .on('error', () => resolve(false));
-  });
-}
-
-// Function to find first available port
-async function findAvailablePort(preferredPort: number): Promise<number> {
-  // First try the preferred port
-  if (await tryPort(preferredPort)) {
-    return preferredPort;
-  }
-
-  // If preferred port is not available, try ports from 3000 to 9000
-  for (let port = 3000; port <= 9000; port++) {
-    if (port === preferredPort) continue; // Skip preferred port as we already tried it
-    if (await tryPort(port)) {
-      return port;
-    }
-  }
-  throw new Error(`No available ports found between 3000 and 9000`);
-}
-
 async function startServer(): Promise<void> {
   try {
     log("=== Starting Server Setup ===");
@@ -99,19 +71,13 @@ async function startServer(): Promise<void> {
       log(`❌ Error middleware caught: ${err.message}`);
     });
 
-    // Setup environment-specific middleware
-    if (app.get("env") === "development") {
-      log("🔄 Setting up Vite for development...");
-      await setupVite(app, server);
-      log("✅ Vite setup completed");
-    } else {
-      log("🔄 Setting up static serving for production...");
-      serveStatic(app);
-      log("✅ Static serving setup completed");
-    }
+    // Temporarily use static serving to bypass Vite initialization
+    log("🔄 Setting up static serving...");
+    serveStatic(app);
+    log("✅ Static serving setup completed");
 
-    // Use port 5001 as requested
-    const PORT = 5001;
+    // Use port 5000 as required by development guidelines
+    const PORT = 5000;
     log(`🔄 Attempting to bind to port ${PORT}...`);
 
     server.listen(PORT, "0.0.0.0", () => {

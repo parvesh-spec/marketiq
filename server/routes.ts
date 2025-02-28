@@ -97,20 +97,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!req.file) return res.status(400).json({ error: "Logo file is required" });
 
     try {
-        // Log raw form data
+        // Enhanced logging for debugging template
         console.log('\n=== Channel Creation Request Debug ===');
-        console.log('Raw template from form:', req.body.template);
-        console.log('Raw form data:', req.body);
+        console.log('Raw form data received:', {
+            ...req.body,
+            template: req.body.template
+        });
 
-        // Ensure template is present in request
+        // Validate template is present
         if (!req.body.template) {
             throw new Error("Template is required");
         }
 
+        // Log pre-validation template value
+        console.log('Template before validation:', req.body.template);
+
         const channelData = insertChannelSchema.parse({
             name: req.body.name,
             nickname: req.body.nickname || undefined,
-            subscribers: req.body.subscribers,
+            subscribers: parseInt(req.body.subscribers),
             inviteLink: req.body.inviteLink,
             description: req.body.description || undefined,
             customPixelId: req.body.customPixelId || undefined,
@@ -118,19 +123,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
             template: req.body.template // Pass template value directly
         });
 
-        console.log('After schema validation:', {
+        // Log post-validation data
+        console.log('Validated channel data:', {
             ...channelData,
             template: channelData.template
         });
 
         const channel = await storage.createChannel(channelData, req.user.id, req.file);
 
-        // Log final saved channel
-        console.log('Channel saved to database:', {
+        // Log created channel
+        console.log('Channel created:', {
             id: channel.id,
             name: channel.name,
-            template: channel.template,
-            allData: channel
+            template: channel.template
         });
 
         res.status(201).json(channel);
@@ -138,7 +143,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.error('Channel creation error:', error);
         res.status(400).json({ error: String(error) });
     }
-});
+  });
 
   app.get("/api/channels", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
