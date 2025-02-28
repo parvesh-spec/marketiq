@@ -45,6 +45,27 @@ app.use((req, res, next) => {
 
 let server: any = null;
 
+// Function to try binding to a port
+async function tryPort(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const testServer = express()
+      .listen(port, "0.0.0.0", () => {
+        testServer.close(() => resolve(true));
+      })
+      .on('error', () => resolve(false));
+  });
+}
+
+// Function to find first available port
+async function findAvailablePort(startPort: number, endPort: number): Promise<number> {
+  for (let port = startPort; port <= endPort; port++) {
+    if (await tryPort(port)) {
+      return port;
+    }
+  }
+  throw new Error(`No available ports between ${startPort} and ${endPort}`);
+}
+
 async function startServer(): Promise<void> {
   try {
     log("=== Starting Server Setup ===");
@@ -82,26 +103,15 @@ async function startServer(): Promise<void> {
       log("✅ Static serving setup completed");
     }
 
-    log("🔄 Attempting to start server on port 5000...");
+    // Find available port starting from 5000
+    log("🔄 Looking for available port...");
+    const port = await findAvailablePort(5000, 5010);
+    log(`✅ Found available port: ${port}`);
 
-    // Kill any existing process on port 5000 (development only)
-    if (process.env.NODE_ENV === 'development') {
-      try {
-        log("🔄 Checking for existing process on port 5000...");
-        const testServer = express().listen(5000, "0.0.0.0", () => {
-          testServer.close();
-          log("✅ Port 5000 is available");
-        });
-      } catch (error) {
-        log(`❌ Port check failed: ${error}`);
-      }
-    }
-
-    // Start server on port 5000
-    server.listen(5000, "0.0.0.0", () => {
+    server.listen(port, "0.0.0.0", () => {
       log("=== Server Started Successfully ===");
-      log(`✅ Server is running on port 5000`);
-      log(`🌐 Access the application at http://0.0.0.0:5000`);
+      log(`✅ Server is running on port ${port}`);
+      log(`🌐 Access the application at http://0.0.0.0:${port}`);
       log(`📝 Environment: ${process.env.NODE_ENV}`);
     });
 
@@ -109,11 +119,6 @@ async function startServer(): Promise<void> {
     server.on('error', (error: any) => {
       log("=== Server Error ===");
       log(`❌ Error: ${error.message}`);
-      if (error.code === 'EADDRINUSE') {
-        log(`❌ Port 5000 is already in use`);
-        log(`Please ensure no other process is using port 5000`);
-        log(`Try running 'lsof -i :5000' to find the process`);
-      }
       process.exit(1);
     });
 
