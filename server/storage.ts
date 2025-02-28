@@ -118,8 +118,8 @@ export class DatabaseStorage implements IStorage {
 
     const [channel] = await db
       .insert(channels)
-      .values({ 
-        ...insertChannel, 
+      .values({
+        ...insertChannel,
         userId,
         uuid,
         logo: logoUrl,
