@@ -42,7 +42,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
     formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
     formData.append("inviteLink", data.inviteLink);
-    formData.append("template", data.template);
+    formData.append("template", data.template); // Ensure template is being sent
     if (data.description) {
       formData.append("description", data.description);
     }
