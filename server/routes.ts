@@ -222,19 +222,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(500).json({ error: 'Pixel settings not configured' });
       }
 
-      // Send to Facebook Conversion API
+      // Safe cookie access with fallbacks
+      const cookies = req.cookies || {};
+      const userAgent = req.headers['user-agent'] || '';
+      const clientIp = req.ip || req.connection.remoteAddress || '';
+      const referer = req.headers.referer || '';
+
+      // Prepare event data with optional cookie values
+      const userData = {
+        client_ip_address: clientIp,
+        client_user_agent: userAgent,
+      };
+
+      // Only add cookie values if they exist
+      if (cookies._fbp) {
+        userData.fbp = cookies._fbp;
+      }
+      if (cookies._fbc) {
+        userData.fbc = cookies._fbc;
+      }
+
       const eventData = {
         data: [{
           event_name: 'Contact',
           event_time: Math.floor(Date.now() / 1000),
           action_source: 'website',
-          event_source_url: req.headers.referer || '',
-          user_data: {
-            client_ip_address: req.ip || req.connection.remoteAddress || '',
-            client_user_agent: req.headers['user-agent'] || '',
-            fbp: req.cookies._fbp || '',
-            fbc: req.cookies._fbc || ''
-          },
+          event_source_url: referer,
+          user_data: userData,
           custom_data: {
             content_name: channel.name,
             content_type: 'channel',
