@@ -14,9 +14,10 @@ import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
+import { type Channel } from "@shared/schema";
 
 // Dummy channel data for preview
-const PREVIEW_CHANNEL = {
+const PREVIEW_CHANNEL: Channel = {
   id: 0,
   name: "Sample Channel",
   nickname: "sample_channel",
@@ -47,13 +48,17 @@ export default function TemplatesPage() {
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
 
-  // We'll implement this API endpoint later
   const templatesQuery = useQuery({
     queryKey: ["/api/templates"],
   });
 
   const createChannelMutation = useMutation({
     mutationFn: async (formData: FormData) => {
+      // Ensure template is set in FormData
+      if (selectedTemplate && !formData.get('template')) {
+        formData.set('template', selectedTemplate);
+      }
+
       // Log form data before sending
       console.log('Form data being sent:', {
         template: formData.get('template'),
@@ -73,7 +78,7 @@ export default function TemplatesPage() {
     },
     onSuccess: (newChannel) => {
       console.log('Created channel with template:', newChannel.template);
-      // Update the channels data in the cache by prepending the new channel
+      // Update the channels data in the cache
       const currentChannels = queryClient.getQueryData<Channel[]>(["/api/channels"]) || [];
       queryClient.setQueryData(
         ["/api/channels"],
@@ -160,7 +165,7 @@ export default function TemplatesPage() {
             <ChannelForm
               onSubmit={(formData) => {
                 if (selectedTemplate) {
-                  formData.append('template', selectedTemplate);
+                  formData.set('template', selectedTemplate);
                   console.log('Adding template to form:', selectedTemplate);
                 }
                 createChannelMutation.mutate(formData);

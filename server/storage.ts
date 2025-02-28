@@ -113,15 +113,19 @@ export class DatabaseStorage implements IStorage {
       template: insertChannel.template, // Log template specifically
     });
 
+    // Log the full data being inserted
+    const channelData = {
+      ...insertChannel,
+      userId,
+      uuid,
+      logo: logoUrl,
+    };
+    console.log('Full channel data being inserted:', channelData);
+
     // Insert channel with all fields including template
     const [channel] = await db
       .insert(channels)
-      .values({
-        ...insertChannel,
-        userId,
-        uuid,
-        logo: logoUrl,
-      })
+      .values(channelData)
       .returning();
 
     console.log('Created channel:', channel);

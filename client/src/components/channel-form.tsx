@@ -32,17 +32,17 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       logo: undefined,
       customPixelId: "",
       customAccessToken: "",
-      template: defaultTemplate, 
+      template: defaultTemplate,
     },
   });
 
   const handleSubmit = form.handleSubmit((data) => {
     const formData = new FormData();
 
-    console.log('Form data to be submitted:', {
-      name: data.name,
-      template: data.template,
-      subscribers: data.subscribers,
+    // Debug log for form data
+    console.log('Form submission data:', {
+      ...data,
+      template: data.template || defaultTemplate,
     });
 
     // Add all fields to FormData
@@ -50,7 +50,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
     formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
     formData.append("inviteLink", data.inviteLink);
-    formData.append("template", data.template); // Ensure template is explicitly set
+    formData.append("template", data.template || defaultTemplate); // Ensure template is set
 
     if (data.description) {
       formData.append("description", data.description);
@@ -67,7 +67,8 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       formData.append("logo", logoFiles[0]);
     }
 
-    console.log('FormData entries before submission:', Object.fromEntries(formData.entries()));
+    // Debug log for FormData entries
+    console.log('FormData entries:', Object.fromEntries(formData.entries()));
     onSubmit(formData);
   });
 

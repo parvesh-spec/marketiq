@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams } from "wouter";
-import { Channel } from "@shared/schema";
+import { type Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect, useCallback } from "react";
 import { initFacebookPixel, trackContact, trackSubscribe } from "@/lib/facebook-pixel";
@@ -25,12 +25,7 @@ export default function LandingPage() {
   const channelQuery = useQuery<Channel>({
     queryKey: [`/api/channels/${uuid}`],
     staleTime: 300000, // 5 minutes
-    gcTime: 3600000, // 1 hour,
-    onSuccess: (data) => {
-      // Debug logs
-      console.log('Channel data received:', data);
-      console.log('Template:', data.template);
-    }
+    gcTime: 3600000, // 1 hour
   });
 
   useEffect(() => {
@@ -98,8 +93,6 @@ export default function LandingPage() {
       return;
     }
 
-    console.log('=== Processing Telegram Click ===');
-
     try {
       // Try client-side tracking first
       const contactTracked = trackContact(
@@ -159,7 +152,7 @@ export default function LandingPage() {
   }
 
   // Get the template component based on the channel's template preference
-  const templateName = channelQuery.data.template as TemplateName;
+  const templateName = channelQuery.data.template as TemplateName || 'default';
   console.log('Selected template name:', templateName);
 
   // Ensure the template exists, fallback to default if not found
