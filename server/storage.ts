@@ -183,7 +183,8 @@ export class DatabaseStorage implements IStorage {
         userId: channels.userId,
         customPixelId: channels.customPixelId,
         customAccessToken: channels.customAccessToken,
-        deleted: channels.deleted
+        deleted: channels.deleted,
+        template: channels.template, // Added template field
       })
       .from(channels)
       .where(

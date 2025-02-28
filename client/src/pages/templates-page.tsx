@@ -156,6 +156,7 @@ export default function TemplatesPage() {
                 createChannelMutation.mutate(formData);
               }}
               isLoading={createChannelMutation.isPending}
+              defaultTemplate={selectedTemplate || "default"}
             />
           </div>
         </DialogContent>

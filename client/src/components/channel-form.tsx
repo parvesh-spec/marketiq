@@ -15,9 +15,10 @@ import { TEMPLATE_OPTIONS } from "@/templates/types";
 interface ChannelFormProps {
   onSubmit: (data: FormData) => void;
   isLoading?: boolean;
+  defaultTemplate?: string;
 }
 
-export function ChannelForm({ onSubmit, isLoading = false }: ChannelFormProps) {
+export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "default" }: ChannelFormProps) {
   const [isAdditionalOpen, setIsAdditionalOpen] = useState(false);
 
   const form = useForm({
@@ -31,7 +32,7 @@ export function ChannelForm({ onSubmit, isLoading = false }: ChannelFormProps) {
       logo: undefined,
       customPixelId: "",
       customAccessToken: "",
-      template: "default",
+      template: defaultTemplate,
     },
   });
 
