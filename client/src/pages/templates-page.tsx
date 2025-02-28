@@ -54,6 +54,12 @@ export default function TemplatesPage() {
 
   const createChannelMutation = useMutation({
     mutationFn: async (formData: FormData) => {
+      console.log('Form data being sent:', {
+        template: formData.get('template'),
+        name: formData.get('name'),
+        // Log other relevant fields
+      });
+
       const res = await fetch("/api/channels", {
         method: "POST",
         body: formData,
@@ -65,6 +71,7 @@ export default function TemplatesPage() {
       return res.json();
     },
     onSuccess: (newChannel) => {
+      console.log('Created channel with template:', newChannel.template);
       // Update the channels data in the cache by prepending the new channel
       const currentChannels = queryClient.getQueryData<Channel[]>(["/api/channels"]) || [];
       queryClient.setQueryData(
@@ -89,6 +96,7 @@ export default function TemplatesPage() {
   });
 
   const handleUseTemplate = (templateId: string) => {
+    console.log('Selected template:', templateId);
     setSelectedTemplate(templateId);
     setIsCreateDialogOpen(true);
   };
@@ -152,6 +160,7 @@ export default function TemplatesPage() {
               onSubmit={(formData) => {
                 if (selectedTemplate) {
                   formData.append('template', selectedTemplate);
+                  console.log('Adding template to form:', selectedTemplate);
                 }
                 createChannelMutation.mutate(formData);
               }}

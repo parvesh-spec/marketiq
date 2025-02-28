@@ -25,7 +25,12 @@ export default function LandingPage() {
   const channelQuery = useQuery<Channel>({
     queryKey: [`/api/channels/${uuid}`],
     staleTime: 300000, // 5 minutes
-    gcTime: 3600000, // 1 hour
+    gcTime: 3600000, // 1 hour,
+    onSuccess: (data) => {
+      // Debug logs
+      console.log('Channel data received:', data);
+      console.log('Template:', data.template);
+    }
   });
 
   useEffect(() => {

@@ -32,7 +32,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       logo: undefined,
       customPixelId: "",
       customAccessToken: "",
-      template: defaultTemplate,
+      template: defaultTemplate, // Set the default template here
     },
   });
 
@@ -43,6 +43,13 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
     formData.append("subscribers", String(data.subscribers));
     formData.append("inviteLink", data.inviteLink);
     formData.append("template", data.template); // Ensure template is being sent
+
+    console.log('Form data before submission:', {
+      template: data.template,
+      name: data.name,
+      // Log other relevant fields
+    });
+
     if (data.description) {
       formData.append("description", data.description);
     }
@@ -82,8 +89,8 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
                 </FormControl>
                 <SelectContent>
                   {TEMPLATE_OPTIONS.map(template => (
-                    <SelectItem 
-                      key={template.id} 
+                    <SelectItem
+                      key={template.id}
                       value={template.id}
                       className="py-3 cursor-pointer hover:bg-accent"
                     >
