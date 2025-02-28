@@ -40,20 +40,9 @@ app.use((req, res, next) => {
 
 let server: any = null;
 
-// Function to check if port is in use
-async function isPortInUse(port: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const testServer = express()
-      .listen(port, () => {
-        testServer.close(() => resolve(false));
-      })
-      .on('error', () => resolve(true));
-  });
-}
-
-async function startServer(retryCount = 0): Promise<void> {
+async function startServer(): Promise<void> {
   try {
-    log(`Starting server setup on port 5000...`);
+    log("Starting server setup...");
 
     // Add early error handling for database connection
     process.on('unhandledRejection', (reason, promise) => {
@@ -84,46 +73,19 @@ async function startServer(retryCount = 0): Promise<void> {
       serveStatic(app);
     }
 
-    const PORT = 5000; // Always serve on port 5000 for Replit
-
-    // Check if port is in use
-    const portInUse = await isPortInUse(PORT);
-    if (portInUse) {
-      log(`Port ${PORT} is in use, attempting cleanup...`);
-      if (retryCount < 3) {
-        await new Promise(resolve => setTimeout(resolve, 1000));
-        return startServer(retryCount + 1);
-      } else {
-        log(`Failed to start server after ${retryCount} retries`);
-        process.exit(1);
-      }
-    }
-
-    // Start server
-    server.listen({
-      port: PORT,
-      host: "0.0.0.0",
-    }, () => {
-      log(`✅ Server started successfully on port ${PORT}`);
-      log(`🌐 Server is now accepting connections at http://0.0.0.0:${PORT}`);
+    // Start server on port 5000
+    server.listen(5000, "0.0.0.0", () => {
+      log(`✅ Server started successfully on port 5000`);
+      log(`🌐 Server is now accepting connections at http://0.0.0.0:5000`);
     });
 
     // Handle server errors
     server.on('error', (error: any) => {
+      log(`Server error: ${error.message}`);
       if (error.code === 'EADDRINUSE') {
-        log(`Port ${PORT} is in use, attempting retry...`);
-        if (retryCount < 3) {
-          setTimeout(() => {
-            startServer(retryCount + 1);
-          }, 1000);
-        } else {
-          log(`Failed to start server after ${retryCount} retries`);
-          process.exit(1);
-        }
-      } else {
-        log(`Server error: ${error.message}`);
-        process.exit(1);
+        log(`Port 5000 is already in use. Please free up port 5000 and try again.`);
       }
+      process.exit(1);
     });
 
   } catch (error) {
