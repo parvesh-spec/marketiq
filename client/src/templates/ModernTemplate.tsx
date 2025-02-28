@@ -21,27 +21,27 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
               </span>
               <span>Live Channel</span>
             </div>
-            
+
             <h1 className="text-4xl md:text-5xl font-bold text-gray-900">
               {channel.name}
             </h1>
-            
+
             <p className="text-lg text-gray-600">
               Join a community of <span className="font-semibold text-blue-600">{formatIndianNumber(channel.subscribers)} subscribers</span>
             </p>
-            
+
             <p className="text-gray-700 text-lg whitespace-pre-line">
               {channel.description}
             </p>
 
             <div className="space-y-4">
-              <div className="text-2xl font-bold text-red-500" id="countdown">
+              <div className="text-2xl font-bold text-red-500 animate-pulse" id="countdown">
                 Invitation closes in 10s
               </div>
-              
+
               <a
                 href={channel.inviteLink}
-                className="group relative inline-flex items-center justify-center bg-blue-600 text-white px-6 py-3 rounded-lg text-lg font-medium hover:bg-blue-700 transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
+                className="group relative inline-flex items-center justify-center bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl text-lg font-medium transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:from-blue-700 hover:to-purple-700"
                 onClick={onTelegramClick}
                 rel="noopener noreferrer"
               >
@@ -64,7 +64,7 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
               <img
                 src={channel.logo}
                 alt={channel.name}
-                className="relative rounded-full w-64 h-64 object-cover shadow-2xl"
+                className="relative rounded-full w-64 h-64 object-cover shadow-2xl transform hover:scale-105 transition-transform duration-300"
                 loading="eager"
                 decoding="async"
               />
@@ -74,7 +74,9 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
       </div>
 
       <div className="mt-16 mb-8 text-center">
-        <h2 className="text-2xl font-bold mb-4 text-gray-900">Create Your Own Landing Page</h2>
+        <h2 className="text-2xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+          Create Your Own Landing Page
+        </h2>
         <p className="text-gray-600 mb-6">
           Generate professional landing pages for your Telegram channels in minutes
         </p>
