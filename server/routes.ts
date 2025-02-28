@@ -97,24 +97,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!req.file) return res.status(400).json({ error: "Logo file is required" });
 
     try {
-      const channelData = insertChannelSchema.parse({
-        name: req.body.name,
-        nickname: req.body.nickname || undefined,
-        subscribers: req.body.subscribers,
-        inviteLink: req.body.inviteLink,
-        description: req.body.description || undefined,
-        customPixelId: req.body.customPixelId || undefined,
-        customAccessToken: req.body.customAccessToken || undefined,
-      });
+        // Log raw form data
+        console.log('\n=== Channel Creation Request Debug ===');
+        console.log('Raw template from form:', req.body.template);
+        console.log('Raw form data:', req.body);
 
-      console.log('Creating channel with data:', channelData);
-      const channel = await storage.createChannel(channelData, req.user.id, req.file);
-      res.status(201).json(channel);
+        const channelData = insertChannelSchema.parse({
+            name: req.body.name,
+            nickname: req.body.nickname || undefined,
+            subscribers: req.body.subscribers,
+            inviteLink: req.body.inviteLink,
+            description: req.body.description || undefined,
+            customPixelId: req.body.customPixelId || undefined,
+            customAccessToken: req.body.customAccessToken || undefined,
+            template: req.body.template, // Don't provide default here, let schema handle it
+        });
+
+        console.log('After schema validation:', {
+            ...channelData,
+            template: channelData.template
+        });
+
+        const channel = await storage.createChannel(channelData, req.user.id, req.file);
+
+        // Log final saved channel
+        console.log('Channel saved to database:', {
+            id: channel.id,
+            name: channel.name,
+            template: channel.template,
+            allData: channel
+        });
+
+        res.status(201).json(channel);
     } catch (error) {
-      console.error('Channel creation error:', error);
-      res.status(400).json({ error: String(error) });
+        console.error('Channel creation error:', error);
+        res.status(400).json({ error: String(error) });
     }
-  });
+});
 
   app.get("/api/channels", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
@@ -288,7 +307,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('✅ Facebook API Response:', responseData);
 
       // Add debug information to response
-      res.json({ 
+      res.json({
         success: true,
         debug: {
           pixelId,

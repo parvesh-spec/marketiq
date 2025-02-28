@@ -110,26 +110,25 @@ async function startServer(): Promise<void> {
       log("✅ Static serving setup completed");
     }
 
-    // Try port 5000 first, then find another if not available
-    const PREFERRED_PORT = 5000;
-    log(`🔄 Attempting to bind to preferred port ${PREFERRED_PORT}...`);
+    // Use port 5001 as requested
+    const PORT = 5001;
+    log(`🔄 Attempting to bind to port ${PORT}...`);
 
-    const port = await findAvailablePort(PREFERRED_PORT);
-    if (port !== PREFERRED_PORT) {
-      log(`⚠️ Port ${PREFERRED_PORT} is not available, using port ${port} instead`);
-    }
-
-    server.listen(port, "0.0.0.0", () => {
+    server.listen(PORT, "0.0.0.0", () => {
       log("=== Server Started Successfully ===");
-      log(`✅ Server is running on port ${port}`);
-      log(`🌐 Access the application at http://0.0.0.0:${port}`);
+      log(`✅ Server is running on port ${PORT}`);
+      log(`🌐 Access the application at http://0.0.0.0:${PORT}`);
       log(`📝 Environment: ${process.env.NODE_ENV}`);
     });
 
     // Handle server errors
     server.on('error', (error: any) => {
-      log("=== Server Error ===");
-      log(`❌ Error: ${error.message}`);
+      if (error.code === 'EADDRINUSE') {
+        log(`❌ Port ${PORT} is already in use. Please make sure no other service is using this port.`);
+      } else {
+        log("=== Server Error ===");
+        log(`❌ Error: ${error.message}`);
+      }
       process.exit(1);
     });
 

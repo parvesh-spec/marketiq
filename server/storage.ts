@@ -105,31 +105,39 @@ export class DatabaseStorage implements IStorage {
     const logoUrl = `/uploads/logos/${filename}`;
 
     // Enhanced logging for debugging
-    console.log('Creating channel with data:', {
-      ...insertChannel,
-      userId,
-      uuid,
-      logo: logoUrl,
-      template: insertChannel.template, // Log template specifically
+    console.log('\n=== Storage: Channel Creation Debug ===');
+    console.log('Template received from request:', insertChannel.template);
+    console.log('Full insert data:', {
+        ...insertChannel,
+        userId,
+        uuid,
+        logo: logoUrl,
     });
 
-    // Log the full data being inserted
+    // Ensure template is explicitly set
     const channelData = {
-      ...insertChannel,
-      userId,
-      uuid,
-      logo: logoUrl,
+        ...insertChannel,
+        userId,
+        uuid,
+        logo: logoUrl,
+        template: insertChannel.template || 'default', // Ensure template has a value
     };
-    console.log('Full channel data being inserted:', channelData);
+
+    console.log('Data being inserted into database:', channelData);
 
     // Insert channel with all fields including template
     const [channel] = await db
-      .insert(channels)
-      .values(channelData)
-      .returning();
+        .insert(channels)
+        .values(channelData)
+        .returning();
 
-    console.log('Created channel:', channel);
-    console.log('Template in created channel:', channel.template);
+    console.log('Database insert result:', {
+        id: channel.id,
+        name: channel.name,
+        template: channel.template,
+        rawData: channel
+    });
+
     return channel;
   }
 
@@ -161,23 +169,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getChannel(uuid: string): Promise<Channel | undefined> {
+    console.log('=== Get Channel Debug ===');
+    console.log('Fetching channel with UUID:', uuid);
+
     const [channel] = await db
-      .select({
-        id: channels.id,
-        uuid: channels.uuid,
-        name: channels.name,
-        nickname: channels.nickname,
-        subscribers: channels.subscribers,
-        logo: channels.logo,
-        inviteLink: channels.inviteLink,
-        description: channels.description,
-        createdAt: channels.createdAt,
-        userId: channels.userId,
-        customPixelId: channels.customPixelId,
-        customAccessToken: channels.customAccessToken,
-        deleted: channels.deleted,
-        template: channels.template, // Make sure template is selected
-      })
+      .select()
       .from(channels)
       .where(
         and(
@@ -186,7 +182,12 @@ export class DatabaseStorage implements IStorage {
         )
       );
 
-    console.log('Fetched channel from database:', channel);
+    console.log('Fetched channel data:', {
+      id: channel?.id,
+      name: channel?.name,
+      template: channel?.template,
+    });
+
     return channel;
   }
 

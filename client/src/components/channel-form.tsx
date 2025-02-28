@@ -32,7 +32,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       logo: undefined,
       customPixelId: "",
       customAccessToken: "",
-      template: defaultTemplate,
+      template: defaultTemplate, // Ensure defaultTemplate is used
     },
   });
 
@@ -51,6 +51,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
     formData.append("subscribers", String(data.subscribers));
     formData.append("inviteLink", data.inviteLink);
     formData.append("template", data.template || defaultTemplate); // Ensure template is set
+    console.log('Selected template before submission:', data.template || defaultTemplate);
 
     if (data.description) {
       formData.append("description", data.description);
@@ -82,7 +83,10 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
             <FormItem>
               <FormLabel>Landing Page Template</FormLabel>
               <Select
-                onValueChange={field.onChange}
+                onValueChange={(value) => {
+                  console.log('Template selected:', value);
+                  field.onChange(value);
+                }}
                 defaultValue={field.value}
               >
                 <FormControl>
