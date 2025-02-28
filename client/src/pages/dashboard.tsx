@@ -18,7 +18,8 @@ import {
   Info,
   Search,
   Copy,
-  Check
+  Check,
+  LogOut
 } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -150,9 +151,9 @@ function ChannelInfoDialog({
             <div className="space-y-6">
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <img 
-                    src={newLogo ? URL.createObjectURL(newLogo) : channel.logo} 
-                    alt={channel.name} 
+                  <img
+                    src={newLogo ? URL.createObjectURL(newLogo) : channel.logo}
+                    alt={channel.name}
                     className="w-16 h-16 rounded-full"
                   />
                   {isEditing && (
@@ -326,7 +327,7 @@ function ChannelInfoDialog({
 
               {isEditing && (
                 <div className="sticky bottom-0 pt-4 bg-white">
-                  <Button 
+                  <Button
                     className="w-full"
                     onClick={handleSave}
                     disabled={updateChannelMutation.isPending}
@@ -415,7 +416,7 @@ function CreateChannelDialog({
 // Main Dashboard Component
 export default function Dashboard() {
   const { toast } = useToast();
-  const { user, isLoading } = useAuth();
+  const { user, isLoading, logoutMutation } = useAuth();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<Channel | null>(null);
   const [isInfoDialogOpen, setIsInfoDialogOpen] = useState(false);
@@ -494,6 +495,19 @@ export default function Dashboard() {
                   </a>
                 </Button>
               )}
+              <Button
+                variant="secondary"
+                className="hover:bg-blue-100"
+                onClick={() => logoutMutation.mutate()}
+                disabled={logoutMutation.isPending}
+              >
+                {logoutMutation.isPending ? (
+                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                ) : (
+                  <LogOut className="h-4 w-4 mr-2" />
+                )}
+                Logout
+              </Button>
             </div>
           </div>
         </div>
@@ -563,7 +577,7 @@ export default function Dashboard() {
                     </Button>
                     <Button
                       variant="outline"
-                      className="hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200"
+                      className="hover:bg-blue-50 hover:text:blue-600 hover:border-blue-200"
                       onClick={() => {
                         setSelectedChannel(channel);
                         setIsInfoDialogOpen(true);
