@@ -3,6 +3,7 @@ import { useParams } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect, useCallback } from "react";
+import { initFacebookPixel, trackContact, trackSubscribe } from "@/lib/facebook-pixel";
 
 declare global {
   interface Window {
@@ -18,110 +19,117 @@ export default function LandingPage() {
     gcTime: 3600000,
   });
 
-  // Load Facebook Pixel
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    try {
-      // Add noscript fallback first
-      const noscript = document.createElement('noscript');
-      const img = document.createElement('img');
-      img.height = 1;
-      img.width = 1;
-      img.style.display = 'none';
-      img.src = `https://www.facebook.com/tr?id=520700944254644&ev=PageView&noscript=1`;
-      noscript.appendChild(img);
-      document.body.appendChild(noscript);
+    console.log('=== Setting up tracking ===');
+    const setupTracking = async () => {
+      try {
+        // Add noscript fallback first (this works even if JS is blocked)
+        const noscript = document.createElement('noscript');
+        const img = document.createElement('img');
+        img.height = 1;
+        img.width = 1;
+        img.style.display = 'none';
+        img.src = `https://www.facebook.com/tr?id=${channelQuery.data.customPixelId || '520700944254644'}&ev=PageView&noscript=1`;
+        noscript.appendChild(img);
+        document.body.appendChild(noscript);
 
-      // Add Facebook base code
-      const script = document.createElement('script');
-      script.innerHTML = `
-        !function(f,b,e,v,n,t,s) {
-          if(f.fbq)return;
-          n=f.fbq=function(){n.callMethod? n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-          if(!f._fbq)f._fbq=n;
-          n.push=n;n.loaded=!0;n.version='2.0';
-          n.queue=[];t=b.createElement(e);t.async=!0;
-          t.src=v;s=b.getElementsByTagName(e)[0];
-          s.parentNode.insertBefore(t,s)
-        }(window, document,'script', 'https://connect.facebook.net/en_US/fbevents.js');
-      `;
-      document.head.appendChild(script);
-
-      // Initialize after script loads
-      script.onload = () => {
-        if (window.fbq) {
-          // Initialize default pixel
-          window.fbq('init', '520700944254644');
-          window.fbq('track', 'PageView');
+        // Try to initialize Facebook Pixel
+        try {
+          // Initialize default pixel first
+          await initFacebookPixel('520700944254644');
+          console.log('Default pixel initialized');
 
           // Initialize custom pixel if available
           if (channelQuery.data.customPixelId) {
-            window.fbq('init', channelQuery.data.customPixelId);
-            window.fbq('track', 'PageView');
+            console.log('Setting up custom pixel:', channelQuery.data.customPixelId);
+            await initFacebookPixel(channelQuery.data.customPixelId);
           }
-
-          // Track ViewContent
-          window.fbq('track', 'ViewContent', {
-            content_name: channelQuery.data.name,
-            content_type: 'channel',
-            content_ids: [channelQuery.data.uuid]
-          });
+        } catch (pixelError) {
+          console.warn('Facebook Pixel initialization failed:', pixelError);
+          // Don't throw - we have noscript fallback
         }
-      };
 
-      // Setup countdown
-      const countdownElement = document.getElementById("countdown");
-      let countdownTime = 10;
-
-      function updateCountdown() {
-        if (!countdownElement) return;
-        countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
-        if (countdownTime > 0) {
-          countdownTime--;
-          setTimeout(updateCountdown, 1000);
-        }
+      } catch (error) {
+        console.error('Error in tracking setup:', error);
       }
+    };
 
-      updateCountdown();
-    } catch (error) {
-      console.error('Error setting up Facebook Pixel:', error);
+    setupTracking();
+
+    // Setup countdown
+    const countdownElement = document.getElementById("countdown");
+    let countdownTime = 10;
+
+    function updateCountdown() {
+      if (!countdownElement) return;
+      countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
+      if (countdownTime > 0) {
+        countdownTime--;
+        setTimeout(updateCountdown, 1000);
+      }
     }
+
+    updateCountdown();
   }, [channelQuery.data]);
 
-  // Handle Telegram click
   const handleTelegramClick = useCallback(async (
     event: React.MouseEvent<HTMLAnchorElement>
   ) => {
     event.preventDefault();
     const link = event.currentTarget.href;
 
-    if (!channelQuery.data || !window.fbq) {
+    if (!channelQuery.data) {
+      console.warn('No channel data available for tracking');
       window.open(link, '_blank', 'noopener,noreferrer');
       return;
     }
 
     try {
-      // Track client-side Contact event
-      window.fbq('track', 'Contact', {
-        content_name: channelQuery.data.name,
-        content_type: 'channel',
-        content_ids: [channelQuery.data.uuid]
-      });
+      console.log('=== Processing Telegram Click ===');
 
-      // Track server-side event
-      await fetch(`/api/channels/${channelQuery.data.uuid}/track-subscribe`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        credentials: 'include'
-      });
+      // Try client-side tracking first
+      const contactTracked = trackContact(
+        channelQuery.data.name,
+        channelQuery.data.uuid
+      );
 
-      // Open link after tracking
-      setTimeout(() => {
+      // Always attempt server-side tracking as backup
+      try {
+        // Add noscript tracking for the contact event
+        const noscript = document.createElement('noscript');
+        const img = document.createElement('img');
+        img.height = 1;
+        img.width = 1;
+        img.style.display = 'none';
+        img.src = `https://www.facebook.com/tr?id=${channelQuery.data.customPixelId || '520700944254644'}&ev=Contact&noscript=1`;
+        noscript.appendChild(img);
+        document.body.appendChild(noscript);
+
+        // Server-side tracking
+        console.log('Sending server-side tracking request...');
+        const response = await trackSubscribe(channelQuery.data.uuid);
+        const result = await response.json();
+        console.log('Server tracking response:', result);
+      } catch (serverError) {
+        console.error('Server-side tracking failed:', serverError);
+      }
+
+      // Open link after a short delay if client-side tracking worked
+      if (contactTracked) {
+        console.log('Client-side tracking successful, opening link with delay...');
+        setTimeout(() => {
+          window.open(link, '_blank', 'noopener,noreferrer');
+        }, 500);
+      } else {
+        // Open immediately if client-side tracking failed/blocked
+        console.log('Client-side tracking unavailable, opening link immediately...');
         window.open(link, '_blank', 'noopener,noreferrer');
-      }, 500);
+      }
     } catch (error) {
-      console.error('Error tracking click:', error);
+      console.error('Error during tracking:', error);
+      // Ensure link still opens if anything fails
       window.open(link, '_blank', 'noopener,noreferrer');
     }
   }, [channelQuery.data]);

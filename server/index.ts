@@ -2,7 +2,6 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { join } from "path";
-import { createServer } from "http";
 
 const app = express();
 log("Starting application initialization...");
@@ -13,6 +12,7 @@ app.use(express.urlencoded({ extended: false }));
 // Serve uploaded files
 app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
 
+// Logging middleware
 app.use((req, res, next) => {
   const start = Date.now();
   const path = req.path;
@@ -31,11 +31,6 @@ app.use((req, res, next) => {
       if (capturedJsonResponse) {
         logLine += ` :: ${JSON.stringify(capturedJsonResponse)}`;
       }
-
-      if (logLine.length > 80) {
-        logLine = logLine.slice(0, 79) + "…";
-      }
-
       log(logLine);
     }
   });
@@ -45,9 +40,20 @@ app.use((req, res, next) => {
 
 let server: any = null;
 
+// Function to check if port is in use
+async function isPortInUse(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const testServer = express()
+      .listen(port, () => {
+        testServer.close(() => resolve(false));
+      })
+      .on('error', () => resolve(true));
+  });
+}
+
 async function startServer(retryCount = 0): Promise<void> {
   try {
-    log(`Starting server setup on port 5000...`);
+    log(`Starting server setup...`);
 
     // Add early error handling for database connection
     process.on('unhandledRejection', (reason, promise) => {
@@ -62,6 +68,7 @@ async function startServer(retryCount = 0): Promise<void> {
     server = await registerRoutes(app);
     log("Routes registered successfully");
 
+    // Error handling middleware
     app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
       const status = err.status || err.statusCode || 500;
       const message = err.message || "Internal Server Error";
@@ -77,12 +84,22 @@ async function startServer(retryCount = 0): Promise<void> {
       serveStatic(app);
     }
 
-    // Cleanup any existing connections before starting
-    if (server && server.listening) {
-      await new Promise((resolve) => server.close(resolve));
+    const PORT = 5000;
+
+    // Check if port is in use
+    const portInUse = await isPortInUse(PORT);
+    if (portInUse) {
+      log(`Port ${PORT} is in use, attempting cleanup...`);
+      if (retryCount < 3) {
+        await new Promise(resolve => setTimeout(resolve, 1000));
+        return startServer(retryCount + 1);
+      } else {
+        log(`Failed to start server after ${retryCount} retries`);
+        process.exit(1);
+      }
     }
 
-    const PORT = 5000;
+    // Start server
     server.listen({
       port: PORT,
       host: "0.0.0.0",
@@ -93,9 +110,7 @@ async function startServer(retryCount = 0): Promise<void> {
     // Handle server errors
     server.on('error', (error: any) => {
       if (error.code === 'EADDRINUSE') {
-        log(`Port ${PORT} is in use, attempting cleanup...`);
-
-        // Try to recover port and retry
+        log(`Port ${PORT} is in use, attempting retry...`);
         if (retryCount < 3) {
           setTimeout(() => {
             startServer(retryCount + 1);
@@ -128,5 +143,8 @@ process.on('SIGTERM', async () => {
   process.exit(0);
 });
 
-// Start server on fixed port 5000
-startServer();
+// Start server
+startServer().catch(error => {
+  log(`Fatal error during server startup: ${error}`);
+  process.exit(1);
+});
