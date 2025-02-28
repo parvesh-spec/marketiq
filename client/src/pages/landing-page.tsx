@@ -1,9 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useParams, Link } from "wouter";
 import { Channel } from "@shared/schema";
-import { Loader2 } from "lucide-react";
+import { Loader2, LogOut } from "lucide-react";
 import { useEffect, useCallback } from "react";
 import { initFacebookPixel, trackContact, trackSubscribe } from "@/lib/facebook-pixel";
+import { useAuth } from "@/hooks/use-auth";
+import { Button } from "@/components/ui/button";
 
 declare global {
   interface Window {
@@ -13,6 +15,7 @@ declare global {
 
 export default function LandingPage() {
   const { uuid } = useParams();
+  const { user, logoutMutation } = useAuth();
   const channelQuery = useQuery<Channel>({
     queryKey: [`/api/channels/${uuid}`],
     staleTime: 300000,
@@ -152,6 +155,24 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-[#f8f9fa] font-sans text-center">
+      {user && (
+        <div className="bg-white shadow-sm p-3 flex justify-end items-center">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => logoutMutation.mutate()}
+            className="text-gray-600 hover:text-gray-900"
+            disabled={logoutMutation.isPending}
+          >
+            {logoutMutation.isPending ? (
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+            ) : (
+              <LogOut className="h-4 w-4 mr-2" />
+            )}
+            Logout
+          </Button>
+        </div>
+      )}
       <div className="bg-[#00AEEF] text-white p-3">
         Don't have{" "}
         <strong>
