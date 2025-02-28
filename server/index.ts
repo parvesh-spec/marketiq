@@ -84,7 +84,7 @@ async function startServer(retryCount = 0): Promise<void> {
       serveStatic(app);
     }
 
-    const PORT = 5000;
+    const PORT = 5001; // Changed port to 5001
 
     // Check if port is in use
     const portInUse = await isPortInUse(PORT);

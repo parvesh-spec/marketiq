@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { useParams } from "wouter";
+import { useParams, Link } from "wouter";
 import { Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect, useCallback } from "react";
@@ -196,6 +196,17 @@ export default function LandingPage() {
         <p className="text-gray-600 text-sm mt-5">
           If you have Telegram you can view and join {channel.name} right away.
         </p>
+      </div>
+
+      {/* Create Your Own Landing Page CTA */}
+      <div className="mt-12 mb-8 text-center">
+        <div className="text-gray-600 mb-2">Want Your Own Landing Page?</div>
+        <p className="text-sm text-gray-500 mb-4">
+          Create professional landing pages for your Telegram channels in minutes.
+        </p>
+        <Link href="/" className="bg-[#0088cc] hover:bg-[#006699] text-white px-6 py-3 rounded-lg transition-colors inline-block">
+          Create Your Landing Page
+        </Link>
       </div>
     </div>
   );
