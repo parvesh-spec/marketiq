@@ -45,11 +45,12 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       subscribers: data.subscribers,
     });
 
+    // Add all fields to FormData
     formData.append("name", data.name);
     formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
     formData.append("inviteLink", data.inviteLink);
-    formData.append("template", data.template); 
+    formData.append("template", data.template); // Ensure template is explicitly set
 
     if (data.description) {
       formData.append("description", data.description);
@@ -66,7 +67,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       formData.append("logo", logoFiles[0]);
     }
 
-    console.log('FormData entries:', Object.fromEntries(formData.entries()));
+    console.log('FormData entries before submission:', Object.fromEntries(formData.entries()));
     onSubmit(formData);
   });
 
