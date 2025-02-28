@@ -10,23 +10,23 @@ export function MinimalTemplate({ channel, onTelegramClick }: LandingPageTemplat
           ← Back to Marketing Platform
         </Link>
 
-        <div className="mt-16 text-center space-y-8">
+        <div className="mt-16 text-center space-y-12">
           <img
             src={channel.logo}
             alt={channel.name}
-            className="w-24 h-24 rounded-full mx-auto"
+            className="w-24 h-24 rounded-full mx-auto border border-gray-100"
             loading="eager"
             decoding="async"
           />
-          
-          <div>
+
+          <div className="space-y-3">
             <h1 className="text-3xl font-light text-gray-900">
               {channel.name}
             </h1>
             {channel.nickname && (
-              <p className="text-gray-500 mt-1">({channel.nickname})</p>
+              <p className="text-gray-500">({channel.nickname})</p>
             )}
-            <p className="text-gray-500 mt-2">
+            <p className="text-gray-500">
               {formatIndianNumber(channel.subscribers)} subscribers
             </p>
           </div>
@@ -37,14 +37,14 @@ export function MinimalTemplate({ channel, onTelegramClick }: LandingPageTemplat
             </p>
           </div>
 
-          <div className="space-y-4">
-            <div className="text-xl text-red-500 font-light" id="countdown">
+          <div className="space-y-6">
+            <div className="text-xl text-red-400 font-light" id="countdown">
               Invitation closes in 10s
             </div>
 
             <a
               href={channel.inviteLink}
-              className="inline-block px-8 py-3 border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-200"
+              className="inline-block px-12 py-4 border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300"
               onClick={onTelegramClick}
               rel="noopener noreferrer"
             >
@@ -53,9 +53,12 @@ export function MinimalTemplate({ channel, onTelegramClick }: LandingPageTemplat
           </div>
         </div>
 
-        <div className="mt-32 text-center">
-          <p className="text-gray-500">Create your own landing page</p>
-          <Link href="/" className="text-gray-900 underline mt-2 inline-block">
+        <div className="mt-32 text-center space-y-4">
+          <p className="text-gray-400 text-sm">Create your own landing page</p>
+          <Link 
+            href="/" 
+            className="text-gray-900 border-b border-gray-900 pb-1 hover:text-gray-600 hover:border-gray-600 transition-colors duration-200"
+          >
             Get Started
           </Link>
         </div>
