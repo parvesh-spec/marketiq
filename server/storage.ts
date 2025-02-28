@@ -114,13 +114,11 @@ export class DatabaseStorage implements IStorage {
         logo: logoUrl,
     });
 
-    // Ensure template is explicitly set
     const channelData = {
         ...insertChannel,
         userId,
         uuid,
         logo: logoUrl,
-        template: insertChannel.template || 'default', // Ensure template has a value
     };
 
     console.log('Data being inserted into database:', channelData);
