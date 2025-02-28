@@ -104,6 +104,14 @@ export class DatabaseStorage implements IStorage {
 
     const logoUrl = `/uploads/logos/${filename}`;
 
+    // Log the channel data being created
+    console.log('Creating channel with data:', {
+      ...insertChannel,
+      userId,
+      uuid,
+      logo: logoUrl,
+    });
+
     const [channel] = await db
       .insert(channels)
       .values({ 
@@ -113,6 +121,8 @@ export class DatabaseStorage implements IStorage {
         logo: logoUrl,
       })
       .returning();
+
+    console.log('Created channel:', channel);
     return channel;
   }
 
