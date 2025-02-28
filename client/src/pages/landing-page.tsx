@@ -35,24 +35,26 @@ export default function LandingPage() {
         noscript.appendChild(img);
         document.body.appendChild(noscript);
 
-        // Try to initialize Facebook Pixel
+        // Initialize pixels quietly (don't throw errors)
         try {
-          // Initialize default pixel first
+          // Always initialize default pixel first
           await initFacebookPixel('520700944254644');
-          console.log('Default pixel initialized');
+          console.log('✅ Default pixel ready');
 
           // Initialize custom pixel if available
           if (channelQuery.data.customPixelId) {
-            console.log('Setting up custom pixel:', channelQuery.data.customPixelId);
+            console.log('🔄 Setting up custom pixel:', channelQuery.data.customPixelId);
             await initFacebookPixel(channelQuery.data.customPixelId);
+            console.log('✅ Custom pixel ready');
           }
         } catch (pixelError) {
-          console.warn('Facebook Pixel initialization failed:', pixelError);
-          // Don't throw - we have noscript fallback
+          console.warn('⚠️ Some pixel features may be limited:', pixelError);
+          // Continue execution - we have noscript fallback
         }
 
       } catch (error) {
-        console.error('Error in tracking setup:', error);
+        console.warn('⚠️ Error in tracking setup:', error);
+        // Continue execution - non-critical error
       }
     };
 
@@ -81,14 +83,14 @@ export default function LandingPage() {
     const link = event.currentTarget.href;
 
     if (!channelQuery.data) {
-      console.warn('No channel data available for tracking');
+      console.warn('⚠️ No channel data available for tracking');
       window.open(link, '_blank', 'noopener,noreferrer');
       return;
     }
 
-    try {
-      console.log('=== Processing Telegram Click ===');
+    console.log('=== Processing Telegram Click ===');
 
+    try {
       // Try client-side tracking first
       const contactTracked = trackContact(
         channelQuery.data.name,
@@ -108,27 +110,27 @@ export default function LandingPage() {
         document.body.appendChild(noscript);
 
         // Server-side tracking
-        console.log('Sending server-side tracking request...');
+        console.log('🔄 Sending server-side tracking request...');
         const response = await trackSubscribe(channelQuery.data.uuid);
         const result = await response.json();
-        console.log('Server tracking response:', result);
+        console.log('✅ Server tracking complete:', result);
       } catch (serverError) {
-        console.error('Server-side tracking failed:', serverError);
+        console.warn('⚠️ Server-side tracking unavailable:', serverError);
       }
 
-      // Open link after a short delay if client-side tracking worked
+      // Open Telegram after short delay if client-side tracking worked
       if (contactTracked) {
-        console.log('Client-side tracking successful, opening link with delay...');
+        console.log('✅ Opening Telegram link (with tracking delay)...');
         setTimeout(() => {
           window.open(link, '_blank', 'noopener,noreferrer');
         }, 500);
       } else {
         // Open immediately if client-side tracking failed/blocked
-        console.log('Client-side tracking unavailable, opening link immediately...');
+        console.log('⚠️ Opening Telegram link (immediate - tracking limited)...');
         window.open(link, '_blank', 'noopener,noreferrer');
       }
     } catch (error) {
-      console.error('Error during tracking:', error);
+      console.warn('⚠️ Error during click handling:', error);
       // Ensure link still opens if anything fails
       window.open(link, '_blank', 'noopener,noreferrer');
     }
