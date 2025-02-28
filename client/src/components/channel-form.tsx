@@ -31,7 +31,7 @@ export function ChannelForm({ onSubmit, isLoading = false }: ChannelFormProps) {
       logo: undefined,
       customPixelId: "",
       customAccessToken: "",
-      template: "default", // Added default template
+      template: "default",
     },
   });
 
@@ -41,7 +41,7 @@ export function ChannelForm({ onSubmit, isLoading = false }: ChannelFormProps) {
     formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
     formData.append("inviteLink", data.inviteLink);
-    formData.append("template", data.template); // Added template to form data
+    formData.append("template", data.template);
     if (data.description) {
       formData.append("description", data.description);
     }
@@ -52,7 +52,7 @@ export function ChannelForm({ onSubmit, isLoading = false }: ChannelFormProps) {
       formData.append("customAccessToken", data.customAccessToken);
     }
 
-    const logoFiles = form.getValues("logo") as FileList | null;
+    const logoFiles = form.getValues("logo");
     if (logoFiles?.[0]) {
       formData.append("logo", logoFiles[0]);
     }
@@ -81,7 +81,11 @@ export function ChannelForm({ onSubmit, isLoading = false }: ChannelFormProps) {
                 </FormControl>
                 <SelectContent>
                   {TEMPLATE_OPTIONS.map(template => (
-                    <SelectItem key={template.id} value={template.id}>
+                    <SelectItem 
+                      key={template.id} 
+                      value={template.id}
+                      className="py-3 cursor-pointer hover:bg-accent"
+                    >
                       <div>
                         <div className="font-medium">{template.name}</div>
                         <div className="text-sm text-gray-500">{template.description}</div>

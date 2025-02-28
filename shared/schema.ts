@@ -54,7 +54,7 @@ export const insertChannelSchema = createInsertSchema(channels)
     customPixelId: z.string().optional(),
     customAccessToken: z.string().optional(),
     nickname: z.string().optional(),
-    template: z.string().default("default"), // Added template validation
+    template: z.enum(["default", "modern", "minimal", "professional", "dark"]).default("default"), // Added template validation
   });
 
 export const insertUserSchema = createInsertSchema(users).pick({

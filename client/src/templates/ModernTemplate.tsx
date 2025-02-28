@@ -4,88 +4,124 @@ import { Link } from "wouter";
 
 export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplateProps) {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50 font-sans">
-      <div className="bg-white/80 backdrop-blur-sm shadow-sm p-4 flex justify-between items-center">
-        <Link href="/" className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-          Marketing Platform
-        </Link>
-      </div>
-
-      <div className="max-w-6xl mx-auto px-4 py-12">
-        <div className="grid md:grid-cols-2 gap-8 items-center">
-          <div className="text-left space-y-6">
-            <div className="inline-flex items-center space-x-2 bg-blue-100 text-blue-700 px-4 py-2 rounded-full">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-              </span>
-              <span>Live Channel</span>
-            </div>
-
-            <h1 className="text-4xl md:text-5xl font-bold text-gray-900">
-              {channel.name}
-            </h1>
-
-            <p className="text-lg text-gray-600">
-              Join a community of <span className="font-semibold text-blue-600">{formatIndianNumber(channel.subscribers)} subscribers</span>
-            </p>
-
-            <p className="text-gray-700 text-lg whitespace-pre-line">
-              {channel.description}
-            </p>
-
-            <div className="space-y-4">
-              <div className="text-2xl font-bold text-red-500 animate-pulse" id="countdown">
-                Invitation closes in 10s
-              </div>
-
-              <a
-                href={channel.inviteLink}
-                className="group relative inline-flex items-center justify-center bg-gradient-to-r from-blue-600 to-purple-600 text-white px-8 py-4 rounded-xl text-lg font-medium transition-all duration-300 hover:shadow-xl hover:-translate-y-1 hover:from-blue-700 hover:to-purple-700"
-                onClick={onTelegramClick}
-                rel="noopener noreferrer"
-              >
-                <span className="mr-2">VIEW IN TELEGRAM</span>
-                <svg 
-                  className="w-5 h-5 transition-transform duration-300 transform group-hover:translate-x-1" 
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                </svg>
-              </a>
-            </div>
-          </div>
-
-          <div className="flex justify-center">
-            <div className="relative">
-              <div className="absolute inset-0 bg-gradient-to-r from-blue-500 to-purple-500 rounded-full blur-3xl opacity-20 animate-pulse"></div>
-              <img
-                src={channel.logo}
-                alt={channel.name}
-                className="relative rounded-full w-64 h-64 object-cover shadow-2xl transform hover:scale-105 transition-transform duration-300"
-                loading="eager"
-                decoding="async"
-              />
-            </div>
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-violet-100 to-indigo-200 font-sans">
+      {/* Modern header with blur effect */}
+      <div className="sticky top-0 backdrop-blur-md bg-white/70 border-b border-gray-200/20 z-50">
+        <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+          <Link href="/" className="font-bold text-2xl bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
+            Marketing Platform
+          </Link>
+          <a
+            href="https://telegram.org"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-gray-600 hover:text-gray-900 transition-colors"
+          >
+            Get Telegram
+          </a>
         </div>
       </div>
 
-      <div className="mt-16 mb-8 text-center">
-        <h2 className="text-2xl font-bold mb-4 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-          Create Your Own Landing Page
-        </h2>
-        <p className="text-gray-600 mb-6">
-          Generate professional landing pages for your Telegram channels in minutes
-        </p>
-        <Link 
-          href="/" 
-          className="inline-flex items-center bg-gradient-to-r from-blue-600 to-purple-600 text-white px-6 py-3 rounded-lg transition-all duration-300 hover:shadow-lg hover:-translate-y-1"
-        >
-          Get Started Now
-        </Link>
+      {/* Main content with modern grid layout */}
+      <div className="max-w-7xl mx-auto px-4 py-12">
+        <div className="relative rounded-3xl bg-white/50 backdrop-blur-lg p-8 md:p-12 shadow-2xl">
+          <div className="absolute inset-0 bg-gradient-to-r from-violet-500/10 to-indigo-500/10 rounded-3xl" />
+
+          <div className="relative grid md:grid-cols-2 gap-12 items-center">
+            <div className="order-2 md:order-1 space-y-8">
+              {/* Status badge */}
+              <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-violet-100 text-violet-700">
+                <span className="relative flex h-3 w-3">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-violet-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-3 w-3 bg-violet-500" />
+                </span>
+                Active Channel
+              </div>
+
+              {/* Channel info */}
+              <div className="space-y-4">
+                <h1 className="text-4xl md:text-5xl font-bold bg-gradient-to-r from-violet-700 to-indigo-700 bg-clip-text text-transparent">
+                  {channel.name}
+                </h1>
+                {channel.nickname && (
+                  <p className="text-xl text-gray-600">@{channel.nickname}</p>
+                )}
+                <p className="text-lg text-indigo-600 font-medium">
+                  {formatIndianNumber(channel.subscribers)} subscribers
+                </p>
+              </div>
+
+              {/* Description */}
+              <p className="text-gray-600 text-lg leading-relaxed">
+                {channel.description}
+              </p>
+
+              {/* CTA section */}
+              <div className="space-y-6">
+                <div 
+                  className="text-2xl font-semibold text-red-500 animate-pulse"
+                  id="countdown"
+                >
+                  Invitation closes in 10s
+                </div>
+
+                <a
+                  href={channel.inviteLink}
+                  onClick={onTelegramClick}
+                  className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 p-0.5 transition-all hover:scale-105"
+                  rel="noopener noreferrer"
+                >
+                  <span className="relative flex items-center gap-2 rounded-xl bg-white px-8 py-4 text-lg font-bold text-gray-900 transition-all group-hover:bg-opacity-0 group-hover:text-white">
+                    Join Channel
+                    <svg 
+                      className="w-5 h-5 transition-transform group-hover:translate-x-1" 
+                      fill="none" 
+                      stroke="currentColor" 
+                      viewBox="0 0 24 24"
+                    >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    </svg>
+                  </span>
+                </a>
+              </div>
+            </div>
+
+            {/* Channel logo with modern effects */}
+            <div className="order-1 md:order-2">
+              <div className="relative aspect-square max-w-md mx-auto">
+                <div className="absolute inset-0 bg-gradient-to-tr from-violet-500 to-indigo-500 rounded-full blur-3xl opacity-20 animate-pulse" />
+                <div className="relative rounded-full border-8 border-white shadow-2xl overflow-hidden">
+                  <img
+                    src={channel.logo}
+                    alt={channel.name}
+                    className="w-full h-full object-cover transform transition hover:scale-110 duration-500"
+                    loading="eager"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer CTA */}
+        <div className="mt-24 text-center space-y-6">
+          <h2 className="text-3xl font-bold text-gray-900">
+            Create Your Own Landing Page
+          </h2>
+          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
+            Generate stunning, modern landing pages for your Telegram channels in minutes
+          </p>
+          <Link 
+            href="/" 
+            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white text-gray-900 font-bold shadow-lg hover:shadow-2xl transition-all hover:-translate-y-1"
+          >
+            Start Creating
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
+            </svg>
+          </Link>
+        </div>
       </div>
     </div>
   );
