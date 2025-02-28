@@ -54,10 +54,11 @@ export default function TemplatesPage() {
 
   const createChannelMutation = useMutation({
     mutationFn: async (formData: FormData) => {
+      // Log form data before sending
       console.log('Form data being sent:', {
         template: formData.get('template'),
         name: formData.get('name'),
-        // Log other relevant fields
+        subscribers: formData.get('subscribers'),
       });
 
       const res = await fetch("/api/channels", {
