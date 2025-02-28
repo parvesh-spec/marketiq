@@ -28,6 +28,8 @@ import { ChannelForm } from "@/components/channel-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatIndianNumber } from "@/lib/utils";
+import { TemplateDropdown } from "@/components/template-dropdown"; // Added import
+
 
 // Channel Info Dialog Component
 function ChannelInfoDialog({
@@ -522,6 +524,7 @@ export default function Dashboard() {
               <p className="text-gray-600">Manage your Telegram channel landing pages</p>
             </div>
             <div className="flex gap-4 w-full sm:w-auto">
+              <TemplateDropdown /> {/* Added TemplateDropdown */}
               <div className="relative flex-1 sm:flex-initial">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
                 <Input
