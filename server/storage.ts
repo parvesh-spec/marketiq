@@ -161,7 +161,22 @@ export class DatabaseStorage implements IStorage {
 
   async getChannel(uuid: string): Promise<Channel | undefined> {
     const [channel] = await db
-      .select()
+      .select({
+        id: channels.id,
+        uuid: channels.uuid,
+        name: channels.name,
+        nickname: channels.nickname,
+        subscribers: channels.subscribers,
+        logo: channels.logo,
+        inviteLink: channels.inviteLink,
+        description: channels.description,
+        createdAt: channels.createdAt,
+        userId: channels.userId,
+        customPixelId: channels.customPixelId,
+        customAccessToken: channels.customAccessToken,
+        deleted: channels.deleted,
+        template: channels.template, // Added template field
+      })
       .from(channels)
       .where(
         and(
@@ -169,6 +184,7 @@ export class DatabaseStorage implements IStorage {
           eq(channels.deleted, false)
         )
       );
+    console.log('Fetched channel:', channel); // Added logging
     return channel;
   }
 
