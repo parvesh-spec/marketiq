@@ -45,27 +45,6 @@ app.use((req, res, next) => {
 
 let server: any = null;
 
-// Function to try binding to a port
-async function tryPort(port: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const testServer = express()
-      .listen(port, "0.0.0.0", () => {
-        testServer.close(() => resolve(true));
-      })
-      .on('error', () => resolve(false));
-  });
-}
-
-// Function to find first available port
-async function findAvailablePort(startPort: number, endPort: number): Promise<number> {
-  for (let port = startPort; port <= endPort; port++) {
-    if (await tryPort(port)) {
-      return port;
-    }
-  }
-  throw new Error(`No available ports between ${startPort} and ${endPort}`);
-}
-
 async function startServer(): Promise<void> {
   try {
     log("=== Starting Server Setup ===");
@@ -103,22 +82,25 @@ async function startServer(): Promise<void> {
       log("✅ Static serving setup completed");
     }
 
-    // Find available port starting from 5000
-    log("🔄 Looking for available port...");
-    const port = await findAvailablePort(5000, 5010);
-    log(`✅ Found available port: ${port}`);
+    // Always use port 5000
+    const PORT = 5000;
+    log(`🔄 Attempting to bind to port ${PORT}...`);
 
-    server.listen(port, "0.0.0.0", () => {
+    server.listen(PORT, "0.0.0.0", () => {
       log("=== Server Started Successfully ===");
-      log(`✅ Server is running on port ${port}`);
-      log(`🌐 Access the application at http://0.0.0.0:${port}`);
+      log(`✅ Server is running on port ${PORT}`);
+      log(`🌐 Access the application at http://0.0.0.0:${PORT}`);
       log(`📝 Environment: ${process.env.NODE_ENV}`);
     });
 
     // Handle server errors
     server.on('error', (error: any) => {
-      log("=== Server Error ===");
-      log(`❌ Error: ${error.message}`);
+      if (error.code === 'EADDRINUSE') {
+        log(`❌ Port ${PORT} is already in use. Please make sure no other service is using this port.`);
+      } else {
+        log("=== Server Error ===");
+        log(`❌ Error: ${error.message}`);
+      }
       process.exit(1);
     });
 
