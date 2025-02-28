@@ -27,6 +27,7 @@ import { useState, useEffect } from "react";
 import { ChannelForm } from "@/components/channel-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { formatIndianNumber } from "@/lib/utils";
 
 // Channel Info Dialog Component
 function ChannelInfoDialog({
@@ -196,7 +197,7 @@ function ChannelInfoDialog({
                       {channel.nickname && (
                         <p className="text-sm text-gray-500">({channel.nickname})</p>
                       )}
-                      <p className="text-sm text-gray-500">{channel.subscribers} subscribers</p>
+                      <p className="text-sm text-gray-500">{formatIndianNumber(channel.subscribers)} subscribers</p>
                     </>
                   )}
                 </div>
@@ -555,7 +556,7 @@ export default function Dashboard() {
                       {channel.nickname && (
                         <p className="text-sm text-gray-500">({channel.nickname})</p>
                       )}
-                      <p className="text-sm text-gray-500">{channel.subscribers} subscribers</p>
+                      <p className="text-sm text-gray-500">{formatIndianNumber(channel.subscribers)} subscribers</p>
                     </div>
                   </div>
                 </CardHeader>
