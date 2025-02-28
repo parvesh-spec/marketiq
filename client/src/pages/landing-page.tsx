@@ -6,15 +6,18 @@ import { useEffect, useCallback } from "react";
 import { initFacebookPixel, trackContact, trackSubscribe } from "@/lib/facebook-pixel";
 import { DefaultTemplate } from "@/templates/DefaultTemplate";
 import { ModernTemplate } from "@/templates/ModernTemplate";
+import { MinimalTemplate } from "@/templates/MinimalTemplate";
+import { DarkTemplate } from "@/templates/DarkTemplate";
+import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
 import { TemplateName } from "@/templates/types";
 
 // Template imports (to be added as we create them)
 const templates: Record<TemplateName, React.ComponentType<any>> = {
   default: DefaultTemplate,
   modern: ModernTemplate,
-  minimal: DefaultTemplate, // Temporarily using default
-  professional: DefaultTemplate, // Temporarily using default
-  dark: DefaultTemplate, // Temporarily using default
+  minimal: MinimalTemplate,
+  professional: ProfessionalTemplate,
+  dark: DarkTemplate,
 };
 
 export default function LandingPage() {
