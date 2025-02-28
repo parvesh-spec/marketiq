@@ -113,9 +113,7 @@ export class DatabaseStorage implements IStorage {
       template: insertChannel.template, // Log template specifically
     });
 
-    // Ensure template is set, default to 'default' if not provided
-    const template = insertChannel.template || 'default';
-
+    // Insert channel with all fields including template
     const [channel] = await db
       .insert(channels)
       .values({
@@ -123,7 +121,6 @@ export class DatabaseStorage implements IStorage {
         userId,
         uuid,
         logo: logoUrl,
-        template, // Explicitly set template
       })
       .returning();
 
@@ -175,7 +172,7 @@ export class DatabaseStorage implements IStorage {
         customPixelId: channels.customPixelId,
         customAccessToken: channels.customAccessToken,
         deleted: channels.deleted,
-        template: channels.template, // Added template field
+        template: channels.template, // Make sure template is selected
       })
       .from(channels)
       .where(
@@ -184,7 +181,8 @@ export class DatabaseStorage implements IStorage {
           eq(channels.deleted, false)
         )
       );
-    console.log('Fetched channel:', channel); // Added logging
+
+    console.log('Fetched channel from database:', channel);
     return channel;
   }
 
