@@ -31,7 +31,9 @@ export default function LandingPage() {
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    console.log('=== Setting up tracking ===');
+    console.log('=== Channel Data ===', channelQuery.data);
+    console.log('Selected Template:', channelQuery.data.template);
+
     const setupTracking = async () => {
       try {
         // Add noscript fallback first (this works even if JS is blocked)
@@ -158,7 +160,10 @@ export default function LandingPage() {
   }
 
   // Get the template component based on the channel's template preference
-  const TemplateComponent = templates[channelQuery.data.template as TemplateName] || DefaultTemplate;
+  const templateName = (channelQuery.data.template as TemplateName) || 'default';
+  const TemplateComponent = templates[templateName] || DefaultTemplate;
+
+  console.log('Rendering template:', templateName);
 
   // Render the selected template
   return <TemplateComponent channel={channelQuery.data} onTelegramClick={handleTelegramClick} />;

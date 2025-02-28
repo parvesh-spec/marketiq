@@ -8,9 +8,16 @@ import { ModernTemplate } from "@/templates/ModernTemplate";
 import { MinimalTemplate } from "@/templates/MinimalTemplate";
 import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
 import { DarkTemplate } from "@/templates/DarkTemplate";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { ChannelForm } from "@/components/channel-form";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation } from "@tanstack/react-query";
+import { queryClient } from "@/lib/queryClient";
 
 // Dummy channel data for preview
 const PREVIEW_CHANNEL = {
+  id: 0,
   name: "Sample Channel",
   nickname: "sample_channel",
   subscribers: 10000,
@@ -18,6 +25,12 @@ const PREVIEW_CHANNEL = {
   inviteLink: "#preview",
   description: "This is a preview of how your channel will look with this template.",
   uuid: "preview",
+  userId: 0,
+  createdAt: new Date(),
+  customPixelId: null,
+  customAccessToken: null,
+  deleted: false,
+  template: "default"
 };
 
 const TEMPLATE_COMPONENTS = {
@@ -30,14 +43,54 @@ const TEMPLATE_COMPONENTS = {
 
 export default function TemplatesPage() {
   const [, setLocation] = useLocation();
-  
+  const { toast } = useToast();
+  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
+
   // We'll implement this API endpoint later
   const templatesQuery = useQuery({
     queryKey: ["/api/templates"],
   });
 
+  const createChannelMutation = useMutation({
+    mutationFn: async (formData: FormData) => {
+      const res = await fetch("/api/channels", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+      if (!res.ok) {
+        throw new Error(await res.text());
+      }
+      return res.json();
+    },
+    onSuccess: (newChannel) => {
+      // Update the channels data in the cache by prepending the new channel
+      const currentChannels = queryClient.getQueryData<Channel[]>(["/api/channels"]) || [];
+      queryClient.setQueryData(
+        ["/api/channels"],
+        [newChannel, ...currentChannels]
+      );
+
+      toast({
+        title: "Channel created",
+        description: "Your landing page has been generated successfully.",
+      });
+      setIsCreateDialogOpen(false);
+      setLocation("/");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
   const handleUseTemplate = (templateId: string) => {
-    setLocation(`/?template=${templateId}`);
+    setSelectedTemplate(templateId);
+    setIsCreateDialogOpen(true);
   };
 
   if (templatesQuery.isLoading) {
@@ -91,6 +144,22 @@ export default function TemplatesPage() {
           ))}
         </div>
       </div>
+
+      <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
+        <DialogContent className="max-h-[90vh] flex flex-col gap-0 p-0">
+          <div className="flex-1 overflow-y-auto px-6">
+            <ChannelForm
+              onSubmit={(formData) => {
+                if (selectedTemplate) {
+                  formData.append('template', selectedTemplate);
+                }
+                createChannelMutation.mutate(formData);
+              }}
+              isLoading={createChannelMutation.isPending}
+            />
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
