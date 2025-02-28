@@ -53,7 +53,7 @@ async function isPortInUse(port: number): Promise<boolean> {
 
 async function startServer(retryCount = 0): Promise<void> {
   try {
-    log(`Starting server setup...`);
+    log(`Starting server setup on port 5000...`);
 
     // Add early error handling for database connection
     process.on('unhandledRejection', (reason, promise) => {
@@ -84,7 +84,7 @@ async function startServer(retryCount = 0): Promise<void> {
       serveStatic(app);
     }
 
-    const PORT = 5001; // Changed port to 5001
+    const PORT = 5000; // Always serve on port 5000 for Replit
 
     // Check if port is in use
     const portInUse = await isPortInUse(PORT);
@@ -104,7 +104,8 @@ async function startServer(retryCount = 0): Promise<void> {
       port: PORT,
       host: "0.0.0.0",
     }, () => {
-      log(`Server started successfully on port ${PORT}`);
+      log(`✅ Server started successfully on port ${PORT}`);
+      log(`🌐 Server is now accepting connections at http://0.0.0.0:${PORT}`);
     });
 
     // Handle server errors

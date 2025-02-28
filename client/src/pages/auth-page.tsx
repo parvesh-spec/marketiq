@@ -32,14 +32,39 @@ export default function AuthPage() {
     },
   });
 
-  // Move redirect logic to useEffect
+  // Reset forms when switching between login and register
+  useEffect(() => {
+    loginForm.reset();
+    registerForm.reset();
+    setShowPassword(false);
+  }, [isLogin]);
+
+  // Redirect if already logged in
   useEffect(() => {
     if (user) {
       setLocation("/");
     }
   }, [user, setLocation]);
 
-  // Remove the direct return and render conditionally
+  // Add keyboard navigation
+  useEffect(() => {
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === 'Enter' && e.ctrlKey) {
+        const form = isLogin ? loginForm : registerForm;
+        form.handleSubmit((data) => {
+          if (isLogin) {
+            loginMutation.mutate(data);
+          } else {
+            registerMutation.mutate(data as InsertUser);
+          }
+        })();
+      }
+    };
+
+    window.addEventListener('keypress', handleKeyPress);
+    return () => window.removeEventListener('keypress', handleKeyPress);
+  }, [isLogin, loginForm, registerForm, loginMutation, registerMutation]);
+
   if (!user) {
     return (
       <div className="min-h-screen grid lg:grid-cols-2">
@@ -53,12 +78,18 @@ export default function AuthPage() {
                 <Button
                   variant={isLogin ? "default" : "outline"}
                   onClick={() => setIsLogin(true)}
+                  className="w-24 transition-all duration-200"
+                  aria-pressed={isLogin}
+                  aria-label="Switch to login form"
                 >
                   Login
                 </Button>
                 <Button
                   variant={!isLogin ? "default" : "outline"}
                   onClick={() => setIsLogin(false)}
+                  className="w-24 transition-all duration-200"
+                  aria-pressed={!isLogin}
+                  aria-label="Switch to registration form"
                 >
                   Register
                 </Button>
@@ -69,13 +100,22 @@ export default function AuthPage() {
                   onSubmit={loginForm.handleSubmit((data) => {
                     loginMutation.mutate(data);
                   })}
-                  className="space-y-4"
+                  className="space-y-4 transform transition-all duration-200 ease-in-out"
+                  aria-label="Login form"
                 >
                   <div>
                     <Label htmlFor="username">Username</Label>
-                    <Input {...loginForm.register("username")} />
+                    <Input 
+                      {...loginForm.register("username")}
+                      aria-invalid={!!loginForm.formState.errors.username}
+                      aria-describedby={loginForm.formState.errors.username ? "username-error" : undefined}
+                    />
                     {loginForm.formState.errors.username && (
-                      <p className="text-sm text-red-500 mt-1">
+                      <p 
+                        className="text-sm text-red-500 mt-1 animate-in slide-in-from-left-1" 
+                        id="username-error"
+                        role="alert"
+                      >
                         {loginForm.formState.errors.username.message}
                       </p>
                     )}
@@ -86,6 +126,8 @@ export default function AuthPage() {
                       <Input
                         type={showPassword ? "text" : "password"}
                         {...loginForm.register("password")}
+                        aria-invalid={!!loginForm.formState.errors.password}
+                        aria-describedby={loginForm.formState.errors.password ? "password-error" : undefined}
                       />
                       <Button
                         type="button"
@@ -93,6 +135,7 @@ export default function AuthPage() {
                         size="sm"
                         className="absolute right-2 top-1/2 -translate-y-1/2 hover:bg-transparent"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4 text-gray-500" />
@@ -102,14 +145,18 @@ export default function AuthPage() {
                       </Button>
                     </div>
                     {loginForm.formState.errors.password && (
-                      <p className="text-sm text-red-500 mt-1">
+                      <p 
+                        className="text-sm text-red-500 mt-1 animate-in slide-in-from-left-1" 
+                        id="password-error"
+                        role="alert"
+                      >
                         {loginForm.formState.errors.password.message}
                       </p>
                     )}
                   </div>
                   <Button
                     type="submit"
-                    className="w-full"
+                    className="w-full transform transition hover:scale-[1.02]"
                     disabled={loginMutation.isPending}
                   >
                     {loginMutation.isPending && (
@@ -118,7 +165,10 @@ export default function AuthPage() {
                     Login
                   </Button>
                   {loginMutation.isError && (
-                    <p className="text-sm text-red-500 text-center">
+                    <p 
+                      className="text-sm text-red-500 text-center animate-in fade-in-50" 
+                      role="alert"
+                    >
                       {loginMutation.error.message}
                     </p>
                   )}
@@ -128,13 +178,22 @@ export default function AuthPage() {
                   onSubmit={registerForm.handleSubmit((data) => {
                     registerMutation.mutate(data as InsertUser);
                   })}
-                  className="space-y-4"
+                  className="space-y-4 transform transition-all duration-200 ease-in-out"
+                  aria-label="Registration form"
                 >
                   <div>
                     <Label htmlFor="username">Username</Label>
-                    <Input {...registerForm.register("username")} />
+                    <Input 
+                      {...registerForm.register("username")}
+                      aria-invalid={!!registerForm.formState.errors.username}
+                      aria-describedby={registerForm.formState.errors.username ? "reg-username-error" : undefined}
+                    />
                     {registerForm.formState.errors.username && (
-                      <p className="text-sm text-red-500 mt-1">
+                      <p 
+                        className="text-sm text-red-500 mt-1 animate-in slide-in-from-left-1" 
+                        id="reg-username-error"
+                        role="alert"
+                      >
                         {registerForm.formState.errors.username.message}
                       </p>
                     )}
@@ -145,6 +204,8 @@ export default function AuthPage() {
                       <Input
                         type={showPassword ? "text" : "password"}
                         {...registerForm.register("password")}
+                        aria-invalid={!!registerForm.formState.errors.password}
+                        aria-describedby={registerForm.formState.errors.password ? "reg-password-error" : undefined}
                       />
                       <Button
                         type="button"
@@ -152,6 +213,7 @@ export default function AuthPage() {
                         size="sm"
                         className="absolute right-2 top-1/2 -translate-y-1/2 hover:bg-transparent"
                         onClick={() => setShowPassword(!showPassword)}
+                        aria-label={showPassword ? "Hide password" : "Show password"}
                       >
                         {showPassword ? (
                           <EyeOff className="h-4 w-4 text-gray-500" />
@@ -161,14 +223,18 @@ export default function AuthPage() {
                       </Button>
                     </div>
                     {registerForm.formState.errors.password && (
-                      <p className="text-sm text-red-500 mt-1">
+                      <p 
+                        className="text-sm text-red-500 mt-1 animate-in slide-in-from-left-1" 
+                        id="reg-password-error"
+                        role="alert"
+                      >
                         {registerForm.formState.errors.password.message}
                       </p>
                     )}
                   </div>
                   <Button
                     type="submit"
-                    className="w-full"
+                    className="w-full transform transition hover:scale-[1.02]"
                     disabled={registerMutation.isPending}
                   >
                     {registerMutation.isPending && (
@@ -177,7 +243,10 @@ export default function AuthPage() {
                     Register
                   </Button>
                   {registerMutation.isError && (
-                    <p className="text-sm text-red-500 text-center">
+                    <p 
+                      className="text-sm text-red-500 text-center animate-in fade-in-50" 
+                      role="alert"
+                    >
                       {registerMutation.error.message}
                     </p>
                   )}
