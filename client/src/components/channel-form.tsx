@@ -32,7 +32,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       logo: undefined,
       customPixelId: "",
       customAccessToken: "",
-      template: defaultTemplate, // Ensure defaultTemplate is used
+      template: defaultTemplate, // Initialize with provided defaultTemplate
     },
   });
 
@@ -42,16 +42,16 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
     // Debug log for form data
     console.log('Form submission data:', {
       ...data,
-      template: data.template || defaultTemplate,
+      template: data.template,
     });
 
-    // Add all fields to FormData
+    // Ensure required fields are present
     formData.append("name", data.name);
     formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
     formData.append("inviteLink", data.inviteLink);
-    formData.append("template", data.template || defaultTemplate); // Ensure template is set
-    console.log('Selected template before submission:', data.template || defaultTemplate);
+    formData.append("template", data.template); // Always send template value
+    console.log('Template being sent:', data.template);
 
     if (data.description) {
       formData.append("description", data.description);
