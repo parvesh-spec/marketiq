@@ -26,24 +26,14 @@ export default function LandingPage() {
     queryKey: [`/api/channels/${uuid}`],
     staleTime: 300000, // 5 minutes
     gcTime: 3600000, // 1 hour
-    onSuccess: (data) => {
-      // Debug logs for template data
-      console.log('Channel data received:', {
-        id: data.id,
-        name: data.name,
-        template: data.template
-      });
-    }
   });
 
   useEffect(() => {
     if (!channelQuery.data) return;
 
-    // Debug logs to track template selection
-    console.log('=== Channel Template Debug ===');
-    console.log('Channel:', channelQuery.data);
+    // Debug logs for template selection
+    console.log('Channel data received:', channelQuery.data);
     console.log('Template from channel:', channelQuery.data.template);
-    console.log('Available templates:', Object.keys(templates));
 
     const setupTracking = async () => {
       // Add noscript fallback first (this works even if JS is blocked)
@@ -160,19 +150,12 @@ export default function LandingPage() {
   }
 
   // Get the template component based on the channel's template preference
-  const templateName = (channelQuery.data.template || 'default') as TemplateName;
+  const templateName = channelQuery.data.template as TemplateName;
   console.log('Selected template name:', templateName);
 
   // Ensure the template exists, fallback to default if not found
   const TemplateComponent = templates[templateName] || templates.default;
   console.log('Selected template component:', TemplateComponent.name);
-
-  // Render the selected template with debug info
-  console.log('Rendering template with data:', {
-    templateName,
-    channelName: channelQuery.data.name,
-    componentName: TemplateComponent.name
-  });
 
   return <TemplateComponent channel={channelQuery.data} onTelegramClick={handleTelegramClick} />;
 }

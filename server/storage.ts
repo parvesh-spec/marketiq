@@ -7,6 +7,7 @@ import { pool } from "./db";
 import { randomUUID } from "node:crypto";
 import { writeFile, mkdir, unlink } from "fs/promises";
 import { join } from "path";
+import { sql } from "drizzle-orm";
 
 const PostgresSessionStore = connectPg(session);
 
@@ -104,36 +105,58 @@ export class DatabaseStorage implements IStorage {
 
     const logoUrl = `/uploads/logos/${filename}`;
 
-    // Enhanced logging for debugging
-    console.log('\n=== Storage: Channel Creation Debug ===');
-    console.log('Template received from request:', insertChannel.template);
-    console.log('Full insert data:', {
-        ...insertChannel,
-        userId,
-        uuid,
-        logo: logoUrl,
+    // Debug logging for template tracking
+    console.log('\n=== Template Value Tracking ===');
+    console.log('1. Initial insert data:', {
+      insertChannel,
+      template: insertChannel.template
     });
 
     const channelData = {
-        ...insertChannel,
-        userId,
-        uuid,
-        logo: logoUrl,
+      ...insertChannel,
+      userId,
+      uuid,
+      logo: logoUrl,
     };
 
-    console.log('Data being inserted into database:', channelData);
+    console.log('2. Prepared channel data:', {
+      ...channelData,
+      template: channelData.template
+    });
 
-    // Insert channel with all fields including template
+    // Direct SQL query to verify data being inserted
+    const result = await db.execute(
+      sql`INSERT INTO channels (
+        name, nickname, subscribers, logo, invite_link, description,
+        user_id, uuid, custom_pixel_id, custom_access_token, template, deleted
+      ) VALUES (
+        ${channelData.name}, 
+        ${channelData.nickname}, 
+        ${channelData.subscribers}, 
+        ${channelData.logo}, 
+        ${channelData.inviteLink}, 
+        ${channelData.description}, 
+        ${channelData.userId}, 
+        ${channelData.uuid}, 
+        ${channelData.customPixelId}, 
+        ${channelData.customAccessToken}, 
+        ${channelData.template}, 
+        false
+      ) RETURNING *;`
+    );
+
+    console.log('3. SQL Insert Result:', result.rows[0]);
+
     const [channel] = await db
-        .insert(channels)
-        .values(channelData)
-        .returning();
+      .select()
+      .from(channels)
+      .where(eq(channels.uuid, uuid));
 
-    console.log('Database insert result:', {
-        id: channel.id,
-        name: channel.name,
-        template: channel.template,
-        rawData: channel
+    console.log('4. Final Channel Data:', {
+      id: channel.id,
+      name: channel.name,
+      template: channel.template,
+      allFields: channel
     });
 
     return channel;
