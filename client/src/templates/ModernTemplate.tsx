@@ -122,20 +122,12 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
 
         {/* Footer CTA */}
         <div className="mt-24 text-center space-y-6">
-          <h2 className="text-3xl font-bold text-gray-900">
-            Create Your Own Landing Page
-          </h2>
-          <p className="text-gray-600 text-lg max-w-2xl mx-auto">
-            Generate stunning, modern landing pages for your Telegram channels in minutes
-          </p>
           <Link 
             href="/" 
-            className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-white text-gray-900 font-bold shadow-lg hover:shadow-2xl transition-all hover:-translate-y-1"
+            className="inline-flex flex-col items-center px-8 py-4 rounded-xl bg-gray-900 text-white hover:bg-gray-800 transition-all hover:-translate-y-1 shadow-lg"
           >
-            Start Creating
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-            </svg>
+            <span className="text-sm text-gray-400">Powered by</span>
+            <span className="font-semibold">Adovamarketing.in</span>
           </Link>
         </div>
       </div>

@@ -55,12 +55,12 @@ export function MinimalTemplate({ channel, onTelegramClick }: LandingPageTemplat
         </div>
 
         <div className="mt-32 text-center space-y-4">
-          <p className="text-gray-400 text-sm">Create your own landing page</p>
           <Link 
             href="/" 
-            className="text-gray-900 border-b border-gray-900 pb-1 hover:text-gray-600 hover:border-gray-600 transition-colors duration-200"
+            className="inline-flex flex-col items-center px-8 py-4 bg-gray-900 text-white rounded hover:bg-black transition-colors duration-300"
           >
-            Get Started
+            <span className="text-sm text-gray-400">Powered by</span>
+            <span className="font-semibold">Adovamarketing.in</span>
           </Link>
         </div>
       </div>

@@ -60,12 +60,12 @@ export function DefaultTemplate({ channel, onTelegramClick }: LandingPageTemplat
         </div>
 
         <div className="mt-12 mb-8">
-          <h2 className="text-2xl font-bold mb-4">Create Your Own Landing Page</h2>
-          <p className="text-gray-600 mb-4">
-            Generate professional landing pages for your Telegram channels in minutes
-          </p>
-          <Link href="/" className="bg-[#0088cc] hover:bg-[#006699] text-white px-6 py-3 rounded-lg transition-colors inline-block">
-            Get Started Now
+          <Link 
+            href="/" 
+            className="inline-flex flex-col items-center bg-[#0088cc] hover:bg-[#006699] text-white px-8 py-4 rounded-lg transition-colors shadow-lg"
+          >
+            <span className="text-sm text-white/80">Powered by</span>
+            <span className="font-semibold">Adovamarketing.in</span>
           </Link>
         </div>
       </div>
