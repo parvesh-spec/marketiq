@@ -35,6 +35,10 @@ export const channels = pgTable("channels", {
   template: text("template").notNull()
 });
 
+// Redefine the template options as a const array for type safety
+export const TEMPLATES = ["default", "modern", "minimal", "professional", "dark"] as const;
+export type Template = typeof TEMPLATES[number];
+
 export const insertChannelSchema = createInsertSchema(channels)
   .pick({
     name: true,
@@ -53,7 +57,7 @@ export const insertChannelSchema = createInsertSchema(channels)
     customPixelId: z.string().optional(),
     customAccessToken: z.string().optional(),
     nickname: z.string().optional(),
-    template: z.enum(["default", "modern", "minimal", "professional", "dark"]).default("default")
+    template: z.enum(TEMPLATES)
   });
 
 export const insertUserSchema = createInsertSchema(users).pick({
