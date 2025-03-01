@@ -6,11 +6,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { insertChannelSchema } from "@shared/schema";
+import { insertChannelSchema, TEMPLATES } from "@shared/schema";
 import { ChevronDown, ChevronUp, Settings } from "lucide-react";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
-import { TEMPLATE_OPTIONS } from "@/templates/types";
 
 interface ChannelFormProps {
   onSubmit: (data: FormData) => void;
@@ -20,8 +19,6 @@ interface ChannelFormProps {
 
 export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "default" }: ChannelFormProps) {
   const [isAdditionalOpen, setIsAdditionalOpen] = useState(false);
-
-  console.log('ChannelForm initialized with defaultTemplate:', defaultTemplate);
 
   const form = useForm({
     resolver: zodResolver(insertChannelSchema),
@@ -41,41 +38,23 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
   const handleSubmit = form.handleSubmit((data) => {
     const formData = new FormData();
 
-    // Debug log for form submission
-    console.log('=== Channel Form Submission Debug ===');
-    console.log('Form data before FormData conversion:', {
-      ...data,
-      template: data.template
-    });
-
-    // Add all fields to FormData
+    // Add required fields
     formData.append("name", data.name);
-    formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
     formData.append("inviteLink", data.inviteLink);
-    formData.append("template", data.template || "default"); // Ensure template is always set
+    formData.append("template", data.template);
 
-    if (data.description) {
-      formData.append("description", data.description);
-    }
-    if (data.customPixelId) {
-      formData.append("customPixelId", data.customPixelId);
-    }
-    if (data.customAccessToken) {
-      formData.append("customAccessToken", data.customAccessToken);
-    }
+    // Add optional fields if present
+    if (data.nickname) formData.append("nickname", data.nickname);
+    if (data.description) formData.append("description", data.description);
+    if (data.customPixelId) formData.append("customPixelId", data.customPixelId);
+    if (data.customAccessToken) formData.append("customAccessToken", data.customAccessToken);
 
+    // Add logo if present
     const logoFiles = form.getValues("logo");
     if (logoFiles?.[0]) {
       formData.append("logo", logoFiles[0]);
     }
-
-    // Debug log for final FormData
-    console.log('FormData entries:', {
-      name: formData.get('name'),
-      template: formData.get('template'),
-      subscribers: formData.get('subscribers')
-    });
 
     onSubmit(formData);
   });
@@ -89,29 +68,20 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
           render={({ field }) => (
             <FormItem>
               <FormLabel>Landing Page Template</FormLabel>
-              <Select
-                onValueChange={(value) => {
-                  console.log('Template selected:', value);
-                  field.onChange(value);
-                }}
-                defaultValue={field.value}
-              >
+              <Select onValueChange={field.onChange} defaultValue={field.value}>
                 <FormControl>
                   <SelectTrigger>
                     <SelectValue placeholder="Select a template" />
                   </SelectTrigger>
                 </FormControl>
                 <SelectContent>
-                  {TEMPLATE_OPTIONS.map(template => (
+                  {TEMPLATES.map(template => (
                     <SelectItem
-                      key={template.id}
-                      value={template.id}
+                      key={template}
+                      value={template}
                       className="py-3 cursor-pointer hover:bg-accent"
                     >
-                      <div>
-                        <div className="font-medium">{template.name}</div>
-                        <div className="text-sm text-gray-500">{template.description}</div>
-                      </div>
+                      <div className="font-medium capitalize">{template}</div>
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -156,7 +126,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
             <FormItem>
               <FormLabel>Number of Subscribers</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
+                <Input type="number" {...field} onChange={(e) => field.onChange(Number(e.target.value))} />
               </FormControl>
               <FormMessage />
             </FormItem>

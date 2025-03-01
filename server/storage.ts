@@ -105,71 +105,28 @@ export class DatabaseStorage implements IStorage {
 
       const logoUrl = `/uploads/logos/${filename}`;
 
-      // Enhanced logging for debugging
-      console.log('\n=== Channel Creation Debug ===');
-      console.log('Raw insert data:', {
-        template: insertChannel.template,
-        name: insertChannel.name,
-        subscribers: insertChannel.subscribers
-      });
-
-      // Prepare data with proper null handling and trimming
+      // Simple data preparation without complex transformations
       const channelData = {
-        name: String(insertChannel.name).trim(),
-        nickname: insertChannel.nickname ? String(insertChannel.nickname).trim() : null,
-        subscribers: Number(insertChannel.subscribers),
-        inviteLink: String(insertChannel.inviteLink).trim(),
-        description: insertChannel.description ? String(insertChannel.description).trim() : null,
-        customPixelId: insertChannel.customPixelId ? String(insertChannel.customPixelId).trim() : null,
-        customAccessToken: insertChannel.customAccessToken ? String(insertChannel.customAccessToken).trim() : null,
-        template: String(insertChannel.template || 'default').trim(),
+        name: insertChannel.name,
+        nickname: insertChannel.nickname ?? null,
+        subscribers: insertChannel.subscribers,
+        inviteLink: insertChannel.inviteLink,
+        description: insertChannel.description ?? null,
+        customPixelId: insertChannel.customPixelId ?? null,
+        customAccessToken: insertChannel.customAccessToken ?? null,
+        template: insertChannel.template, // Template is required by schema
         userId,
         uuid,
         logo: logoUrl,
         deleted: false
       };
 
-      // Log the final data being sent to database
-      console.log('Database insert data:', JSON.stringify(channelData, null, 2));
+      const [channel] = await db
+        .insert(channels)
+        .values(channelData)
+        .returning();
 
-      try {
-        // Generate and log the SQL query before execution
-        const query = db
-          .insert(channels)
-          .values(channelData)
-          .returning()
-          .toSQL();
-
-        console.log('Generated SQL:', {
-          sql: query.sql,
-          params: query.params,
-          values: channelData
-        });
-
-        // Execute the insert
-        const [channel] = await db
-          .insert(channels)
-          .values(channelData)
-          .returning();
-
-        console.log('Channel created successfully:', {
-          id: channel.id,
-          name: channel.name,
-          template: channel.template,
-          data: channel
-        });
-
-        return channel;
-      } catch (dbError: any) {
-        console.error('Database error details:', {
-          error: dbError.toString(),
-          message: dbError.message,
-          code: dbError.code,
-          data: JSON.stringify(channelData, null, 2),
-          sql: db.insert(channels).values(channelData).returning().toSQL()
-        });
-        throw dbError;
-      }
+      return channel;
     } catch (error) {
       console.error('Error creating channel:', error);
       throw error;
