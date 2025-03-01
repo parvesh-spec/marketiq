@@ -71,10 +71,10 @@ async function startServer(): Promise<void> {
       log(`❌ Error middleware caught: ${err.message}`);
     });
 
-    // Temporarily use static serving to bypass Vite initialization
-    log("🔄 Setting up static serving...");
-    serveStatic(app);
-    log("✅ Static serving setup completed");
+    // Setup Vite in development mode
+    log("🔄 Setting up Vite for development...");
+    await setupVite(app, server);
+    log("✅ Vite setup completed");
 
     // Use port 5000 as required by development guidelines
     const PORT = 5000;
