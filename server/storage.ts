@@ -105,20 +105,25 @@ export class DatabaseStorage implements IStorage {
 
       const logoUrl = `/uploads/logos/${filename}`;
 
-      // Create channel data object with exact column names
+      // Debug log template specifically
+      console.log('\n=== Template Debug ===');
+      console.log('Template value:', insertChannel.template);
+      console.log('Template type:', typeof insertChannel.template);
+
+      // Create channel data with explicit template handling
       const channelData = [{
         name: String(insertChannel.name || '').trim(),
         subscribers: Number(insertChannel.subscribers),
         logo: logoUrl,
-        invite_link: String(insertChannel.inviteLink || '').trim(),
+        invite_link: String(insertChannel.invite_link || '').trim(),
         description: insertChannel.description ? String(insertChannel.description).trim() : null,
         user_id: userId,
         uuid: uuid,
-        custom_pixel_id: insertChannel.customPixelId ? String(insertChannel.customPixelId).trim() : null,
-        custom_access_token: insertChannel.customAccessToken ? String(insertChannel.customAccessToken).trim() : null,
+        custom_pixel_id: insertChannel.custom_pixel_id ? String(insertChannel.custom_pixel_id).trim() : null,
+        custom_access_token: insertChannel.custom_access_token ? String(insertChannel.custom_access_token).trim() : null,
         deleted: false,
         nickname: insertChannel.nickname ? String(insertChannel.nickname).trim() : null,
-        template: String(insertChannel.template || 'default').trim()
+        template: insertChannel.template 
       }];
 
       console.log('Channel data for insert:', JSON.stringify(channelData, null, 2));
@@ -136,6 +141,7 @@ export class DatabaseStorage implements IStorage {
           message: dbError.message,
           code: dbError.code,
           details: dbError.details,
+          template: insertChannel.template,
           query: db.insert(channels).values(channelData).returning().toSQL()
         });
         throw new Error(`Database error: ${dbError.message}`);

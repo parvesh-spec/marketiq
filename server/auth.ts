@@ -64,11 +64,11 @@ export function setupAuth(app: Express) {
   passport.use(
     new LocalStrategy(async (username, password, done) => {
       try {
-        console.log('Attempting login for username:', username);
+        console.log('👤 Attempting login for username:', username);
         const user = await storage.getUserByUsername(username);
 
         if (!user) {
-          console.log('Login failed: User not found');
+          console.log('❌ Login failed: User not found');
           return done(null, false, { message: 'Invalid username or password' });
         }
 
@@ -76,14 +76,18 @@ export function setupAuth(app: Express) {
         console.log('Password comparison result:', passwordMatch);
 
         if (!passwordMatch) {
-          console.log('Login failed: Password mismatch');
+          console.log('❌ Login failed: Password mismatch');
           return done(null, false, { message: 'Invalid username or password' });
         }
 
-        console.log('Login successful:', { username, role: user.role });
+        console.log('✅ Login successful:', { 
+          id: user.id,
+          username: user.username,
+          role: user.role
+        });
         return done(null, user);
       } catch (error) {
-        console.error('Login error:', error);
+        console.error('❌ Login error:', error);
         return done(error);
       }
     }),
@@ -99,13 +103,17 @@ export function setupAuth(app: Express) {
       console.log('Deserializing user:', id);
       const user = await storage.getUser(id);
       if (!user) {
-        console.log('Deserialization failed: User not found');
+        console.log('❌ Deserialization failed: User not found');
         return done(new Error('User not found'));
       }
-      console.log('User deserialized successfully');
+      console.log('✅ User deserialized successfully:', {
+        id: user.id,
+        username: user.username,
+        role: user.role
+      });
       done(null, user);
     } catch (error) {
-      console.error('Deserialization error:', error);
+      console.error('❌ Deserialization error:', error);
       done(error);
     }
   });
@@ -124,7 +132,7 @@ export function setupAuth(app: Express) {
         });
       } catch (error) {
         if (error instanceof ZodError) {
-          console.error('Validation error:', error.errors);
+          console.error('❌ Validation error:', error.errors);
           return res.status(400).json({ error: error.errors[0].message });
         }
         throw error;
@@ -133,71 +141,56 @@ export function setupAuth(app: Express) {
       // Check if username exists
       const existingUser = await storage.getUserByUsername(userData.username);
       if (existingUser) {
-        console.log('Registration failed: Username exists:', userData.username);
+        console.log('❌ Registration failed: Username exists:', userData.username);
         return res.status(400).json({ error: "Username already exists" });
       }
 
-      // Hash password
-      let hashedPassword;
-      try {
-        hashedPassword = await hashPassword(userData.password);
-      } catch (error) {
-        console.error('Password hashing failed:', error);
-        return res.status(500).json({ error: "Failed to process password" });
-      }
+      // Hash password and create user
+      const hashedPassword = await hashPassword(userData.password);
+      const user = await storage.createUser({
+        username: userData.username,
+        password: hashedPassword,
+        role: userData.role
+      });
 
-      // Create user
-      try {
-        const user = await storage.createUser({
-          username: userData.username,
-          password: hashedPassword,
-          role: userData.role
-        });
+      console.log('✅ User created successfully:', { id: user.id, username: user.username });
 
-        console.log('User created successfully:', { id: user.id, username: user.username });
-
-        // Log user in immediately after creation
-        req.login(user, (err) => {
-          if (err) {
-            console.error('Auto-login after registration failed:', err);
-            return res.status(500).json({ error: "Failed to login after registration" });
-          }
-          console.log('User logged in after registration');
-          res.status(201).json(user);
-        });
-      } catch (error) {
-        console.error('User creation failed:', error);
-        if (error instanceof Error) {
-          console.error('Error stack:', error.stack);
+      // Log user in immediately
+      req.login(user, (err) => {
+        if (err) {
+          console.error('❌ Auto-login after registration failed:', err);
+          return res.status(500).json({ error: "Failed to login after registration" });
         }
-        return res.status(500).json({ error: "Failed to create user" });
-      }
+        console.log('✅ User logged in after registration');
+        res.status(201).json(user);
+      });
     } catch (error) {
-      console.error('Registration error:', error);
-      if (error instanceof Error) {
-        console.error('Error stack:', error.stack);
-      }
+      console.error('❌ Registration error:', error);
       res.status(500).json({ error: "Registration failed" });
     }
   });
 
   app.post("/api/login", (req, res, next) => {
-    console.log('Login request received:', req.body);
+    console.log('Login request received:', { username: req.body.username });
     passport.authenticate("local", (err: any, user: any, info: any) => {
       if (err) {
-        console.error('Authentication error:', err);
+        console.error('❌ Authentication error:', err);
         return next(err);
       }
       if (!user) {
-        console.log('Authentication failed:', info);
+        console.log('❌ Authentication failed:', info);
         return res.status(401).json({ message: info?.message || "Invalid username or password" });
       }
       req.logIn(user, (err) => {
         if (err) {
-          console.error('Login error:', err);
+          console.error('❌ Login error:', err);
           return next(err);
         }
-        console.log('User logged in successfully:', user.username);
+        console.log('✅ User logged in successfully:', {
+          id: user.id,
+          username: user.username,
+          role: user.role
+        });
         return res.json(user);
       });
     })(req, res, next);
@@ -207,15 +200,15 @@ export function setupAuth(app: Express) {
     console.log('Logout request received');
     req.logout((err) => {
       if (err) {
-        console.error('Logout error:', err);
+        console.error('❌ Logout error:', err);
         return next(err);
       }
       req.session.destroy((err) => {
         if (err) {
-          console.error('Session destroy error:', err);
+          console.error('❌ Session destroy error:', err);
           return next(err);
         }
-        console.log('User logged out successfully');
+        console.log('✅ User logged out successfully');
         res.sendStatus(200);
       });
     });
@@ -223,10 +216,14 @@ export function setupAuth(app: Express) {
 
   app.get("/api/user", (req, res) => {
     if (!req.isAuthenticated()) {
-      console.log('Unauthorized access attempt to /api/user');
+      console.log('❌ Unauthorized access attempt to /api/user');
       return res.sendStatus(401);
     }
-    console.log('User data requested:', req.user);
+    console.log('✅ User data requested:', {
+      id: req.user.id,
+      username: req.user.username,
+      role: req.user.role
+    });
     res.json(req.user);
   });
 }

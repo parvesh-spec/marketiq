@@ -1,6 +1,7 @@
 import { pgTable, text, serial, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { TEMPLATE_TYPES, type TemplateName } from "./templates";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -53,7 +54,8 @@ export const insertChannelSchema = createInsertSchema(channels)
     custom_pixel_id: z.string().optional(),
     custom_access_token: z.string().optional(),
     nickname: z.string().optional(),
-    template: z.enum(["default", "modern", "minimal", "professional", "dark"]).default("default")
+    // Use exact template types from shared definition
+    template: z.enum(TEMPLATE_TYPES)
   });
 
 export const insertUserSchema = createInsertSchema(users).pick({

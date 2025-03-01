@@ -93,27 +93,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Channel management routes
   app.post("/api/channels", upload.single('logo'), async (req, res) => {
-    if (!req.isAuthenticated()) return res.sendStatus(401);
-    if (!req.file) return res.status(400).json({ error: "Logo file is required" });
+    if (!req.isAuthenticated()) {
+      console.log('❌ User not authenticated');
+      return res.sendStatus(401);
+    }
+    if (!req.file) {
+      console.log('❌ Logo file missing');
+      return res.status(400).json({ error: "Logo file is required" });
+    }
 
     try {
-      // Debug log for incoming request
+      // Enhanced auth debugging
+      console.log('\n=== Channel Creation Auth Debug ===');
+      console.log('✅ User authenticated:', req.isAuthenticated());
+      console.log('User ID:', req.user?.id);
+      console.log('User role:', req.user?.role);
+      console.log('Session ID:', req.sessionID);
+      console.log('Session data:', req.session);
+
+      // Validate user exists
+      const user = await storage.getUser(req.user.id);
+      if (!user) {
+        console.log('❌ User not found in database:', req.user.id);
+        return res.status(401).json({ error: "User not found" });
+      }
+      console.log('✅ User found:', { id: user.id, role: user.role });
+
+      // Debug log request data
       console.log('\n=== Channel Creation Request Debug ===');
-      console.log('Raw request body:', {
+      console.log('Form data:', {
         template: req.body.template,
         name: req.body.name,
         subscribers: req.body.subscribers,
-        inviteLink: req.body.inviteLink,
-        description: req.body.description
-      });
-      console.log('File details:', {
-        filename: req.file.originalname,
-        size: req.file.size
+        invite_link: req.body.invite_link
       });
 
-      // Ensure template is present
+      // Validate template
       if (!req.body.template) {
-        console.error('Template missing in request');
+        console.error('❌ Template missing in request');
         throw new Error("Template is required");
       }
 
@@ -122,21 +139,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         name: req.body.name,
         nickname: req.body.nickname || undefined,
         subscribers: parseInt(req.body.subscribers),
-        inviteLink: req.body.inviteLink,
+        invite_link: req.body.invite_link,
         description: req.body.description || undefined,
-        customPixelId: req.body.customPixelId || undefined,
-        customAccessToken: req.body.customAccessToken || undefined,
+        custom_pixel_id: req.body.custom_pixel_id || undefined,
+        custom_access_token: req.body.custom_access_token || undefined,
         template: req.body.template
       });
 
-      console.log('Validated channel data:', {
+      console.log('✅ Validated channel data:', {
         ...channelData,
-        template: channelData.template
+        template: channelData.template,
+        userId: user.id
       });
 
-      const channel = await storage.createChannel(channelData, req.user.id, req.file);
-
-      console.log('Channel created:', {
+      const channel = await storage.createChannel(channelData, user.id, req.file);
+      console.log('✅ Channel created:', {
         id: channel.id,
         name: channel.name,
         template: channel.template
@@ -144,9 +161,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.status(201).json(channel);
     } catch (error) {
-      console.error('Channel creation error:', {
+      console.error('❌ Channel creation error:', {
         error: error instanceof Error ? error.message : String(error),
-        stack: error instanceof Error ? error.stack : undefined
+        stack: error instanceof Error ? error.stack : undefined,
+        userId: req.user?.id,
+        sessionId: req.sessionID,
+        session: req.session
       });
       res.status(400).json({ error: String(error) });
     }
