@@ -4,7 +4,7 @@ import ws from "ws";
 import * as schema from "@shared/schema";
 import NodeCache from "node-cache";
 import { log } from "./vite";
-import crypto from 'crypto';
+import { hashPassword } from "./auth";  // Import hashPassword from auth.ts
 
 neonConfig.webSocketConstructor = ws;
 
@@ -35,18 +35,13 @@ log("Initializing database connection pool...");
 // Create database connection
 export const pool = new Pool(poolConfig);
 
-// Password hashing function
-function hashPassword(password: string): string {
-  const salt = crypto.randomBytes(32).toString('hex');
-  const hash = crypto.pbkdf2Sync(password, salt, 10000, 64, 'sha512').toString('hex');
-  return `${hash}.${salt}`;
-}
-
 // Initialize database schema and admin user
 async function initializeDatabase() {
   try {
+    log("Starting database initialization...");
     const client = await pool.connect();
     try {
+      log("Creating tables if they don't exist...");
       // Create tables
       await client.query(`
         CREATE TABLE IF NOT EXISTS users (
@@ -82,28 +77,31 @@ async function initializeDatabase() {
           template TEXT NOT NULL
         );
       `);
+      log("✅ Tables created successfully");
 
-      // Create admin user if not exists with hashed password
-      const hashedPassword = hashPassword('Auvoto@1234');
+      // Create admin user if not exists with securely hashed password
+      log("Creating admin user if it doesn't exist...");
+      const hashedPassword = await hashPassword('Auvoto@1234');
       await client.query(`
         INSERT INTO users (username, password, role)
         SELECT 'auvoto', $1, 'admin'
         WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'auvoto');
       `, [hashedPassword]);
+      log("✅ Admin user setup complete");
 
       log("✅ Database initialized successfully");
     } finally {
       client.release();
     }
   } catch (err) {
-    log("❌ Failed to initialize database:", err);
+    log("❌ Failed to initialize database:", err instanceof Error ? err.message : String(err));
     throw err;
   }
 }
 
 // Add error handler
 pool.on('error', (err) => {
-  log('Unexpected error on idle client:', err);
+  log('Unexpected error on idle client:', err instanceof Error ? err.message : String(err));
   process.exit(-1);
 });
 
@@ -120,7 +118,7 @@ pool.connect()
     await initializeDatabase();
   })
   .catch(err => {
-    log('Failed to establish initial database connection:', err);
+    log('Failed to establish initial database connection:', err instanceof Error ? err.message : String(err));
     throw err;
   });
 

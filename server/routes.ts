@@ -23,6 +23,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   setupAuth(app);
 
+  // Add shutdown endpoint (protected)
+  app.post("/api/_internal/shutdown", (req, res) => {
+    const shutdownSecret = process.env.SHUTDOWN_SECRET || "development-shutdown-key";
+    if (req.headers["x-shutdown-secret"] !== shutdownSecret) {
+      return res.status(403).json({ error: "Invalid shutdown secret" });
+    }
+    res.json({ message: "Server shutting down..." });
+    process.exit(0);
+  });
+
   // Serve uploaded files with aggressive caching
   app.use('/uploads', express.static(uploadsPath, {
     maxAge: '7d', // Cache for 7 days

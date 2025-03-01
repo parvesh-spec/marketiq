@@ -16,7 +16,8 @@ declare global {
 
 const scryptAsync = promisify(scrypt);
 
-async function hashPassword(password: string) {
+// Export the hashPassword function
+export async function hashPassword(password: string) {
   try {
     const salt = randomBytes(16).toString('hex');
     const buf = (await scryptAsync(password, salt, 64)) as Buffer;
@@ -80,7 +81,7 @@ export function setupAuth(app: Express) {
           return done(null, false, { message: 'Invalid username or password' });
         }
 
-        console.log('✅ Login successful:', { 
+        console.log('✅ Login successful:', {
           id: user.id,
           username: user.username,
           role: user.role
