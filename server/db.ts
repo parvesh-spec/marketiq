@@ -36,7 +36,7 @@ export const pool = new Pool(poolConfig);
 
 // Add error handler
 pool.on('error', (err) => {
-  log('Unexpected error on idle client', err);
+  log('Unexpected error on idle client', err.toString());
   if (err.stack) {
     log(err.stack);
   }
