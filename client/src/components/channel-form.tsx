@@ -39,50 +39,50 @@ export function ChannelForm({
       logo: undefined,
       custom_pixel_id: "",
       custom_access_token: "",
-      template: defaultTemplate,
+      template: defaultTemplate, // Ensure template has default value
     },
   });
 
-const handleSubmit = form.handleSubmit((data) => {
-  const formData = new FormData();
+  const handleSubmit = form.handleSubmit((data) => {
+    const formData = new FormData();
 
-  console.log('\n=== Channel Form Submission Debug ===');
-  console.log('Form data:', {
-    ...data,
-    template: data.template
+    console.log('\n=== Channel Form Submission Debug ===');
+    console.log('Form data before FormData creation:', {
+      ...data,
+      template: data.template || defaultTemplate, // Use default if undefined
+    });
+
+    // Add all fields to FormData
+    formData.append("name", data.name);
+    formData.append("nickname", data.nickname || "");
+    formData.append("subscribers", String(data.subscribers));
+    formData.append("invite_link", data.invite_link);
+    formData.append("template", data.template || defaultTemplate); // Always use a valid template
+
+    if (data.description) {
+      formData.append("description", data.description);
+    }
+    if (data.custom_pixel_id) {
+      formData.append("custom_pixel_id", data.custom_pixel_id);
+    }
+    if (data.custom_access_token) {
+      formData.append("custom_access_token", data.custom_access_token);
+    }
+
+    const logoFiles = form.getValues("logo");
+    if (logoFiles?.[0]) {
+      formData.append("logo", logoFiles[0]);
+    }
+
+    console.log('FormData entries:', {
+      name: formData.get('name'),
+      template: formData.get('template'),
+      subscribers: formData.get('subscribers'),
+      invite_link: formData.get('invite_link')
+    });
+
+    onSubmit(formData);
   });
-
-  // Add required fields
-  formData.append("name", data.name);
-  formData.append("nickname", data.nickname || "");
-  formData.append("subscribers", String(data.subscribers));
-  formData.append("invite_link", data.invite_link);
-  formData.append("template", data.template);
-
-  if (data.description) {
-    formData.append("description", data.description);
-  }
-  if (data.custom_pixel_id) {
-    formData.append("custom_pixel_id", data.custom_pixel_id);
-  }
-  if (data.custom_access_token) {
-    formData.append("custom_access_token", data.custom_access_token);
-  }
-
-  const logoFiles = form.getValues("logo");
-  if (logoFiles?.[0]) {
-    formData.append("logo", logoFiles[0]);
-  }
-
-  console.log('FormData entries:', {
-    name: formData.get('name'),
-    template: formData.get('template'),
-    subscribers: formData.get('subscribers'),
-    invite_link: formData.get('invite_link')
-  });
-
-  onSubmit(formData);
-});
 
   return (
     <Form {...form}>
@@ -95,7 +95,7 @@ const handleSubmit = form.handleSubmit((data) => {
               <FormLabel>Landing Page Template</FormLabel>
               <Select
                 onValueChange={field.onChange}
-                defaultValue={field.value}
+                value={field.value || defaultTemplate} // Use value instead of defaultValue
               >
                 <FormControl>
                   <SelectTrigger>
@@ -121,6 +121,7 @@ const handleSubmit = form.handleSubmit((data) => {
             </FormItem>
           )}
         />
+
         <FormField
           control={form.control}
           name="name"

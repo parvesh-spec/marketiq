@@ -119,7 +119,7 @@ async function startServer(): Promise<void> {
       log("✅ Static serving setup completed");
     }
 
-    const PORT = 5000;
+    const PORT = 5001;
     log(`🔄 Attempting to bind to port ${PORT}...`);
 
     server.listen(PORT, "0.0.0.0", () => {
