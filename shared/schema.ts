@@ -7,7 +7,7 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
   role: text("role").notNull().default("employee"),
-  isActive: boolean("is_active").notNull().default(true),
+  isActive: boolean("is_active").notNull().default(true)
 });
 
 export const pixelSettings = pgTable("pixels_settings", {
@@ -15,7 +15,7 @@ export const pixelSettings = pgTable("pixels_settings", {
   userId: integer("user_id").notNull(),
   pixelId: text("pixel_id").notNull(),
   accessToken: text("access_token").notNull(),
-  createdAt: timestamp("created_at").defaultNow(),
+  createdAt: timestamp("created_at").defaultNow()
 });
 
 export const channels = pgTable("channels", {
@@ -26,51 +26,51 @@ export const channels = pgTable("channels", {
   subscribers: integer("subscribers").notNull(),
   logo: text("logo").notNull(),
   inviteLink: text("invite_link").notNull(),
-  description: text("description").default("👨🏻‍🏫 Start Your Profitable Journey with NISM Registered research analyst\n\nIndia's Best Channel For Option Trading\n\n✅ 👇🏻Click on the below link Before it Expires 👇🏻"),
+  description: text("description"),
   createdAt: timestamp("created_at").defaultNow(),
   userId: integer("user_id").notNull(),
   customPixelId: text("custom_pixel_id"),
   customAccessToken: text("custom_access_token"),
   deleted: boolean("deleted").notNull().default(false),
-  template: text("template").notNull(), 
+  template: text("template").notNull()
 });
 
 export const insertChannelSchema = createInsertSchema(channels)
   .pick({
     name: true,
-    subscribers: true, 
+    subscribers: true,
     inviteLink: true,
     description: true,
     customPixelId: true,
     customAccessToken: true,
     nickname: true,
-    template: true,
+    template: true
   })
   .extend({
     subscribers: z.coerce.number().min(0),
     description: z.string().optional(),
-    logo: z.any(),
+    logo: z.any().optional(),
     customPixelId: z.string().optional(),
     customAccessToken: z.string().optional(),
     nickname: z.string().optional(),
-    template: z.enum(["default", "modern", "minimal", "professional", "dark"]), 
+    template: z.enum(["default", "modern", "minimal", "professional", "dark"])
   });
 
 export const insertUserSchema = createInsertSchema(users).pick({
   username: true,
   password: true,
-  role: true,
+  role: true
 });
 
 export const loginUserSchema = createInsertSchema(users).pick({
   username: true,
-  password: true,
+  password: true
 });
 
 export const insertPixelSettingsSchema = createInsertSchema(pixelSettings)
   .pick({
     pixelId: true,
-    accessToken: true,
+    accessToken: true
   });
 
 export type InsertUser = z.infer<typeof insertUserSchema>;

@@ -94,49 +94,55 @@ export class DatabaseStorage implements IStorage {
   }
 
   async createChannel(insertChannel: InsertChannel, userId: number, logoFile: Express.Multer.File): Promise<Channel> {
-    const uuid = randomUUID();
-    const filename = `${uuid}-${logoFile.originalname}`;
-    const uploadDir = join(process.cwd(), 'uploads', 'logos');
-    await mkdir(uploadDir, { recursive: true });
+    try {
+      const uuid = randomUUID();
+      const filename = `${uuid}-${logoFile.originalname}`;
+      const uploadDir = join(process.cwd(), 'uploads', 'logos');
+      await mkdir(uploadDir, { recursive: true });
 
-    const logoPath = join(uploadDir, filename);
-    await writeFile(logoPath, logoFile.buffer);
+      const logoPath = join(uploadDir, filename);
+      await writeFile(logoPath, logoFile.buffer);
 
-    const logoUrl = `/uploads/logos/${filename}`;
+      const logoUrl = `/uploads/logos/${filename}`;
 
-    // Enhanced logging for debugging
-    console.log('\n=== Storage: Channel Creation Debug ===');
-    console.log('Template received from request:', insertChannel.template);
-    console.log('Full insert data:', {
-        ...insertChannel,
+      // Enhanced logging for debugging
+      console.log('\n=== Channel Creation Debug ===');
+      console.log('Raw insert data:', insertChannel);
+
+      const channelData = {
+        name: insertChannel.name,
+        nickname: insertChannel.nickname ?? null,
+        subscribers: insertChannel.subscribers,
+        inviteLink: insertChannel.inviteLink,
+        description: insertChannel.description ?? null,
+        customPixelId: insertChannel.customPixelId ?? null,
+        customAccessToken: insertChannel.customAccessToken ?? null,
+        template: insertChannel.template,
         userId,
         uuid,
         logo: logoUrl,
-    });
+        deleted: false
+      };
 
-    const channelData = {
-        ...insertChannel,
-        userId,
-        uuid,
-        logo: logoUrl,
-    };
+      console.log('Prepared channel data:', channelData);
 
-    console.log('Data being inserted into database:', channelData);
-
-    // Insert channel with all fields including template
-    const [channel] = await db
+      const [channel] = await db
         .insert(channels)
         .values(channelData)
         .returning();
 
-    console.log('Database insert result:', {
+      console.log('Channel created successfully:', {
         id: channel.id,
         name: channel.name,
         template: channel.template,
-        rawData: channel
-    });
+        allFields: channel
+      });
 
-    return channel;
+      return channel;
+    } catch (error) {
+      console.error('Error creating channel:', error);
+      throw error;
+    }
   }
 
   async updateChannel(channelId: number, channel: Partial<InsertChannel>, logoFile?: Express.Multer.File): Promise<Channel> {
