@@ -108,51 +108,34 @@ export class DatabaseStorage implements IStorage {
     // Debug logging for template tracking
     console.log('\n=== Template Value Tracking ===');
     console.log('1. Initial insert data:', {
-      insertChannel,
+      ...insertChannel,
       template: insertChannel.template
     });
 
     const channelData = {
-      ...insertChannel,
-      userId,
-      uuid,
+      name: insertChannel.name,
+      nickname: insertChannel.nickname || null,
+      subscribers: insertChannel.subscribers,
       logo: logoUrl,
+      inviteLink: insertChannel.inviteLink,
+      description: insertChannel.description || null,
+      userId: userId,
+      uuid: uuid,
+      customPixelId: insertChannel.customPixelId || null,
+      customAccessToken: insertChannel.customAccessToken || null,
+      template: insertChannel.template,
+      deleted: false
     };
 
-    console.log('2. Prepared channel data:', {
-      ...channelData,
-      template: channelData.template
-    });
+    console.log('2. Data being inserted:', channelData);
 
-    // Direct SQL query to verify data being inserted
-    const result = await db.execute(
-      sql`INSERT INTO channels (
-        name, nickname, subscribers, logo, invite_link, description,
-        user_id, uuid, custom_pixel_id, custom_access_token, template, deleted
-      ) VALUES (
-        ${channelData.name}, 
-        ${channelData.nickname}, 
-        ${channelData.subscribers}, 
-        ${channelData.logo}, 
-        ${channelData.inviteLink}, 
-        ${channelData.description}, 
-        ${channelData.userId}, 
-        ${channelData.uuid}, 
-        ${channelData.customPixelId}, 
-        ${channelData.customAccessToken}, 
-        ${channelData.template}, 
-        false
-      ) RETURNING *;`
-    );
-
-    console.log('3. SQL Insert Result:', result.rows[0]);
-
+    // Use Drizzle's type-safe insert instead of raw SQL
     const [channel] = await db
-      .select()
-      .from(channels)
-      .where(eq(channels.uuid, uuid));
+      .insert(channels)
+      .values(channelData)
+      .returning();
 
-    console.log('4. Final Channel Data:', {
+    console.log('3. Channel created:', {
       id: channel.id,
       name: channel.name,
       template: channel.template,
