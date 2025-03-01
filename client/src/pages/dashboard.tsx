@@ -56,7 +56,7 @@ function ChannelInfoDialog({
       if (data.nickname) formData.append('nickname', data.nickname);
       if (data.subscribers) formData.append('subscribers', String(data.subscribers));
       if (data.description) formData.append('description', data.description);
-      if (data.inviteLink) formData.append('inviteLink', data.inviteLink);
+      if (data.invite_link) formData.append('invite_link', data.invite_link);
 
       // Add logo if changed
       if (newLogo) {
@@ -120,7 +120,7 @@ function ChannelInfoDialog({
         nickname: channel.nickname,
         subscribers: channel.subscribers,
         description: channel.description,
-        inviteLink: channel.inviteLink,
+        invite_link: channel.invite_link,
       });
     } else {
       setEditedChannel({});
@@ -243,7 +243,7 @@ function ChannelInfoDialog({
                       variant="ghost"
                       size="sm"
                       className="h-8 w-8 p-0"
-                      onClick={() => handleCopy(channel.inviteLink, 'inviteLink')}
+                      onClick={() => handleCopy(channel.invite_link, 'inviteLink')}
                     >
                       {copiedField === 'inviteLink' ? (
                         <Check className="h-4 w-4" />
@@ -255,13 +255,13 @@ function ChannelInfoDialog({
                 </div>
                 {isEditing ? (
                   <Input
-                    value={editedChannel.inviteLink || ""}
-                    onChange={(e) => setEditedChannel(prev => ({ ...prev, inviteLink: e.target.value }))}
+                    value={editedChannel.invite_link || ""}
+                    onChange={(e) => setEditedChannel(prev => ({ ...prev, invite_link: e.target.value }))}
                     placeholder="Telegram invite link"
                     className="mt-1"
                   />
                 ) : (
-                  <p className="text-sm text-gray-600 break-all mt-1">{channel.inviteLink}</p>
+                  <p className="text-sm text-gray-600 break-all mt-1">{channel.invite_link}</p>
                 )}
               </div>
 
