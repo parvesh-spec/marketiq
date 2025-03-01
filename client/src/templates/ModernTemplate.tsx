@@ -15,7 +15,7 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
       <div className="sticky top-0 backdrop-blur-md bg-white/70 border-b border-gray-200/20 z-50">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
           <Link href="/" className="font-bold text-2xl bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
-            Marketing Platform
+            {/* Empty link for consistent styling */}
           </Link>
           <a
             href="https://telegram.org"

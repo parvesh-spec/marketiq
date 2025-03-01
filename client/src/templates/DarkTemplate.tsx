@@ -17,7 +17,7 @@ export function DarkTemplate({ channel, onTelegramClick }: LandingPageTemplatePr
               href="/" 
               className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500 hover:from-cyan-300 hover:to-purple-400 transition-all duration-300"
             >
-              Marketing Platform
+              {/* Empty link for consistent styling */}
             </Link>
           </div>
         </div>

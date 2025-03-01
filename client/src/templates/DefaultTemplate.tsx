@@ -7,8 +7,8 @@ export function DefaultTemplate({ channel, onTelegramClick }: LandingPageTemplat
     <div className="min-h-screen bg-[#f8f9fa] font-sans">
       <div className="bg-white shadow-sm p-3 flex justify-between items-center">
         <Link href="/" className="text-xl font-bold text-gray-800">
-          Marketing Platform
-        </Link>
+            {/* Empty link for consistent styling */}
+          </Link>
       </div>
 
       <div className="text-center">

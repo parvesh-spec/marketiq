@@ -7,8 +7,8 @@ export function MinimalTemplate({ channel, onTelegramClick }: LandingPageTemplat
     <div className="min-h-screen bg-white font-sans">
       <div className="max-w-3xl mx-auto px-4 py-16">
         <Link href="/" className="text-sm text-gray-500 hover:text-gray-700">
-          ← Back to Marketing Platform
-        </Link>
+            ← Back
+          </Link>
 
         <div className="mt-16 text-center space-y-12">
           <img
