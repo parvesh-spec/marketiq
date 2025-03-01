@@ -7,7 +7,6 @@ import { pool } from "./db";
 import { randomUUID } from "node:crypto";
 import { writeFile, mkdir, unlink } from "fs/promises";
 import { join } from "path";
-import { sql } from "drizzle-orm";
 
 const PostgresSessionStore = connectPg(session);
 
@@ -105,41 +104,36 @@ export class DatabaseStorage implements IStorage {
 
     const logoUrl = `/uploads/logos/${filename}`;
 
-    // Debug logging for template tracking
-    console.log('\n=== Template Value Tracking ===');
-    console.log('1. Initial insert data:', {
-      ...insertChannel,
-      template: insertChannel.template
+    // Enhanced logging for debugging
+    console.log('\n=== Storage: Channel Creation Debug ===');
+    console.log('Template received from request:', insertChannel.template);
+    console.log('Full insert data:', {
+        ...insertChannel,
+        userId,
+        uuid,
+        logo: logoUrl,
     });
 
     const channelData = {
-      name: insertChannel.name,
-      nickname: insertChannel.nickname || null,
-      subscribers: insertChannel.subscribers,
-      logo: logoUrl,
-      inviteLink: insertChannel.inviteLink,
-      description: insertChannel.description || null,
-      userId: userId,
-      uuid: uuid,
-      customPixelId: insertChannel.customPixelId || null,
-      customAccessToken: insertChannel.customAccessToken || null,
-      template: insertChannel.template,
-      deleted: false
+        ...insertChannel,
+        userId,
+        uuid,
+        logo: logoUrl,
     };
 
-    console.log('2. Data being inserted:', channelData);
+    console.log('Data being inserted into database:', channelData);
 
-    // Use Drizzle's type-safe insert instead of raw SQL
+    // Insert channel with all fields including template
     const [channel] = await db
-      .insert(channels)
-      .values(channelData)
-      .returning();
+        .insert(channels)
+        .values(channelData)
+        .returning();
 
-    console.log('3. Channel created:', {
-      id: channel.id,
-      name: channel.name,
-      template: channel.template,
-      allFields: channel
+    console.log('Database insert result:', {
+        id: channel.id,
+        name: channel.name,
+        template: channel.template,
+        rawData: channel
     });
 
     return channel;
