@@ -7,6 +7,7 @@ import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/component
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { insertChannelSchema } from "@shared/schema";
+import { DEFAULT_TEMPLATE, type TemplateName } from "@shared/templates";
 import { ChevronDown, ChevronUp, Settings } from "lucide-react";
 import { useState } from "react";
 import { Loader2 } from "lucide-react";
@@ -15,10 +16,14 @@ import { TEMPLATE_OPTIONS } from "@/templates/types";
 interface ChannelFormProps {
   onSubmit: (data: FormData) => void;
   isLoading?: boolean;
-  defaultTemplate?: string;
+  defaultTemplate?: TemplateName;
 }
 
-export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "default" }: ChannelFormProps) {
+export function ChannelForm({ 
+  onSubmit, 
+  isLoading = false, 
+  defaultTemplate = DEFAULT_TEMPLATE 
+}: ChannelFormProps) {
   const [isAdditionalOpen, setIsAdditionalOpen] = useState(false);
 
   console.log('ChannelForm initialized with defaultTemplate:', defaultTemplate);
@@ -29,11 +34,11 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       name: "",
       nickname: "",
       subscribers: 0,
-      invite_link: "", 
+      invite_link: "",
       description: "",
       logo: undefined,
-      custom_pixel_id: "", 
-      custom_access_token: "", 
+      custom_pixel_id: "",
+      custom_access_token: "",
       template: defaultTemplate,
     },
   });
@@ -41,27 +46,26 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
   const handleSubmit = form.handleSubmit((data) => {
     const formData = new FormData();
 
-    // Debug log for form submission
-    console.log('=== Channel Form Submission Debug ===');
-    console.log('Form data before FormData conversion:', {
+    console.log('\n=== Channel Form Submission Debug ===');
+    console.log('Form data:', {
       ...data,
       template: data.template
     });
 
-    // Add all fields to FormData with correct names
+    // Add required fields
     formData.append("name", data.name);
     formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
-    formData.append("invite_link", data.invite_link || ""); 
-    formData.append("template", data.template || "default"); 
+    formData.append("invite_link", data.invite_link);
+    formData.append("template", data.template);
 
     if (data.description) {
       formData.append("description", data.description);
     }
-    if (data.custom_pixel_id) { 
+    if (data.custom_pixel_id) {
       formData.append("custom_pixel_id", data.custom_pixel_id);
     }
-    if (data.custom_access_token) { 
+    if (data.custom_access_token) {
       formData.append("custom_access_token", data.custom_access_token);
     }
 
@@ -70,7 +74,6 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       formData.append("logo", logoFiles[0]);
     }
 
-    // Debug log for final FormData
     console.log('FormData entries:', {
       name: formData.get('name'),
       template: formData.get('template'),
@@ -118,7 +121,6 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
             </FormItem>
           )}
         />
-
         <FormField
           control={form.control}
           name="name"
