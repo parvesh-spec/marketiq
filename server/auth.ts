@@ -2,8 +2,7 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Express } from "express";
 import session from "express-session";
-import { randomBytes, scrypt } from "crypto";
-import { promisify } from "util";
+import { randomBytes, pbkdf2Sync } from "crypto";
 import { storage } from "./storage";
 import { User as SelectUser, insertUserSchema, type InsertUser } from "@shared/schema";
 import { ZodError } from "zod";
@@ -14,29 +13,17 @@ declare global {
   }
 }
 
-const scryptAsync = promisify(scrypt);
-
 async function hashPassword(password: string) {
-  try {
-    const salt = randomBytes(16).toString('hex');
-    const buf = (await scryptAsync(password, salt, 64)) as Buffer;
-    console.log('Password hashed successfully');
-    return `${buf.toString('hex')}.${salt}`;
-  } catch (error) {
-    console.error('Error hashing password:', error);
-    if (error instanceof Error) {
-      console.error('Error stack:', error.stack);
-    }
-    throw new Error('Failed to hash password');
-  }
+  const salt = randomBytes(32).toString('hex');
+  const hash = pbkdf2Sync(password, salt, 10000, 64, 'sha512').toString('hex');
+  return `${hash}.${salt}`;
 }
 
 async function comparePasswords(supplied: string, stored: string) {
   try {
-    const [hashed, salt] = stored.split('.');
-    const hashedBuf = Buffer.from(hashed, 'hex');
-    const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-    return hashedBuf.equals(suppliedBuf);
+    const [hash, salt] = stored.split('.');
+    const suppliedHash = pbkdf2Sync(supplied, salt, 10000, 64, 'sha512').toString('hex');
+    return hash === suppliedHash;
   } catch (error) {
     console.error('Error comparing passwords:', error);
     return false;
