@@ -3,6 +3,12 @@ import { formatIndianNumber } from "@/lib/utils";
 import { Link } from "wouter";
 
 export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplateProps) {
+  // Debug log to verify channel data
+  console.log('Channel data in ModernTemplate:', {
+    name: channel.name,
+    invite_link: channel.invite_link
+  });
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-violet-100 to-indigo-200 font-sans">
       {/* Modern header with blur effect */}
@@ -66,10 +72,20 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
                 </div>
 
                 <a
-                  href={channel.invite_link}
-                  onClick={onTelegramClick}
-                  className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 p-0.5 transition-all hover:scale-105"
+                  href={channel.invite_link || "#"} // Fallback to # if invite_link is undefined
+                  onClick={(e) => {
+                    // Prevent navigation if invite_link is missing
+                    if (!channel.invite_link) {
+                      e.preventDefault();
+                      console.error('No invite link available');
+                      return;
+                    }
+                    // Call the onTelegramClick handler
+                    onTelegramClick?.(e);
+                  }}
+                  target="_blank"
                   rel="noopener noreferrer"
+                  className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 p-0.5 transition-all hover:scale-105"
                 >
                   <span className="relative flex items-center gap-2 rounded-xl bg-white px-8 py-4 text-lg font-bold text-gray-900 transition-all group-hover:bg-opacity-0 group-hover:text-white">
                     Join Channel
