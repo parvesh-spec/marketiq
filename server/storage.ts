@@ -204,24 +204,9 @@ export class DatabaseStorage implements IStorage {
 
   async getUserChannels(userId: number): Promise<Channel[]> {
     console.log('Fetching channels for user:', userId);
-    // Use explicit select to ensure all columns are included
+
     const userChannels = await db
-      .select({
-        id: channels.id,
-        uuid: channels.uuid,
-        name: channels.name,
-        nickname: channels.nickname,
-        subscribers: channels.subscribers,
-        logo: channels.logo,
-        inviteLink: channels.inviteLink,
-        description: channels.description,
-        createdAt: channels.createdAt,
-        userId: channels.userId,
-        customPixelId: channels.customPixelId,
-        customAccessToken: channels.customAccessToken,
-        deleted: channels.deleted,
-        template: channels.template, 
-      })
+      .select()
       .from(channels)
       .where(
         and(
@@ -229,7 +214,12 @@ export class DatabaseStorage implements IStorage {
           eq(channels.deleted, false)
         )
       );
-    console.log('Found channels:', userChannels.length, 'First channel:', userChannels[0]);
+
+    console.log('Found channels:', userChannels.length);
+    if (userChannels.length > 0) {
+      console.log('First channel:', userChannels[0]);
+    }
+
     return userChannels;
   }
 
