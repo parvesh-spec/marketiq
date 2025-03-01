@@ -50,12 +50,18 @@ export function setupAuth(app: Express) {
     saveUninitialized: true,
     store: storage.sessionStore,
     cookie: {
-      secure: false,
+      secure: process.env.NODE_ENV === 'production', // Only use secure in production
       httpOnly: true,
       maxAge: 24 * 60 * 60 * 1000, // 24 hours
-      sameSite: 'lax'
-    }
+      sameSite: 'lax',
+      domain: process.env.NODE_ENV === 'production' ? '.adovamarketing.in' : undefined
+    },
+    name: 'telegramMarketingSession' // Custom session name
   };
+
+  if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1); // Trust first proxy in production
+  }
 
   app.use(session(sessionSettings));
   app.use(passport.initialize());
@@ -80,7 +86,7 @@ export function setupAuth(app: Express) {
           return done(null, false, { message: 'Invalid username or password' });
         }
 
-        console.log('✅ Login successful:', { 
+        console.log('✅ Login successful:', {
           id: user.id,
           username: user.username,
           role: user.role
@@ -138,32 +144,42 @@ export function setupAuth(app: Express) {
         throw error;
       }
 
-      // Check if username exists
-      const existingUser = await storage.getUserByUsername(userData.username);
-      if (existingUser) {
-        console.log('❌ Registration failed: Username exists:', userData.username);
-        return res.status(400).json({ error: "Username already exists" });
+      // Check if username exists with proper error handling
+      try {
+        const existingUser = await storage.getUserByUsername(userData.username);
+        if (existingUser) {
+          console.log('❌ Registration failed: Username exists:', userData.username);
+          return res.status(400).json({ error: "Username already exists" });
+        }
+      } catch (error) {
+        console.error('❌ Error checking existing user:', error);
+        return res.status(500).json({ error: "Failed to check username availability" });
       }
 
       // Hash password and create user
-      const hashedPassword = await hashPassword(userData.password);
-      const user = await storage.createUser({
-        username: userData.username,
-        password: hashedPassword,
-        role: userData.role
-      });
+      try {
+        const hashedPassword = await hashPassword(userData.password);
+        const user = await storage.createUser({
+          username: userData.username,
+          password: hashedPassword,
+          role: userData.role
+        });
 
-      console.log('✅ User created successfully:', { id: user.id, username: user.username });
+        console.log('✅ User created successfully:', { id: user.id, username: user.username });
 
-      // Log user in immediately
-      req.login(user, (err) => {
-        if (err) {
-          console.error('❌ Auto-login after registration failed:', err);
-          return res.status(500).json({ error: "Failed to login after registration" });
-        }
-        console.log('✅ User logged in after registration');
-        res.status(201).json(user);
-      });
+        // Log user in immediately
+        req.login(user, (err) => {
+          if (err) {
+            console.error('❌ Auto-login after registration failed:', err);
+            return res.status(500).json({ error: "Failed to login after registration" });
+          }
+          console.log('✅ User logged in after registration');
+          res.status(201).json(user);
+        });
+      } catch (error) {
+        console.error('❌ Error creating user:', error);
+        return res.status(500).json({ error: "Failed to create user" });
+      }
     } catch (error) {
       console.error('❌ Registration error:', error);
       res.status(500).json({ error: "Registration failed" });
