@@ -1,0 +1,54 @@
+=== Channel Creation Request Debug ===
+Raw form data received: {
+  name: 'professional template',
+  nickname: 'modern',
+  subscribers: '78787878',
+  invite_link: 'https://t.me/+pQN29kH-rZ0yMTA1',
+  template: 'default'
+}
+Template before validation: default
+Template schema validation: default
+Channel creation error: ZodError: [
+  {
+    "code": "invalid_type",
+    "expected": "string",
+    "received": "undefined",
+    "path": [
+      "inviteLink"
+    ],
+    "message": "Required"
+  }
+]
+    at get error [as error] (file:///home/runner/workspace/node_modules/zod/lib/index.mjs:587:31)
+    at ZodObject.parse (file:///home/runner/workspace/node_modules/zod/lib/index.mjs:692:22)
+    at <anonymous> (/home/runner/workspace/server/routes.ts:115:49)
+    at Layer.handle [as handle_request] (/home/runner/workspace/node_modules/express/lib/router/layer.js:95:5)
+    at next (/home/runner/workspace/node_modules/express/lib/router/route.js:149:13)
+    at done (/home/runner/workspace/node_modules/multer/lib/make-middleware.js:45:7)
+    at indicateDone (/home/runner/workspace/node_modules/multer/lib/make-middleware.js:49:68)
+    at Multipart.<anonymous> (/home/runner/workspace/node_modules/multer/lib/make-middleware.js:166:7)
+    at Multipart.emit (node:events:518:28)
+    at emitCloseNT (node:internal/streams/destroy:147:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:81:21) {
+  issues: [
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    }
+  ],
+  addIssue: [Function (anonymous)],
+  addIssues: [Function (anonymous)],
+  errors: [
+    {
+      code: 'invalid_type',
+      expected: 'string',
+      received: 'undefined',
+      path: [Array],
+      message: 'Required'
+    }
+  ]
+}
+6:50:33 AM [express] POST /api/channels 400 in 3025ms :: {"error":"[\n  {\n    \"code\": \"invalid_type\",\n    \"expected\": \"string\",\n    \"received\": \"undefined\",\n    \"path\": [\n      \"inviteLink\"\n    ],\n    \"message\": \"Required\"\n  }\n]"}
