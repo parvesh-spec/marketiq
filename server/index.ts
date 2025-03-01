@@ -39,25 +39,33 @@ app.use((req, res, next) => {
 
 let server: any = null;
 
-// Add a utility function to check if port is in use
-async function isPortInUse(port: number): Promise<boolean> {
-  return new Promise((resolve) => {
-    const testServer = createServer();
-    testServer.once('error', (err: any) => {
-      if (err.code === 'EADDRINUSE') {
-        resolve(true);
-      }
+// Graceful shutdown handler
+async function gracefulShutdown(signal: string) {
+  log(`Received ${signal}. Starting graceful shutdown...`);
+
+  if (server) {
+    log("Closing HTTP server...");
+    await new Promise<void>((resolve) => {
+      server.close(() => {
+        log("HTTP server closed.");
+        resolve();
+      });
     });
-    testServer.once('listening', () => {
-      testServer.close();
-      resolve(false);
-    });
-    testServer.listen(port, '0.0.0.0');
-  });
+  }
+
+  if (pool) {
+    log("Closing database pool...");
+    await pool.end();
+    log("Database pool closed.");
+  }
+
+  log("Graceful shutdown complete.");
+  process.exit(0);
 }
 
 async function startServer(): Promise<void> {
   try {
+    log("Starting server initialization...");
     server = await registerRoutes(app);
 
     // Error handling middleware
@@ -70,26 +78,15 @@ async function startServer(): Promise<void> {
 
     // Setup environment-specific middleware
     if (app.get("env") === "development") {
+      log("Setting up Vite middleware...");
       await setupVite(app, server);
+      log("✅ Vite middleware setup complete");
     } else {
       serveStatic(app);
     }
 
     const PORT = 5000;
-    const isInUse = await isPortInUse(PORT);
-
-    if (isInUse) {
-      // Try alternative ports if 5000 is in use
-      for (let port = 5001; port <= 5010; port++) {
-        if (!await isPortInUse(port)) {
-          server.listen(port, "0.0.0.0", () => {
-            log(`✅ Server running on port ${port} (alternative port)`);
-          });
-          return;
-        }
-      }
-      throw new Error("No available ports found between 5000-5010");
-    }
+    log(`Attempting to start server on port ${PORT}...`);
 
     server.listen(PORT, "0.0.0.0", () => {
       log(`✅ Server running on port ${PORT}`);
@@ -97,11 +94,10 @@ async function startServer(): Promise<void> {
 
     // Handle server errors
     server.on('error', (error: any) => {
+      log("=== Server Error ===");
+      log(`❌ Error: ${error.message}`);
       if (error.code === 'EADDRINUSE') {
-        log(`❌ Port ${PORT} is already in use. Please make sure no other service is using this port.`);
-      } else {
-        log("=== Server Error ===");
-        log(`❌ Error: ${error.message}`);
+        log(`❌ Port ${PORT} is already in use. Please stop any other running server.`);
       }
       process.exit(1);
     });
@@ -112,24 +108,19 @@ async function startServer(): Promise<void> {
   }
 }
 
-// Graceful shutdown
-async function cleanup() {
-  if (pool) await pool.end();
-  if (server) {
-    await new Promise((resolve) => {
-      server.close(() => resolve(true));
-    });
-  }
-}
+// Setup signal handlers
+process.on('SIGTERM', () => gracefulShutdown('SIGTERM'));
+process.on('SIGINT', () => gracefulShutdown('SIGINT'));
 
-process.on('SIGTERM', async () => {
-  await cleanup();
-  process.exit(0);
+// Handle uncaught errors
+process.on('uncaughtException', (error) => {
+  log(`❌ Uncaught Exception: ${error.message}`);
+  gracefulShutdown('uncaughtException');
 });
 
-process.on('SIGINT', async () => {
-  await cleanup();
-  process.exit(0);
+process.on('unhandledRejection', (reason) => {
+  log(`❌ Unhandled Rejection: ${reason}`);
+  gracefulShutdown('unhandledRejection');
 });
 
 startServer();
