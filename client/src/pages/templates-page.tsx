@@ -8,6 +8,7 @@ import { ModernTemplate } from "@/templates/ModernTemplate";
 import { MinimalTemplate } from "@/templates/MinimalTemplate";
 import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
 import { DarkTemplate } from "@/templates/DarkTemplate";
+import { LightPatternTemplate } from "@/templates/LightPatternTemplate";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ChannelForm } from "@/components/channel-form";
 import { useState } from "react";
@@ -40,6 +41,7 @@ const TEMPLATE_COMPONENTS = {
   minimal: MinimalTemplate,
   professional: ProfessionalTemplate,
   dark: DarkTemplate,
+  lightPattern: LightPatternTemplate
 };
 
 export default function TemplatesPage() {
