@@ -2,20 +2,29 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { join } from "path";
+import { existsSync } from "fs";
 
 const app = express();
 
-// Diagnostic logging for environment
+// Diagnostic logging for environment and directories
 log("=== Starting Server Diagnostics ===");
 log(`NODE_ENV: ${process.env.NODE_ENV}`);
 log(`DATABASE_URL exists: ${!!process.env.DATABASE_URL}`);
 log(`SESSION_SECRET exists: ${!!process.env.SESSION_SECRET}`);
 
+// Check build directories
+const distPublicPath = join(process.cwd(), 'dist', 'public');
+const serverPublicPath = join(process.cwd(), 'server', 'public');
+log(`dist/public exists: ${existsSync(distPublicPath)}`);
+log(`server/public exists: ${existsSync(serverPublicPath)}`);
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
 // Serve uploaded files
-app.use('/uploads', express.static(join(process.cwd(), 'uploads')));
+const uploadsPath = join(process.cwd(), 'uploads');
+log(`Uploads directory exists: ${existsSync(uploadsPath)}`);
+app.use('/uploads', express.static(uploadsPath));
 
 // Logging middleware
 app.use((req, res, next) => {
@@ -110,7 +119,7 @@ async function startServer(): Promise<void> {
       log("✅ Static serving setup completed");
     }
 
-    const PORT = 5001;
+    const PORT = 5000;
     log(`🔄 Attempting to bind to port ${PORT}...`);
 
     server.listen(PORT, "0.0.0.0", () => {
