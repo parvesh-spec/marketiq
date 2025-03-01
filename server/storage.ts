@@ -107,7 +107,11 @@ export class DatabaseStorage implements IStorage {
 
       // Enhanced logging for debugging
       console.log('\n=== Channel Creation Debug ===');
-      console.log('Raw insert data:', insertChannel);
+      console.log('Raw insert data:', {
+        template: insertChannel.template,
+        name: insertChannel.name,
+        subscribers: insertChannel.subscribers
+      });
 
       const channelData = {
         name: insertChannel.name,
@@ -117,28 +121,39 @@ export class DatabaseStorage implements IStorage {
         description: insertChannel.description ?? null,
         customPixelId: insertChannel.customPixelId ?? null,
         customAccessToken: insertChannel.customAccessToken ?? null,
-        template: insertChannel.template,
+        template: insertChannel.template || 'default',
         userId,
         uuid,
         logo: logoUrl,
         deleted: false
       };
 
-      console.log('Prepared channel data:', channelData);
+      console.log('Database insert data:', JSON.stringify(channelData, null, 2));
 
-      const [channel] = await db
-        .insert(channels)
-        .values(channelData)
-        .returning();
+      try {
+        const [channel] = await db
+          .insert(channels)
+          .values(channelData)
+          .returning();
 
-      console.log('Channel created successfully:', {
-        id: channel.id,
-        name: channel.name,
-        template: channel.template,
-        allFields: channel
-      });
+        console.log('Channel created successfully:', {
+          id: channel.id,
+          name: channel.name,
+          template: channel.template,
+          allFields: channel
+        });
 
-      return channel;
+        return channel;
+      } catch (dbError) {
+        console.error('Database error details:', {
+          error: dbError,
+          message: dbError.message,
+          code: dbError.code,
+          data: channelData
+        });
+        throw dbError;
+      }
+
     } catch (error) {
       console.error('Error creating channel:', error);
       throw error;
@@ -213,7 +228,7 @@ export class DatabaseStorage implements IStorage {
         customPixelId: channels.customPixelId,
         customAccessToken: channels.customAccessToken,
         deleted: channels.deleted,
-        template: channels.template, // Added template field
+        template: channels.template, 
       })
       .from(channels)
       .where(
@@ -268,7 +283,7 @@ export class DatabaseStorage implements IStorage {
 
     } catch (error) {
       console.error('Error in deleteChannel:', error);
-      throw error; // Re-throw to handle in the route handler
+      throw error; 
     }
   }
 }

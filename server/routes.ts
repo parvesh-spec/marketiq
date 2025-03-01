@@ -99,8 +99,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
         // Log raw form data
         console.log('\n=== Channel Creation Request Debug ===');
-        console.log('Raw template from form:', req.body.template);
-        console.log('Raw form data:', req.body);
+        console.log('Raw form data:', {
+            name: req.body.name,
+            template: req.body.template,
+            subscribers: req.body.subscribers,
+            inviteLink: req.body.inviteLink
+        });
 
         // Ensure template is present in request
         if (!req.body.template) {
@@ -110,27 +114,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const channelData = insertChannelSchema.parse({
             name: req.body.name,
             nickname: req.body.nickname || undefined,
-            subscribers: req.body.subscribers,
+            subscribers: parseInt(req.body.subscribers),
             inviteLink: req.body.inviteLink,
             description: req.body.description || undefined,
             customPixelId: req.body.customPixelId || undefined,
             customAccessToken: req.body.customAccessToken || undefined,
-            template: req.body.template // Pass template value directly
+            template: req.body.template
         });
 
-        console.log('After schema validation:', {
-            ...channelData,
-            template: channelData.template
-        });
+        console.log('After schema validation:', channelData);
 
         const channel = await storage.createChannel(channelData, req.user.id, req.file);
 
         // Log final saved channel
-        console.log('Channel saved to database:', {
+        console.log('Channel saved:', {
             id: channel.id,
             name: channel.name,
-            template: channel.template,
-            allData: channel
+            template: channel.template
         });
 
         res.status(201).json(channel);
