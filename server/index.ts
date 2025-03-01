@@ -3,6 +3,7 @@ import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { join } from "path";
 import { existsSync } from "fs";
+import { pool } from "./db";
 
 const app = express();
 
@@ -122,12 +123,41 @@ async function startServer(): Promise<void> {
   }
 }
 
-// Graceful shutdown
-process.on('SIGTERM', async () => {
-  log('SIGTERM received, shutting down gracefully...');
-  if (server) {
-    await new Promise((resolve) => server.close(resolve));
+// Graceful shutdown handlers
+async function cleanup() {
+  log('Starting cleanup...');
+
+  // Close database connections
+  if (pool) {
+    log('Closing database pool...');
+    await pool.end();
+    log('Database pool closed');
   }
+
+  // Close HTTP server
+  if (server) {
+    log('Closing HTTP server...');
+    await new Promise((resolve) => {
+      server.close(() => {
+        log('HTTP server closed');
+        resolve(true);
+      });
+    });
+  }
+
+  log('Cleanup completed');
+}
+
+// Handle graceful shutdowns
+process.on('SIGTERM', async () => {
+  log('SIGTERM received, starting graceful shutdown...');
+  await cleanup();
+  process.exit(0);
+});
+
+process.on('SIGINT', async () => {
+  log('SIGINT received, starting graceful shutdown...');
+  await cleanup();
   process.exit(0);
 });
 
