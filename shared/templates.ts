@@ -1,5 +1,5 @@
 // Shared template type definitions
-export const TEMPLATE_TYPES = ["default", "modern", "minimal", "professional", "dark"] as const;
+export const TEMPLATE_TYPES = ["default", "modern", "minimal", "professional", "dark", "lightPattern"] as const;
 export type TemplateName = typeof TEMPLATE_TYPES[number];
 
 export const isValidTemplate = (template: string): template is TemplateName => {
