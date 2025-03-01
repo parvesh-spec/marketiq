@@ -29,11 +29,11 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       name: "",
       nickname: "",
       subscribers: 0,
-      inviteLink: "",
+      invite_link: "", 
       description: "",
       logo: undefined,
-      customPixelId: "",
-      customAccessToken: "",
+      custom_pixel_id: "", 
+      custom_access_token: "", 
       template: defaultTemplate,
     },
   });
@@ -48,21 +48,21 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       template: data.template
     });
 
-    // Add all fields to FormData
+    // Add all fields to FormData with correct names
     formData.append("name", data.name);
     formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
-    formData.append("inviteLink", data.inviteLink);
-    formData.append("template", data.template || "default"); // Ensure template is always set
+    formData.append("invite_link", data.invite_link || ""); 
+    formData.append("template", data.template || "default"); 
 
     if (data.description) {
       formData.append("description", data.description);
     }
-    if (data.customPixelId) {
-      formData.append("customPixelId", data.customPixelId);
+    if (data.custom_pixel_id) { 
+      formData.append("custom_pixel_id", data.custom_pixel_id);
     }
-    if (data.customAccessToken) {
-      formData.append("customAccessToken", data.customAccessToken);
+    if (data.custom_access_token) { 
+      formData.append("custom_access_token", data.custom_access_token);
     }
 
     const logoFiles = form.getValues("logo");
@@ -74,7 +74,8 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
     console.log('FormData entries:', {
       name: formData.get('name'),
       template: formData.get('template'),
-      subscribers: formData.get('subscribers')
+      subscribers: formData.get('subscribers'),
+      invite_link: formData.get('invite_link')
     });
 
     onSubmit(formData);
@@ -90,10 +91,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
             <FormItem>
               <FormLabel>Landing Page Template</FormLabel>
               <Select
-                onValueChange={(value) => {
-                  console.log('Template selected:', value);
-                  field.onChange(value);
-                }}
+                onValueChange={field.onChange}
                 defaultValue={field.value}
               >
                 <FormControl>
@@ -156,7 +154,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
             <FormItem>
               <FormLabel>Number of Subscribers</FormLabel>
               <FormControl>
-                <Input type="number" {...field} />
+                <Input type="number" {...field} onChange={(e) => field.onChange(parseInt(e.target.value))} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -184,7 +182,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
 
         <FormField
           control={form.control}
-          name="inviteLink"
+          name="invite_link"
           render={({ field }) => (
             <FormItem>
               <FormLabel>Telegram Invite Link</FormLabel>
@@ -233,7 +231,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
           <CollapsibleContent className="space-y-4 pt-4">
             <FormField
               control={form.control}
-              name="customPixelId"
+              name="custom_pixel_id"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Custom Facebook Pixel ID</FormLabel>
@@ -247,7 +245,7 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
 
             <FormField
               control={form.control}
-              name="customAccessToken"
+              name="custom_access_token"
               render={({ field }) => (
                 <FormItem>
                   <FormLabel>Custom Facebook Access Token</FormLabel>
