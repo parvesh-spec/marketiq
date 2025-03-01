@@ -10,7 +10,7 @@ export function LightPatternTemplate({ channel, onTelegramClick }: LandingPageTe
       <div 
         className="absolute inset-0 z-10 bg-contain opacity-20 mix-blend-multiply"
         style={{
-          backgroundImage: `url('../../../public/pattern.png')`,
+          backgroundImage: `url('/pattern.png')`,
           backgroundRepeat: 'repeat',
           backgroundSize: '60px',
           backgroundPosition: 'center'
