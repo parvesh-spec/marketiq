@@ -113,24 +113,40 @@ export class DatabaseStorage implements IStorage {
         subscribers: insertChannel.subscribers
       });
 
+      // Prepare data with proper null handling and trimming
       const channelData = {
-        name: insertChannel.name,
-        nickname: insertChannel.nickname ?? null,
-        subscribers: insertChannel.subscribers,
-        inviteLink: insertChannel.inviteLink,
-        description: insertChannel.description ?? null,
-        customPixelId: insertChannel.customPixelId ?? null,
-        customAccessToken: insertChannel.customAccessToken ?? null,
-        template: insertChannel.template || 'default',
+        name: String(insertChannel.name).trim(),
+        nickname: insertChannel.nickname ? String(insertChannel.nickname).trim() : null,
+        subscribers: Number(insertChannel.subscribers),
+        inviteLink: String(insertChannel.inviteLink).trim(),
+        description: insertChannel.description ? String(insertChannel.description).trim() : null,
+        customPixelId: insertChannel.customPixelId ? String(insertChannel.customPixelId).trim() : null,
+        customAccessToken: insertChannel.customAccessToken ? String(insertChannel.customAccessToken).trim() : null,
+        template: String(insertChannel.template || 'default').trim(),
         userId,
         uuid,
         logo: logoUrl,
         deleted: false
       };
 
+      // Log the final data being sent to database
       console.log('Database insert data:', JSON.stringify(channelData, null, 2));
 
       try {
+        // Generate and log the SQL query before execution
+        const query = db
+          .insert(channels)
+          .values(channelData)
+          .returning()
+          .toSQL();
+
+        console.log('Generated SQL:', {
+          sql: query.sql,
+          params: query.params,
+          values: channelData
+        });
+
+        // Execute the insert
         const [channel] = await db
           .insert(channels)
           .values(channelData)
@@ -140,20 +156,20 @@ export class DatabaseStorage implements IStorage {
           id: channel.id,
           name: channel.name,
           template: channel.template,
-          allFields: channel
+          data: channel
         });
 
         return channel;
-      } catch (dbError) {
+      } catch (dbError: any) {
         console.error('Database error details:', {
-          error: dbError,
+          error: dbError.toString(),
           message: dbError.message,
           code: dbError.code,
-          data: channelData
+          data: JSON.stringify(channelData, null, 2),
+          sql: db.insert(channels).values(channelData).returning().toSQL()
         });
         throw dbError;
       }
-
     } catch (error) {
       console.error('Error creating channel:', error);
       throw error;
