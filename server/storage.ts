@@ -34,108 +34,63 @@ export class DatabaseStorage implements IStorage {
   sessionStore: session.Store;
 
   constructor() {
-    // Configure session store with proper settings for production
     this.sessionStore = new PostgresSessionStore({ 
       pool, 
-      createTableIfMissing: true,
-      tableName: 'session',
-      // Add error handling and connection management
-      errorLog: console.error.bind(console),
-      pruneSessionInterval: 60 * 15 // Prune expired sessions every 15 minutes
+      createTableIfMissing: true 
     });
   }
 
   async getUser(id: number): Promise<User | undefined> {
-    try {
-      const [user] = await db.select().from(users).where(eq(users.id, id));
-      return user;
-    } catch (error) {
-      console.error('Error fetching user by ID:', error);
-      throw error;
-    }
+    const [user] = await db.select().from(users).where(eq(users.id, id));
+    return user;
   }
 
   async getUserByUsername(username: string): Promise<User | undefined> {
-    try {
-      const [user] = await db.select().from(users).where(eq(users.username, username));
-      return user;
-    } catch (error) {
-      console.error('Error fetching user by username:', error);
-      throw error;
-    }
+    const [user] = await db.select().from(users).where(eq(users.username, username));
+    return user;
   }
 
   async getUsers(): Promise<User[]> {
-    try {
-      return await db.select().from(users).where(eq(users.isActive, true));
-    } catch (error) {
-      console.error('Error fetching users:', error);
-      throw error;
-    }
+    return await db.select().from(users).where(eq(users.isActive, true));
   }
 
   async createUser(insertUser: InsertUser): Promise<User> {
-    try {
-      const [user] = await db.insert(users).values(insertUser).returning();
-      return user;
-    } catch (error) {
-      console.error('Error creating user:', error);
-      throw error;
-    }
+    const [user] = await db.insert(users).values(insertUser).returning();
+    return user;
   }
 
   async updateUserRole(userId: number, role: string): Promise<User> {
-    try {
-      const [user] = await db
-        .update(users)
-        .set({ role })
-        .where(eq(users.id, userId))
-        .returning();
-      return user;
-    } catch (error) {
-      console.error('Error updating user role:', error);
-      throw error;
-    }
+    const [user] = await db
+      .update(users)
+      .set({ role })
+      .where(eq(users.id, userId))
+      .returning();
+    return user;
   }
 
   async getPixelSettings(userId: number): Promise<PixelSettings | undefined> {
-    try {
-      const [settings] = await db
-        .select()
-        .from(pixelSettings)
-        .where(eq(pixelSettings.userId, userId));
-      return settings;
-    } catch (error) {
-      console.error('Error fetching pixel settings:', error);
-      throw error;
-    }
+    const [settings] = await db
+      .select()
+      .from(pixelSettings)
+      .where(eq(pixelSettings.userId, userId));
+    return settings;
   }
 
   async createPixelSettings(insertSettings: InsertPixelSettings, userId: number): Promise<PixelSettings> {
-    try {
-      const [settings] = await db
-        .insert(pixelSettings)
-        .values({ ...insertSettings, userId })
-        .returning();
-      return settings;
-    } catch (error) {
-      console.error('Error creating pixel settings:', error);
-      throw error;
-    }
+    const [settings] = await db
+      .insert(pixelSettings)
+      .values({ ...insertSettings, userId })
+      .returning();
+    return settings;
   }
 
   async updatePixelSettings(userId: number, insertSettings: InsertPixelSettings): Promise<PixelSettings> {
-    try {
-      const [settings] = await db
-        .update(pixelSettings)
-        .set(insertSettings)
-        .where(eq(pixelSettings.userId, userId))
-        .returning();
-      return settings;
-    } catch (error) {
-      console.error('Error updating pixel settings:', error);
-      throw error;
-    }
+    const [settings] = await db
+      .update(pixelSettings)
+      .set(insertSettings)
+      .where(eq(pixelSettings.userId, userId))
+      .returning();
+    return settings;
   }
 
   async createChannel(insertChannel: InsertChannel, userId: number, logoFile: Express.Multer.File): Promise<Channel> {
@@ -214,80 +169,65 @@ export class DatabaseStorage implements IStorage {
       logoUrl = `/uploads/logos/${filename}`;
     }
 
-    try {
-      const [updatedChannel] = await db
-        .update(channels)
-        .set({ 
-          ...channel,
-          ...(logoUrl && { logo: logoUrl }),
-        })
-        .where(eq(channels.id, channelId))
-        .returning();
+    const [updatedChannel] = await db
+      .update(channels)
+      .set({ 
+        ...channel,
+        ...(logoUrl && { logo: logoUrl }),
+      })
+      .where(eq(channels.id, channelId))
+      .returning();
 
-      return updatedChannel;
-    } catch (error) {
-      console.error('Error updating channel:', error);
-      throw error;
-    }
+    return updatedChannel;
   }
 
   async getChannel(uuid: string): Promise<Channel | undefined> {
     console.log('=== Get Channel Debug ===');
     console.log('Fetching channel with UUID:', uuid);
 
-    try {
-      const [channel] = await db
-        .select()
-        .from(channels)
-        .where(
-          and(
-            eq(channels.uuid, uuid),
-            eq(channels.deleted, false)
-          )
-        );
+    const [channel] = await db
+      .select()
+      .from(channels)
+      .where(
+        and(
+          eq(channels.uuid, uuid),
+          eq(channels.deleted, false)
+        )
+      );
 
-      console.log('Fetched channel data:', {
-        id: channel?.id,
-        name: channel?.name,
-        template: channel?.template,
-      });
+    console.log('Fetched channel data:', {
+      id: channel?.id,
+      name: channel?.name,
+      template: channel?.template,
+    });
 
-      return channel;
-    } catch (error) {
-      console.error('Error fetching channel:', error);
-      throw error;
-    }
+    return channel;
   }
 
   async getUserChannels(userId: number): Promise<Channel[]> {
     console.log('\n=== Get User Channels Debug ===');
     console.log('Fetching channels for user:', userId);
 
-    try {
-      const userChannels = await db
-        .select()
-        .from(channels)
-        .where(
-          and(
-            eq(channels.user_id, userId),
-            eq(channels.deleted, false)
-          )
-        );
+    const userChannels = await db
+      .select()
+      .from(channels)
+      .where(
+        and(
+          eq(channels.user_id, userId),
+          eq(channels.deleted, false)
+        )
+      );
 
-      console.log('Found channels count:', userChannels.length);
-      if (userChannels.length > 0) {
-        console.log('Sample channel:', {
-          id: userChannels[0].id,
-          name: userChannels[0].name,
-          user_id: userChannels[0].user_id
-        });
-      }
-
-      return userChannels;
-    } catch (error) {
-      console.error('Error fetching user channels:', error);
-      throw error;
+    console.log('Found channels count:', userChannels.length);
+    if (userChannels.length > 0) {
+      console.log('Sample channel:', {
+        id: userChannels[0].id,
+        name: userChannels[0].name,
+        user_id: userChannels[0].user_id
+      });
     }
+
+    return userChannels;
   }
 
   async deleteChannel(channelId: number): Promise<void> {

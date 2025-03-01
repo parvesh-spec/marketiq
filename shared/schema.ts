@@ -1,14 +1,7 @@
-import { pgTable, text, serial, integer, timestamp, boolean, varchar, json } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { TEMPLATE_TYPES } from "./templates";
-
-// Session table definition to preserve existing session data
-export const sessions = pgTable("session", {
-  sid: varchar("sid").primaryKey(),
-  sess: json("sess").notNull(),
-  expire: timestamp("expire", { precision: 6 }).notNull()
-});
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -40,7 +33,7 @@ export const channels = pgTable("channels", {
   custom_pixel_id: text("custom_pixel_id"),
   custom_access_token: text("custom_access_token"),
   deleted: boolean("deleted").notNull().default(false),
-  template: text("template").notNull().default("default") 
+  template: text("template").notNull()
 });
 
 // Create base schema from database table and extend with validations
@@ -85,4 +78,3 @@ export type User = typeof users.$inferSelect;
 export type InsertPixelSettings = z.infer<typeof insertPixelSettingsSchema>;
 export type InsertChannel = z.infer<typeof insertChannelSchema>;
 export type Channel = typeof channels.$inferSelect;
-export type Session = typeof sessions.$inferSelect;
