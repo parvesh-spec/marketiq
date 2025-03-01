@@ -42,6 +42,13 @@ function hashPassword(password: string): string {
   return `${hash}.${salt}`;
 }
 
+// Password verification function
+export function verifyPassword(storedPassword: string, suppliedPassword: string): boolean {
+  const [hashedPassword, salt] = storedPassword.split('.');
+  const suppliedHash = crypto.pbkdf2Sync(suppliedPassword, salt, 10000, 64, 'sha512').toString('hex');
+  return hashedPassword === suppliedHash;
+}
+
 // Initialize database schema and admin user
 async function initializeDatabase() {
   try {
