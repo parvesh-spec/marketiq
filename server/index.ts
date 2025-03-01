@@ -38,6 +38,23 @@ app.use((req, res, next) => {
 
 let server: any = null;
 
+// Add a utility function to check if port is in use
+async function isPortInUse(port: number): Promise<boolean> {
+  return new Promise((resolve) => {
+    const server = require('http').createServer();
+    server.once('error', (err: any) => {
+      if (err.code === 'EADDRINUSE') {
+        resolve(true);
+      }
+    });
+    server.once('listening', () => {
+      server.close();
+      resolve(false);
+    });
+    server.listen(port, '0.0.0.0');
+  });
+}
+
 async function startServer(): Promise<void> {
   try {
     server = await registerRoutes(app);
@@ -58,6 +75,21 @@ async function startServer(): Promise<void> {
     }
 
     const PORT = 5000;
+    const isInUse = await isPortInUse(PORT);
+
+    if (isInUse) {
+      // Try alternative ports if 5000 is in use
+      for (let port = 5001; port <= 5010; port++) {
+        if (!await isPortInUse(port)) {
+          server.listen(port, "0.0.0.0", () => {
+            log(`✅ Server running on port ${port} (alternative port)`);
+          });
+          return;
+        }
+      }
+      throw new Error("No available ports found between 5000-5010");
+    }
+
     server.listen(PORT, "0.0.0.0", () => {
       log(`✅ Server running on port ${PORT}`);
     });
