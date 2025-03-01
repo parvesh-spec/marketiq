@@ -43,10 +43,11 @@ export function MinimalTemplate({ channel, onTelegramClick }: LandingPageTemplat
             </div>
 
             <a
-              href={channel.inviteLink}
+              href={channel.invite_link}
               className="inline-block px-12 py-4 border-2 border-gray-900 text-gray-900 hover:bg-gray-900 hover:text-white transition-colors duration-300"
               onClick={onTelegramClick}
               rel="noopener noreferrer"
+              target="_blank"
             >
               Join Channel
             </a>

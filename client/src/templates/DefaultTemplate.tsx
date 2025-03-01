@@ -46,10 +46,11 @@ export function DefaultTemplate({ channel, onTelegramClick }: LandingPageTemplat
             Invitation closes in 10s
           </div>
           <a
-            href={channel.inviteLink}
+            href={channel.invite_link}
             className="bg-[#0088cc] text-white px-4 py-2 rounded hover:bg-[#006699] inline-block mt-2 transition-colors"
             onClick={onTelegramClick}
             rel="noopener noreferrer"
+            target="_blank"
           >
             VIEW IN TELEGRAM
           </a>

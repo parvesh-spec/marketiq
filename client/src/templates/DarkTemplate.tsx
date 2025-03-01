@@ -90,8 +90,9 @@ export function DarkTemplate({ channel, onTelegramClick }: LandingPageTemplatePr
                   </div>
 
                   <a
-                    href={channel.inviteLink}
+                    href={channel.invite_link}
                     onClick={onTelegramClick}
+                    target="_blank"
                     rel="noopener noreferrer"
                     className="group relative inline-flex items-center bg-gradient-to-r from-cyan-500 to-purple-500 text-black font-bold px-8 py-4 rounded-xl overflow-hidden transition-all duration-300 hover:shadow-[0_0_20px_rgba(34,211,238,0.5)] hover:scale-105"
                   >
