@@ -10,7 +10,7 @@ export function DarkTemplate({ channel, onTelegramClick }: LandingPageTemplatePr
       <div 
         className="absolute inset-0 z-10 bg-contain opacity-50 mix-blend-multiply"
         style={{
-          backgroundImage: `url('../../../public/pattern.png')`,
+          backgroundImage: `url('/pattern.png')`,
           backgroundRepeat: 'repeat',
           backgroundSize: '60px',
           backgroundPosition: 'center'
