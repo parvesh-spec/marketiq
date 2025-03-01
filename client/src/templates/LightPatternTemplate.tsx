@@ -5,7 +5,7 @@ import { Link } from "wouter";
 export function LightPatternTemplate({ channel, onTelegramClick }: LandingPageTemplateProps) {
   return (
     <div className="min-h-screen font-sans relative">
-      {/* Background with pattern and gradient */}
+      {/* Background with pattern */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#e8f5e9] to-[#c8e6c9] z-0"></div>
       <div 
         className="absolute inset-0 z-10 opacity-10"
@@ -19,7 +19,7 @@ export function LightPatternTemplate({ channel, onTelegramClick }: LandingPageTe
       {/* Content */}
       <div className="relative z-20">
         {/* Header */}
-        <div className="bg-white shadow-sm">
+        <div className="bg-white/70 backdrop-blur-sm shadow-sm">
           <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
             <Link href="/" className="text-xl font-semibold text-gray-900">
               {/* Empty link for consistent styling */}
