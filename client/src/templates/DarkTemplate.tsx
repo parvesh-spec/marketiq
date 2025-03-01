@@ -117,10 +117,10 @@ export function DarkTemplate({ channel, onTelegramClick }: LandingPageTemplatePr
           <div className="mt-32 text-center space-y-6">
             <Link
               href="/"
-              className="inline-flex flex-col items-center px-8 py-4 bg-black/50 border-2 border-cyan-500/30 rounded-xl transition-all duration-300 hover:bg-cyan-950/50 hover:border-cyan-400/50 hover:shadow-[0_0_15px_rgba(34,211,238,0.3)]"
+              className="inline-flex flex-col items-center px-8 py-4 bg-black/50 border-2 border-cyan-500/30 rounded-full transition-all duration-300 hover:bg-cyan-950/50 hover:border-cyan-400/50 hover:shadow-[0_0_15px_rgba(34,211,238,0.3)]"
             >
               <span className="text-sm text-cyan-400/60">Powered by</span>
-              <span className="font-semibold text-cyan-400">Adovamarketing.in</span>
+              <span className="font-semibold text-cyan-400">Market IQ</span>
             </Link>
           </div>
         </div>

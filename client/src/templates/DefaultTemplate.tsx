@@ -62,10 +62,10 @@ export function DefaultTemplate({ channel, onTelegramClick }: LandingPageTemplat
         <div className="mt-12 mb-8">
           <Link 
             href="/" 
-            className="inline-flex flex-col items-center bg-[#0088cc] hover:bg-[#006699] text-white px-8 py-4 rounded-lg transition-colors shadow-lg"
+            className="inline-flex flex-col items-center bg-[#0088cc] hover:bg-[#006699] text-white px-8 py-4 rounded-full transition-colors shadow-lg"
           >
             <span className="text-sm text-white/80">Powered by</span>
-            <span className="font-semibold">Adovamarketing.in</span>
+            <span className="font-semibold">Market IQ</span>
           </Link>
         </div>
       </div>
