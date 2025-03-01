@@ -105,73 +105,43 @@ export class DatabaseStorage implements IStorage {
 
       const logoUrl = `/uploads/logos/${filename}`;
 
-      // Enhanced logging for debugging
-      console.log('\n=== Channel Creation Debug ===');
-      console.log('Raw insert data:', {
-        template: insertChannel.template,
-        name: insertChannel.name,
-        subscribers: insertChannel.subscribers
-      });
-
-      // Prepare data with proper null handling and trimming
-      const channelData = {
-        name: String(insertChannel.name).trim(),
-        nickname: insertChannel.nickname ? String(insertChannel.nickname).trim() : null,
+      // Create channel data object with exact column names
+      const channelData = [{
+        name: String(insertChannel.name || '').trim(),
         subscribers: Number(insertChannel.subscribers),
-        inviteLink: String(insertChannel.inviteLink).trim(),
-        description: insertChannel.description ? String(insertChannel.description).trim() : null,
-        customPixelId: insertChannel.customPixelId ? String(insertChannel.customPixelId).trim() : null,
-        customAccessToken: insertChannel.customAccessToken ? String(insertChannel.customAccessToken).trim() : null,
-        template: String(insertChannel.template || 'default').trim(),
-        userId,
-        uuid,
         logo: logoUrl,
-        deleted: false
-      };
+        invite_link: String(insertChannel.inviteLink || '').trim(),
+        description: insertChannel.description ? String(insertChannel.description).trim() : null,
+        user_id: userId,
+        uuid: uuid,
+        custom_pixel_id: insertChannel.customPixelId ? String(insertChannel.customPixelId).trim() : null,
+        custom_access_token: insertChannel.customAccessToken ? String(insertChannel.customAccessToken).trim() : null,
+        deleted: false,
+        nickname: insertChannel.nickname ? String(insertChannel.nickname).trim() : null,
+        template: String(insertChannel.template || 'default').trim()
+      }];
 
-      // Log the final data being sent to database
-      console.log('Database insert data:', JSON.stringify(channelData, null, 2));
+      console.log('Channel data for insert:', JSON.stringify(channelData, null, 2));
 
       try {
-        // Generate and log the SQL query before execution
-        const query = db
-          .insert(channels)
-          .values(channelData)
-          .returning()
-          .toSQL();
-
-        console.log('Generated SQL:', {
-          sql: query.sql,
-          params: query.params,
-          values: channelData
-        });
-
-        // Execute the insert
         const [channel] = await db
           .insert(channels)
           .values(channelData)
           .returning();
 
-        console.log('Channel created successfully:', {
-          id: channel.id,
-          name: channel.name,
-          template: channel.template,
-          data: channel
-        });
-
+        console.log('Channel created successfully:', channel);
         return channel;
       } catch (dbError: any) {
-        console.error('Database error details:', {
-          error: dbError.toString(),
+        console.error('Database Error:', {
           message: dbError.message,
           code: dbError.code,
-          data: JSON.stringify(channelData, null, 2),
-          sql: db.insert(channels).values(channelData).returning().toSQL()
+          details: dbError.details,
+          query: db.insert(channels).values(channelData).returning().toSQL()
         });
-        throw dbError;
+        throw new Error(`Database error: ${dbError.message}`);
       }
     } catch (error) {
-      console.error('Error creating channel:', error);
+      console.error('Channel creation failed:', error);
       throw error;
     }
   }

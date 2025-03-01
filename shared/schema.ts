@@ -20,17 +20,17 @@ export const pixelSettings = pgTable("pixels_settings", {
 
 export const channels = pgTable("channels", {
   id: serial("id").primaryKey(),
-  uuid: text("uuid").notNull().unique(),
+  uuid: text("uuid").notNull(),
   name: text("name").notNull(),
   nickname: text("nickname"),
   subscribers: integer("subscribers").notNull(),
   logo: text("logo").notNull(),
-  inviteLink: text("invite_link").notNull(),
+  invite_link: text("invite_link").notNull(),
   description: text("description"),
-  createdAt: timestamp("created_at").defaultNow(),
-  userId: integer("user_id").notNull(),
-  customPixelId: text("custom_pixel_id"),
-  customAccessToken: text("custom_access_token"),
+  created_at: timestamp("created_at").defaultNow(),
+  user_id: integer("user_id").notNull(),
+  custom_pixel_id: text("custom_pixel_id"),
+  custom_access_token: text("custom_access_token"),
   deleted: boolean("deleted").notNull().default(false),
   template: text("template").notNull()
 });
@@ -39,10 +39,10 @@ export const insertChannelSchema = createInsertSchema(channels)
   .pick({
     name: true,
     subscribers: true,
-    inviteLink: true,
+    invite_link: true,
     description: true,
-    customPixelId: true,
-    customAccessToken: true,
+    custom_pixel_id: true,
+    custom_access_token: true,
     nickname: true,
     template: true
   })
@@ -50,8 +50,8 @@ export const insertChannelSchema = createInsertSchema(channels)
     subscribers: z.coerce.number().min(0),
     description: z.string().optional(),
     logo: z.any().optional(),
-    customPixelId: z.string().optional(),
-    customAccessToken: z.string().optional(),
+    custom_pixel_id: z.string().optional(),
+    custom_access_token: z.string().optional(),
     nickname: z.string().optional(),
     template: z.enum(["default", "modern", "minimal", "professional", "dark"]).default("default")
   });
