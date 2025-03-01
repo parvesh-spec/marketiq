@@ -33,7 +33,7 @@ export const channels = pgTable("channels", {
   custom_pixel_id: text("custom_pixel_id"),
   custom_access_token: text("custom_access_token"),
   deleted: boolean("deleted").notNull().default(false),
-  template: text("template").notNull().default("default") // Added default value
+  template: text("template").notNull()
 });
 
 // Create base schema from database table and extend with validations
