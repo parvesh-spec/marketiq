@@ -358,6 +358,7 @@ function CreateChannelDialog({
 }) {
   const { toast } = useToast();
 
+  // Fix cache handling in create channel mutation
   const createChannelMutation = useMutation({
     mutationFn: async (formData: FormData) => {
       const res = await fetch("/api/channels", {
@@ -371,12 +372,8 @@ function CreateChannelDialog({
       return res.json();
     },
     onSuccess: (newChannel) => {
-      // Update the channels data in the cache by prepending the new channel
-      const currentChannels = queryClient.getQueryData<Channel[]>(["/api/channels"]) || [];
-      queryClient.setQueryData(
-        ["/api/channels"],
-        [newChannel, ...currentChannels]
-      );
+      // Instead of directly setting cache, invalidate the query to trigger a fresh fetch
+      queryClient.invalidateQueries({ queryKey: ["/api/channels"] });
 
       toast({
         title: "Channel created",
