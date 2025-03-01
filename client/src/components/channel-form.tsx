@@ -43,46 +43,46 @@ export function ChannelForm({
     },
   });
 
-  const handleSubmit = form.handleSubmit((data) => {
-    const formData = new FormData();
+const handleSubmit = form.handleSubmit((data) => {
+  const formData = new FormData();
 
-    console.log('\n=== Channel Form Submission Debug ===');
-    console.log('Form data:', {
-      ...data,
-      template: data.template
-    });
-
-    // Add required fields
-    formData.append("name", data.name);
-    formData.append("nickname", data.nickname || "");
-    formData.append("subscribers", String(data.subscribers));
-    formData.append("invite_link", data.invite_link);
-    formData.append("template", data.template);
-
-    if (data.description) {
-      formData.append("description", data.description);
-    }
-    if (data.custom_pixel_id) {
-      formData.append("custom_pixel_id", data.custom_pixel_id);
-    }
-    if (data.custom_access_token) {
-      formData.append("custom_access_token", data.custom_access_token);
-    }
-
-    const logoFiles = form.getValues("logo");
-    if (logoFiles?.[0]) {
-      formData.append("logo", logoFiles[0]);
-    }
-
-    console.log('FormData entries:', {
-      name: formData.get('name'),
-      template: formData.get('template'),
-      subscribers: formData.get('subscribers'),
-      invite_link: formData.get('invite_link')
-    });
-
-    onSubmit(formData);
+  console.log('\n=== Channel Form Submission Debug ===');
+  console.log('Form data:', {
+    ...data,
+    template: data.template
   });
+
+  // Add required fields
+  formData.append("name", data.name);
+  formData.append("nickname", data.nickname || "");
+  formData.append("subscribers", String(data.subscribers));
+  formData.append("invite_link", data.invite_link);
+  formData.append("template", data.template);
+
+  if (data.description) {
+    formData.append("description", data.description);
+  }
+  if (data.custom_pixel_id) {
+    formData.append("custom_pixel_id", data.custom_pixel_id);
+  }
+  if (data.custom_access_token) {
+    formData.append("custom_access_token", data.custom_access_token);
+  }
+
+  const logoFiles = form.getValues("logo");
+  if (logoFiles?.[0]) {
+    formData.append("logo", logoFiles[0]);
+  }
+
+  console.log('FormData entries:', {
+    name: formData.get('name'),
+    template: formData.get('template'),
+    subscribers: formData.get('subscribers'),
+    invite_link: formData.get('invite_link')
+  });
+
+  onSubmit(formData);
+});
 
   return (
     <Form {...form}>

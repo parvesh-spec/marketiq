@@ -246,7 +246,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       console.log('✅ Found channel:', {
         name: channel.name,
-        userId: channel.userId,
+        user_id: channel.user_id,
         uuid: channel.uuid
       });
 
@@ -255,15 +255,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const defaultAccessToken = process.env.FACEBOOK_ACCESS_TOKEN;
 
       // Use channel-specific pixel settings if available, otherwise use default
-      const pixelId = channel.customPixelId || defaultPixelId;
-      let accessToken = channel.customAccessToken;
+      const pixelId = channel.custom_pixel_id || defaultPixelId;
+      let accessToken = channel.custom_access_token;
 
       console.log('Using pixel ID:', pixelId);
 
       // If no custom access token, try user's default settings
       if (!accessToken) {
         console.log('No custom access token, checking user settings...');
-        const pixelSettings = await storage.getPixelSettings(channel.userId);
+        const pixelSettings = await storage.getPixelSettings(channel.user_id);
         if (pixelSettings) {
           console.log('Using pixel settings from user');
           accessToken = pixelSettings.accessToken;
