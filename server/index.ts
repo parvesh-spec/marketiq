@@ -10,7 +10,6 @@ log("=== Starting Server Diagnostics ===");
 log(`NODE_ENV: ${process.env.NODE_ENV}`);
 log(`DATABASE_URL exists: ${!!process.env.DATABASE_URL}`);
 log(`SESSION_SECRET exists: ${!!process.env.SESSION_SECRET}`);
-log(`SKIP_VITE: ${!!process.env.SKIP_VITE}`);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -46,52 +45,6 @@ app.use((req, res, next) => {
 
 let server: any = null;
 
-// Function to try binding to a port with retries
-async function tryStartServer(port: number, maxRetries = 3, retryDelay = 2000): Promise<boolean> {
-  for (let attempt = 1; attempt <= maxRetries; attempt++) {
-    try {
-      log(`Attempt ${attempt}/${maxRetries} to start server on port ${port}...`);
-
-      await new Promise<void>((resolve, reject) => {
-        server.listen(port, "0.0.0.0", () => {
-          log("=== Server Started Successfully ===");
-          log(`✅ Server is running on port ${port}`);
-          log(`🌐 Access the application at http://0.0.0.0:${port}`);
-          log(`📝 Environment: ${process.env.NODE_ENV}`);
-          resolve();
-        });
-
-        server.once('error', (error: any) => {
-          if (error.code === 'EADDRINUSE') {
-            log(`❌ Port ${port} is in use (attempt ${attempt}/${maxRetries})`);
-            server.close();
-            reject(error);
-          } else {
-            reject(error);
-          }
-        });
-      });
-
-      return true; // Server started successfully
-    } catch (error: any) {
-      if (error.code === 'EADDRINUSE' && attempt < maxRetries) {
-        log(`Waiting ${retryDelay}ms before retry...`);
-        await new Promise(resolve => setTimeout(resolve, retryDelay));
-        continue;
-      }
-      if (attempt === maxRetries) {
-        if (port === 5000) {
-          log(`❌ Failed to bind to port ${port}, will try port 5001`);
-          return false;
-        }
-        log(`❌ Failed to start server after ${maxRetries} attempts on port ${port}`);
-        throw error;
-      }
-    }
-  }
-  return false;
-}
-
 async function startServer(): Promise<void> {
   try {
     log("=== Starting Server Setup ===");
@@ -118,26 +71,32 @@ async function startServer(): Promise<void> {
       log(`❌ Error middleware caught: ${err.message}`);
     });
 
-    // Setup based on environment flag
-    const startTime = Date.now();
-    if (!process.env.SKIP_VITE) {
-      log("🔄 Setting up Vite...");
-      await setupVite(app, server);
-      const viteSetupTime = Date.now() - startTime;
-      log(`✅ Vite setup completed in ${viteSetupTime}ms`);
-    } else {
-      log("⏩ Skipping Vite setup (SKIP_VITE=true)");
-      serveStatic(app);
-    }
+    // Temporarily use static serving to bypass Vite initialization
+    log("🔄 Setting up static serving...");
+    serveStatic(app);
+    log("✅ Static serving setup completed");
 
-    // Try port 5000 first, fall back to 5001 if needed
-    log(`🔄 Attempting to bind to primary port 5000...`);
-    const port5000Success = await tryStartServer(5000);
+    // Use port 5000 as required by development guidelines
+    const PORT = 5000;
+    log(`🔄 Attempting to bind to port ${PORT}...`);
 
-    if (!port5000Success) {
-      log(`🔄 Attempting to bind to fallback port 5001...`);
-      await tryStartServer(5001);
-    }
+    server.listen(PORT, "0.0.0.0", () => {
+      log("=== Server Started Successfully ===");
+      log(`✅ Server is running on port ${PORT}`);
+      log(`🌐 Access the application at http://0.0.0.0:${PORT}`);
+      log(`📝 Environment: ${process.env.NODE_ENV}`);
+    });
+
+    // Handle server errors
+    server.on('error', (error: any) => {
+      if (error.code === 'EADDRINUSE') {
+        log(`❌ Port ${PORT} is already in use. Please make sure no other service is using this port.`);
+      } else {
+        log("=== Server Error ===");
+        log(`❌ Error: ${error.message}`);
+      }
+      process.exit(1);
+    });
 
   } catch (error) {
     log("=== Fatal Server Error ===");
@@ -153,17 +112,9 @@ async function startServer(): Promise<void> {
 process.on('SIGTERM', async () => {
   log('SIGTERM received, shutting down gracefully...');
   if (server) {
-    server.close(() => {
-      log('Server closed');
-      process.exit(0);
-    });
-
-    // Force close after 10s
-    setTimeout(() => {
-      log('Forcing server shutdown after timeout');
-      process.exit(1);
-    }, 10000);
+    await new Promise((resolve) => server.close(resolve));
   }
+  process.exit(0);
 });
 
 // Start server
