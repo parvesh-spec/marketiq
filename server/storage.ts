@@ -105,13 +105,16 @@ export class DatabaseStorage implements IStorage {
 
       const logoUrl = `/uploads/logos/${filename}`;
 
-      // Debug log template specifically
-      console.log('\n=== Template Debug ===');
-      console.log('Template value:', insertChannel.template);
-      console.log('Template type:', typeof insertChannel.template);
+      // Debug log
+      console.log('\n=== Channel Creation Debug ===');
+      console.log('Input data:', {
+        insertChannel,
+        userId,
+        logoUrl
+      });
 
-      // Create channel data with explicit template handling
-      const channelData = [{
+      // Create channel data with proper structure
+      const channelData = {
         name: String(insertChannel.name || '').trim(),
         subscribers: Number(insertChannel.subscribers),
         logo: logoUrl,
@@ -123,10 +126,10 @@ export class DatabaseStorage implements IStorage {
         custom_access_token: insertChannel.custom_access_token ? String(insertChannel.custom_access_token).trim() : null,
         deleted: false,
         nickname: insertChannel.nickname ? String(insertChannel.nickname).trim() : null,
-        template: insertChannel.template 
-      }];
+        template: insertChannel.template
+      };
 
-      console.log('Channel data for insert:', JSON.stringify(channelData, null, 2));
+      console.log('Channel data for insert:', channelData);
 
       try {
         const [channel] = await db
@@ -141,8 +144,7 @@ export class DatabaseStorage implements IStorage {
           message: dbError.message,
           code: dbError.code,
           details: dbError.details,
-          template: insertChannel.template,
-          query: db.insert(channels).values(channelData).returning().toSQL()
+          query: db.insert(channels).values(channelData).toSQL()
         });
         throw new Error(`Database error: ${dbError.message}`);
       }
@@ -203,6 +205,7 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getUserChannels(userId: number): Promise<Channel[]> {
+    console.log('\n=== Get User Channels Debug ===');
     console.log('Fetching channels for user:', userId);
 
     const userChannels = await db
@@ -210,14 +213,18 @@ export class DatabaseStorage implements IStorage {
       .from(channels)
       .where(
         and(
-          eq(channels.userId, userId),
+          eq(channels.user_id, userId),
           eq(channels.deleted, false)
         )
       );
 
-    console.log('Found channels:', userChannels.length);
+    console.log('Found channels count:', userChannels.length);
     if (userChannels.length > 0) {
-      console.log('First channel:', userChannels[0]);
+      console.log('Sample channel:', {
+        id: userChannels[0].id,
+        name: userChannels[0].name,
+        user_id: userChannels[0].user_id
+      });
     }
 
     return userChannels;
