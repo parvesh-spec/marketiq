@@ -6,9 +6,9 @@ export function LightPatternTemplate({ channel, onTelegramClick }: LandingPageTe
   return (
     <div className="min-h-screen font-sans relative">
       {/* Background with pattern */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#e8f5e9] to-[#c8e6c9] z-0"></div>
+      <div className="absolute inset-0 bg-gradient-to-br from-[#dcf5dd] to-[#b8e6ba] z-0"></div>
       <div 
-        className="absolute inset-0 z-10 opacity-10"
+        className="absolute inset-0 z-10 opacity-20"
         style={{
           backgroundImage: `url(/pattern.png)`,
           backgroundRepeat: 'repeat',
