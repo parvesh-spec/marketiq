@@ -90,7 +90,7 @@ async function initializeDatabase() {
         );
       `);
 
-      // Create admin user if not exists with hashed password
+      // Hash password before creating admin user
       const hashedPassword = hashPassword('Auvoto@1234');
       await client.query(`
         INSERT INTO users (username, password, role)
