@@ -5,6 +5,7 @@ import { join } from "path";
 import { existsSync } from "fs";
 import { pool } from "./db";
 import templatesRouter from "./routes/templates";
+import { createServer } from "http";
 
 const app = express();
 
@@ -41,17 +42,17 @@ let server: any = null;
 // Add a utility function to check if port is in use
 async function isPortInUse(port: number): Promise<boolean> {
   return new Promise((resolve) => {
-    const server = require('http').createServer();
-    server.once('error', (err: any) => {
+    const testServer = createServer();
+    testServer.once('error', (err: any) => {
       if (err.code === 'EADDRINUSE') {
         resolve(true);
       }
     });
-    server.once('listening', () => {
-      server.close();
+    testServer.once('listening', () => {
+      testServer.close();
       resolve(false);
     });
-    server.listen(port, '0.0.0.0');
+    testServer.listen(port, '0.0.0.0');
   });
 }
 
