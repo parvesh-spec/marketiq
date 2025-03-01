@@ -2,7 +2,8 @@ import passport from "passport";
 import { Strategy as LocalStrategy } from "passport-local";
 import { Express } from "express";
 import session from "express-session";
-import { randomBytes, pbkdf2Sync } from "crypto";
+import { randomBytes, scrypt } from "crypto";
+import { promisify } from "util";
 import { storage } from "./storage";
 import { User as SelectUser, insertUserSchema, type InsertUser } from "@shared/schema";
 import { ZodError } from "zod";
@@ -13,34 +14,31 @@ declare global {
   }
 }
 
+const scryptAsync = promisify(scrypt);
+
 async function hashPassword(password: string) {
-  const salt = randomBytes(32).toString('hex');
-  const hash = pbkdf2Sync(password, salt, 10000, 64, 'sha512').toString('hex');
-  return `${hash}.${salt}`;
+  try {
+    const salt = randomBytes(16).toString('hex');
+    const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+    console.log('Password hashed successfully');
+    return `${buf.toString('hex')}.${salt}`;
+  } catch (error) {
+    console.error('Error hashing password:', error);
+    if (error instanceof Error) {
+      console.error('Error stack:', error.stack);
+    }
+    throw new Error('Failed to hash password');
+  }
 }
 
 async function comparePasswords(supplied: string, stored: string) {
   try {
-    console.log('Comparing passwords');
-    console.log('Supplied password length:', supplied.length);
-    console.log('Stored password format:', stored.includes('.') ? 'valid' : 'invalid');
-
-    const [hash, salt] = stored.split('.');
-    const suppliedHash = pbkdf2Sync(supplied, salt, 10000, 64, 'sha512').toString('hex');
-
-    console.log('Comparing hashes:');
-    console.log('Stored hash:', hash);
-    console.log('Generated hash:', suppliedHash);
-
-    const matches = hash === suppliedHash;
-    console.log('Password match result:', matches);
-
-    return matches;
+    const [hashed, salt] = stored.split('.');
+    const hashedBuf = Buffer.from(hashed, 'hex');
+    const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+    return hashedBuf.equals(suppliedBuf);
   } catch (error) {
     console.error('Error comparing passwords:', error);
-    if (error instanceof Error) {
-      console.error('Error stack:', error.stack);
-    }
     return false;
   }
 }
@@ -74,13 +72,6 @@ export function setupAuth(app: Express) {
           return done(null, false, { message: 'Invalid username or password' });
         }
 
-        console.log('Found user:', { 
-          id: user.id,
-          username: user.username,
-          role: user.role,
-          hasPassword: !!user.password
-        });
-
         const passwordMatch = await comparePasswords(password, user.password);
         console.log('Password comparison result:', passwordMatch);
 
@@ -97,9 +88,6 @@ export function setupAuth(app: Express) {
         return done(null, user);
       } catch (error) {
         console.error('❌ Login error:', error);
-        if (error instanceof Error) {
-          console.error('Error stack:', error.stack);
-        }
         return done(error);
       }
     }),
@@ -126,9 +114,6 @@ export function setupAuth(app: Express) {
       done(null, user);
     } catch (error) {
       console.error('❌ Deserialization error:', error);
-      if (error instanceof Error) {
-        console.error('Error stack:', error.stack);
-      }
       done(error);
     }
   });

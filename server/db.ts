@@ -4,7 +4,7 @@ import ws from "ws";
 import * as schema from "@shared/schema";
 import NodeCache from "node-cache";
 import { log } from "./vite";
-import { pbkdf2Sync, randomBytes } from 'crypto';
+import crypto from 'crypto';
 
 neonConfig.webSocketConstructor = ws;
 
@@ -37,8 +37,8 @@ export const pool = new Pool(poolConfig);
 
 // Password hashing function
 function hashPassword(password: string): string {
-  const salt = randomBytes(32).toString('hex');
-  const hash = pbkdf2Sync(password, salt, 10000, 64, 'sha512').toString('hex');
+  const salt = crypto.randomBytes(32).toString('hex');
+  const hash = crypto.pbkdf2Sync(password, salt, 10000, 64, 'sha512').toString('hex');
   return `${hash}.${salt}`;
 }
 
@@ -85,13 +85,10 @@ async function initializeDatabase() {
 
       // Create admin user if not exists with hashed password
       const hashedPassword = hashPassword('Auvoto@1234');
-      log("Creating admin user with hashed password...");
       await client.query(`
-        INSERT INTO users (username, password, role, is_active)
-        VALUES ('auvoto', $1, 'admin', true)
-        ON CONFLICT (username) 
-        DO UPDATE SET password = $1
-        RETURNING id, username, role;
+        INSERT INTO users (username, password, role)
+        SELECT 'auvoto', $1, 'admin'
+        WHERE NOT EXISTS (SELECT 1 FROM users WHERE username = 'auvoto');
       `, [hashedPassword]);
 
       log("✅ Database initialized successfully");
