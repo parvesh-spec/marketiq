@@ -42,13 +42,6 @@ function hashPassword(password: string): string {
   return `${hash}.${salt}`;
 }
 
-// Password verification function
-export function verifyPassword(storedPassword: string, suppliedPassword: string): boolean {
-  const [hashedPassword, salt] = storedPassword.split('.');
-  const suppliedHash = crypto.pbkdf2Sync(suppliedPassword, salt, 10000, 64, 'sha512').toString('hex');
-  return hashedPassword === suppliedHash;
-}
-
 // Initialize database schema and admin user
 async function initializeDatabase() {
   try {
@@ -90,7 +83,7 @@ async function initializeDatabase() {
         );
       `);
 
-      // Hash password before creating admin user
+      // Create admin user if not exists with hashed password
       const hashedPassword = hashPassword('Auvoto@1234');
       await client.query(`
         INSERT INTO users (username, password, role)
