@@ -104,23 +104,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     try {
       // Enhanced auth debugging
-      console.log('\n=== Channel Creation Debug ===');
-      console.log('👤 User Info:', {
-        id: req.user?.id,
-        role: req.user?.role,
-        sessionID: req.sessionID
-      });
-
-      // Log form data
-      console.log('📝 Form Data:', {
-        body: req.body,
-        template: req.body.template,
-        file: {
-          filename: req.file.filename,
-          mimetype: req.file.mimetype,
-          size: req.file.size
-        }
-      });
+      console.log('\n=== Channel Creation Request Debug ===');
+      console.log('Raw form data received:', req.body);
+      console.log('Template before validation:', req.body.template);
+      console.log('Template schema validation:', req.body.template);
 
       // Validate user exists
       const user = await storage.getUser(req.user.id);
@@ -128,34 +115,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         console.log('❌ User not found in database:', req.user.id);
         return res.status(401).json({ error: "User not found" });
       }
-      console.log('✅ User found:', { id: user.id, role: user.role });
 
       // Parse and validate channel data
-      console.log('🔄 Validating channel data with schema...');
       const channelData = insertChannelSchema.parse({
         name: req.body.name,
         nickname: req.body.nickname || undefined,
         subscribers: parseInt(req.body.subscribers),
-        invite_link: req.body.invite_link,
+        invite_link: req.body.invite_link, // Use snake_case as defined in schema
         description: req.body.description || undefined,
         custom_pixel_id: req.body.custom_pixel_id || undefined,
         custom_access_token: req.body.custom_access_token || undefined,
         template: req.body.template
       });
 
-      console.log('✅ Validated channel data:', channelData);
+      console.log('✅ Channel data validated:', channelData);
 
       const channel = await storage.createChannel(channelData, user.id, req.file);
       console.log('✅ Channel created:', channel);
 
       res.status(201).json(channel);
     } catch (error) {
-      console.error('❌ Channel creation error:', {
-        error: error instanceof Error ? error.message : String(error),
-        stack: error instanceof Error ? error.stack : undefined,
-        body: req.body,
-        user: req.user?.id
-      });
+      console.error('❌ Channel creation error:', error);
       res.status(400).json({ error: String(error) });
     }
   });

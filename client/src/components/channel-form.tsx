@@ -8,9 +8,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { insertChannelSchema } from "@shared/schema";
 import { DEFAULT_TEMPLATE, type TemplateName } from "@shared/templates";
-import { ChevronDown, ChevronUp, Settings } from "lucide-react";
+import { ChevronDown, ChevronUp, Settings, Loader2 } from "lucide-react";
 import { useState } from "react";
-import { Loader2 } from "lucide-react";
 import { TEMPLATE_OPTIONS } from "@/templates/types";
 
 interface ChannelFormProps {
@@ -26,8 +25,6 @@ export function ChannelForm({
 }: ChannelFormProps) {
   const [isAdditionalOpen, setIsAdditionalOpen] = useState(false);
 
-  console.log('ChannelForm initialized with defaultTemplate:', defaultTemplate);
-
   const form = useForm({
     resolver: zodResolver(insertChannelSchema),
     defaultValues: {
@@ -36,29 +33,27 @@ export function ChannelForm({
       subscribers: 0,
       invite_link: "",
       description: "",
-      logo: undefined,
       custom_pixel_id: "",
       custom_access_token: "",
-      template: defaultTemplate, // Ensure template has default value
-    },
+      template: defaultTemplate
+    }
   });
 
   const handleSubmit = form.handleSubmit((data) => {
     const formData = new FormData();
 
+    // Debug logs
     console.log('\n=== Channel Form Submission Debug ===');
-    console.log('Form data before FormData creation:', {
-      ...data,
-      template: data.template || defaultTemplate, // Use default if undefined
-    });
+    console.log('Form data:', data);
 
-    // Add all fields to FormData
+    // Add required fields
     formData.append("name", data.name);
     formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
     formData.append("invite_link", data.invite_link);
-    formData.append("template", data.template || defaultTemplate); // Always use a valid template
+    formData.append("template", data.template);
 
+    // Add optional fields
     if (data.description) {
       formData.append("description", data.description);
     }
@@ -69,11 +64,13 @@ export function ChannelForm({
       formData.append("custom_access_token", data.custom_access_token);
     }
 
+    // Add logo if present
     const logoFiles = form.getValues("logo");
     if (logoFiles?.[0]) {
       formData.append("logo", logoFiles[0]);
     }
 
+    // Debug output
     console.log('FormData entries:', {
       name: formData.get('name'),
       template: formData.get('template'),
@@ -95,7 +92,7 @@ export function ChannelForm({
               <FormLabel>Landing Page Template</FormLabel>
               <Select
                 onValueChange={field.onChange}
-                value={field.value || defaultTemplate} // Use value instead of defaultValue
+                value={field.value}
               >
                 <FormControl>
                   <SelectTrigger>
@@ -107,7 +104,6 @@ export function ChannelForm({
                     <SelectItem
                       key={template.id}
                       value={template.id}
-                      className="py-3 cursor-pointer hover:bg-accent"
                     >
                       <div>
                         <div className="font-medium">{template.name}</div>
@@ -129,7 +125,7 @@ export function ChannelForm({
             <FormItem>
               <FormLabel>Channel Name</FormLabel>
               <FormControl>
-                <Input {...field} />
+                <Input placeholder="Enter channel name" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -143,7 +139,7 @@ export function ChannelForm({
             <FormItem>
               <FormLabel>Nickname (Optional)</FormLabel>
               <FormControl>
-                <Input {...field} placeholder="Channel nickname or alias" />
+                <Input placeholder="Channel nickname or alias" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -157,7 +153,12 @@ export function ChannelForm({
             <FormItem>
               <FormLabel>Number of Subscribers</FormLabel>
               <FormControl>
-                <Input type="number" {...field} onChange={(e) => field.onChange(parseInt(e.target.value))} />
+                <Input 
+                  type="number" 
+                  placeholder="Enter subscriber count"
+                  {...field}
+                  onChange={(e) => field.onChange(parseInt(e.target.value))} 
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -190,7 +191,10 @@ export function ChannelForm({
             <FormItem>
               <FormLabel>Telegram Invite Link</FormLabel>
               <FormControl>
-                <Input {...field} />
+                <Input 
+                  placeholder="https://t.me/your_channel" 
+                  {...field} 
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -204,7 +208,10 @@ export function ChannelForm({
             <FormItem>
               <FormLabel>Description</FormLabel>
               <FormControl>
-                <Textarea {...field} />
+                <Textarea 
+                  placeholder="Enter channel description"
+                  {...field} 
+                />
               </FormControl>
               <FormMessage />
             </FormItem>
@@ -239,7 +246,7 @@ export function ChannelForm({
                 <FormItem>
                   <FormLabel>Custom Facebook Pixel ID</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="Optional" />
+                    <Input placeholder="Optional" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -253,7 +260,7 @@ export function ChannelForm({
                 <FormItem>
                   <FormLabel>Custom Facebook Access Token</FormLabel>
                   <FormControl>
-                    <Input {...field} placeholder="Optional" />
+                    <Input placeholder="Optional" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

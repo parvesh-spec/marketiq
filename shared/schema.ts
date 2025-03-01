@@ -1,7 +1,7 @@
 import { pgTable, text, serial, integer, timestamp, boolean } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
-import { TEMPLATE_TYPES, type TemplateName } from "./templates";
+import { TEMPLATE_TYPES } from "./templates";
 
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
@@ -36,49 +36,45 @@ export const channels = pgTable("channels", {
   template: text("template").notNull()
 });
 
-export const insertChannelSchema = createInsertSchema(channels)
-  .pick({
-    name: true,
-    subscribers: true,
-    invite_link: true,
-    description: true,
-    custom_pixel_id: true,
-    custom_access_token: true,
-    nickname: true,
-    template: true
-  })
-  .extend({
-    subscribers: z.coerce.number().min(0),
-    description: z.string().optional(),
-    logo: z.any().optional(),
-    custom_pixel_id: z.string().optional(),
-    custom_access_token: z.string().optional(),
-    nickname: z.string().optional(),
-    // Use exact template types from shared definition
-    template: z.enum(TEMPLATE_TYPES)
-  });
-
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
-  role: true
+// Create base schema from database table and extend with validations
+export const insertChannelSchema = createInsertSchema(channels, {
+  name: z.string().min(1, "Name is required"),
+  nickname: z.string().optional(),
+  subscribers: z.coerce.number().min(0),
+  invite_link: z.string().min(1, "Invite link is required"),
+  description: z.string().optional(),
+  custom_pixel_id: z.string().optional(),
+  custom_access_token: z.string().optional(),
+  template: z.enum(TEMPLATE_TYPES)
+}).omit({
+  id: true,
+  uuid: true,
+  logo: true,
+  created_at: true,
+  user_id: true,
+  deleted: true
 });
 
-export const loginUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true
+export const insertUserSchema = z.object({
+  username: z.string().min(1,"Username is required"),
+  password: z.string().min(8, "Password must be at least 8 characters"),
+  role: z.string().optional()
 });
 
-export const insertPixelSettingsSchema = createInsertSchema(pixelSettings)
-  .pick({
-    pixelId: true,
-    accessToken: true
-  });
+export const loginUserSchema = z.object({
+  username: z.string().min(1,"Username is required"),
+  password: z.string().min(8, "Password must be at least 8 characters")
+});
 
+export const insertPixelSettingsSchema = z.object({
+  pixelId: z.string().min(1, "Pixel ID is required"),
+  accessToken: z.string().min(1, "Access token is required")
+});
+
+// Export types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type LoginUser = z.infer<typeof loginUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertPixelSettings = z.infer<typeof insertPixelSettingsSchema>;
-export type PixelSettings = typeof pixelSettings.$inferSelect;
 export type InsertChannel = z.infer<typeof insertChannelSchema>;
 export type Channel = typeof channels.$inferSelect;

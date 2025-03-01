@@ -66,7 +66,7 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
                 </div>
 
                 <a
-                  href={channel.inviteLink}
+                  href={channel.invite_link}
                   onClick={onTelegramClick}
                   className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 p-0.5 transition-all hover:scale-105"
                   rel="noopener noreferrer"
