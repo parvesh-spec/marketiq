@@ -104,12 +104,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
     try {
       // Enhanced auth debugging
-      console.log('\n=== Channel Creation Auth Debug ===');
-      console.log('✅ User authenticated:', req.isAuthenticated());
-      console.log('User ID:', req.user?.id);
-      console.log('User role:', req.user?.role);
-      console.log('Session ID:', req.sessionID);
-      console.log('Session data:', req.session);
+      console.log('\n=== Channel Creation Debug ===');
+      console.log('👤 User Info:', {
+        id: req.user?.id,
+        role: req.user?.role,
+        sessionID: req.sessionID
+      });
+
+      // Log form data
+      console.log('📝 Form Data:', {
+        body: req.body,
+        template: req.body.template,
+        file: {
+          filename: req.file.filename,
+          mimetype: req.file.mimetype,
+          size: req.file.size
+        }
+      });
 
       // Validate user exists
       const user = await storage.getUser(req.user.id);
@@ -119,22 +130,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
       console.log('✅ User found:', { id: user.id, role: user.role });
 
-      // Debug log request data
-      console.log('\n=== Channel Creation Request Debug ===');
-      console.log('Form data:', {
-        template: req.body.template,
-        name: req.body.name,
-        subscribers: req.body.subscribers,
-        invite_link: req.body.invite_link
-      });
-
-      // Validate template
-      if (!req.body.template) {
-        console.error('❌ Template missing in request');
-        throw new Error("Template is required");
-      }
-
       // Parse and validate channel data
+      console.log('🔄 Validating channel data with schema...');
       const channelData = insertChannelSchema.parse({
         name: req.body.name,
         nickname: req.body.nickname || undefined,
@@ -146,27 +143,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
         template: req.body.template
       });
 
-      console.log('✅ Validated channel data:', {
-        ...channelData,
-        template: channelData.template,
-        userId: user.id
-      });
+      console.log('✅ Validated channel data:', channelData);
 
       const channel = await storage.createChannel(channelData, user.id, req.file);
-      console.log('✅ Channel created:', {
-        id: channel.id,
-        name: channel.name,
-        template: channel.template
-      });
+      console.log('✅ Channel created:', channel);
 
       res.status(201).json(channel);
     } catch (error) {
       console.error('❌ Channel creation error:', {
         error: error instanceof Error ? error.message : String(error),
         stack: error instanceof Error ? error.stack : undefined,
-        userId: req.user?.id,
-        sessionId: req.sessionID,
-        session: req.session
+        body: req.body,
+        user: req.user?.id
       });
       res.status(400).json({ error: String(error) });
     }
