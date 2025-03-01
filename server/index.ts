@@ -101,17 +101,16 @@ async function startServer(): Promise<void> {
 
     // Setup environment-specific middleware
     if (app.get("env") === "development") {
-      log("🔄 Setting up Vite for development...");
-      await setupVite(app, server);
-      log("✅ Vite setup completed");
+      log("🔄 Setting up static serving for development debugging...");
+      serveStatic(app);
+      log("✅ Static serving setup completed");
     } else {
       log("🔄 Setting up static serving for production...");
       serveStatic(app);
       log("✅ Static serving setup completed");
     }
 
-    // Use port 5000 as requested
-    const PORT = 5000;
+    const PORT = 5001;
     log(`🔄 Attempting to bind to port ${PORT}...`);
 
     server.listen(PORT, "0.0.0.0", () => {

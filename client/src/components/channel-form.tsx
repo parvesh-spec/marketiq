@@ -21,6 +21,8 @@ interface ChannelFormProps {
 export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "default" }: ChannelFormProps) {
   const [isAdditionalOpen, setIsAdditionalOpen] = useState(false);
 
+  console.log('ChannelForm initialized with defaultTemplate:', defaultTemplate);
+
   const form = useForm({
     resolver: zodResolver(insertChannelSchema),
     defaultValues: {
@@ -32,26 +34,26 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       logo: undefined,
       customPixelId: "",
       customAccessToken: "",
-      template: defaultTemplate, // Initialize with provided defaultTemplate
+      template: defaultTemplate,
     },
   });
 
   const handleSubmit = form.handleSubmit((data) => {
     const formData = new FormData();
 
-    // Debug log for form data
-    console.log('Form submission data:', {
+    // Debug log for form submission
+    console.log('=== Channel Form Submission Debug ===');
+    console.log('Form data before FormData conversion:', {
       ...data,
-      template: data.template,
+      template: data.template
     });
 
-    // Ensure required fields are present
+    // Add all fields to FormData
     formData.append("name", data.name);
     formData.append("nickname", data.nickname || "");
     formData.append("subscribers", String(data.subscribers));
     formData.append("inviteLink", data.inviteLink);
-    formData.append("template", data.template); // Always send template value
-    console.log('Template being sent:', data.template);
+    formData.append("template", data.template || "default"); // Ensure template is always set
 
     if (data.description) {
       formData.append("description", data.description);
@@ -68,8 +70,13 @@ export function ChannelForm({ onSubmit, isLoading = false, defaultTemplate = "de
       formData.append("logo", logoFiles[0]);
     }
 
-    // Debug log for FormData entries
-    console.log('FormData entries:', Object.fromEntries(formData.entries()));
+    // Debug log for final FormData
+    console.log('FormData entries:', {
+      name: formData.get('name'),
+      template: formData.get('template'),
+      subscribers: formData.get('subscribers')
+    });
+
     onSubmit(formData);
   });
 

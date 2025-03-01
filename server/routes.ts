@@ -97,48 +97,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!req.file) return res.status(400).json({ error: "Logo file is required" });
 
     try {
-        // Log raw form data
-        console.log('\n=== Channel Creation Request Debug ===');
-        console.log('Raw form data:', {
-            name: req.body.name,
-            template: req.body.template,
-            subscribers: req.body.subscribers,
-            inviteLink: req.body.inviteLink
-        });
+      // Debug log for incoming request
+      console.log('\n=== Channel Creation Request Debug ===');
+      console.log('Raw request body:', {
+        template: req.body.template,
+        name: req.body.name,
+        subscribers: req.body.subscribers,
+        inviteLink: req.body.inviteLink,
+        description: req.body.description
+      });
+      console.log('File details:', {
+        filename: req.file.originalname,
+        size: req.file.size
+      });
 
-        // Ensure template is present in request
-        if (!req.body.template) {
-            throw new Error("Template is required");
-        }
+      // Ensure template is present
+      if (!req.body.template) {
+        console.error('Template missing in request');
+        throw new Error("Template is required");
+      }
 
-        const channelData = insertChannelSchema.parse({
-            name: req.body.name,
-            nickname: req.body.nickname || undefined,
-            subscribers: parseInt(req.body.subscribers),
-            inviteLink: req.body.inviteLink,
-            description: req.body.description || undefined,
-            customPixelId: req.body.customPixelId || undefined,
-            customAccessToken: req.body.customAccessToken || undefined,
-            template: req.body.template
-        });
+      // Parse and validate channel data
+      const channelData = insertChannelSchema.parse({
+        name: req.body.name,
+        nickname: req.body.nickname || undefined,
+        subscribers: parseInt(req.body.subscribers),
+        inviteLink: req.body.inviteLink,
+        description: req.body.description || undefined,
+        customPixelId: req.body.customPixelId || undefined,
+        customAccessToken: req.body.customAccessToken || undefined,
+        template: req.body.template
+      });
 
-        console.log('After schema validation:', channelData);
+      console.log('Validated channel data:', {
+        ...channelData,
+        template: channelData.template
+      });
 
-        const channel = await storage.createChannel(channelData, req.user.id, req.file);
+      const channel = await storage.createChannel(channelData, req.user.id, req.file);
 
-        // Log final saved channel
-        console.log('Channel saved:', {
-            id: channel.id,
-            name: channel.name,
-            template: channel.template
-        });
+      console.log('Channel created:', {
+        id: channel.id,
+        name: channel.name,
+        template: channel.template
+      });
 
-        res.status(201).json(channel);
+      res.status(201).json(channel);
     } catch (error) {
-        console.error('Channel creation error:', error);
-        res.status(400).json({ error: String(error) });
+      console.error('Channel creation error:', {
+        error: error instanceof Error ? error.message : String(error),
+        stack: error instanceof Error ? error.stack : undefined
+      });
+      res.status(400).json({ error: String(error) });
     }
-});
+  });
 
   app.get("/api/channels", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);

@@ -27,7 +27,8 @@ export default function LandingPage() {
     staleTime: 300000, // 5 minutes
     gcTime: 3600000, // 1 hour
     onSuccess: (data) => {
-      // Debug logs for template data
+      // Enhanced debug logs for template data
+      console.log('\n=== Landing Page Template Debug ===');
       console.log('Channel data received:', {
         id: data.id,
         name: data.name,
@@ -40,7 +41,7 @@ export default function LandingPage() {
     if (!channelQuery.data) return;
 
     // Debug logs to track template selection
-    console.log('=== Channel Template Debug ===');
+    console.log('=== Channel Template Selection ===');
     console.log('Channel:', channelQuery.data);
     console.log('Template from channel:', channelQuery.data.template);
     console.log('Available templates:', Object.keys(templates));
@@ -167,11 +168,12 @@ export default function LandingPage() {
   const TemplateComponent = templates[templateName] || templates.default;
   console.log('Selected template component:', TemplateComponent.name);
 
-  // Render the selected template with debug info
-  console.log('Rendering template with data:', {
-    templateName,
-    channelName: channelQuery.data.name,
-    componentName: TemplateComponent.name
+  // Log all steps of template selection
+  console.log('Template selection process:', {
+    channelTemplate: channelQuery.data.template,
+    normalizedTemplate: templateName,
+    selectedComponent: TemplateComponent.name,
+    availableTemplates: Object.keys(templates)
   });
 
   return <TemplateComponent channel={channelQuery.data} onTelegramClick={handleTelegramClick} />;
