@@ -4,6 +4,7 @@ import { setupVite, serveStatic, log } from "./vite";
 import { join } from "path";
 import { existsSync } from "fs";
 import { pool } from "./db";
+import templatesRouter from "./routes/templates";
 
 const app = express();
 
@@ -21,6 +22,9 @@ log(`server/public exists: ${existsSync(serverPublicPath)}`);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Register template routes
+app.use('/api/templates', templatesRouter);
 
 // Serve uploaded files
 const uploadsPath = join(process.cwd(), 'uploads');
