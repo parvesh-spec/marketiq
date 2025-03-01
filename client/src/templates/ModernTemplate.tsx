@@ -121,13 +121,13 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
         </div>
 
         {/* Footer CTA */}
-        <div className="mt-24 text-center space-y-6">
+        <div className="fixed bottom-8 left-0 right-0 text-center">
           <Link 
             href="/" 
-            className="inline-flex flex-col items-center px-8 py-4 rounded-xl bg-gray-900 text-white hover:bg-gray-800 transition-all hover:-translate-y-1 shadow-lg"
+            className="inline-flex flex-col items-center px-8 py-4 rounded-full bg-gray-900 text-white hover:bg-gray-800 transition-all hover:-translate-y-1 shadow-lg"
           >
             <span className="text-sm text-gray-400">Powered by</span>
-            <span className="font-semibold">Adovamarketing.in</span>
+            <span className="font-semibold">Market IQ</span>
           </Link>
         </div>
       </div>

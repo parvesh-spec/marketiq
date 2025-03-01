@@ -57,10 +57,10 @@ export function MinimalTemplate({ channel, onTelegramClick }: LandingPageTemplat
         <div className="mt-32 text-center space-y-4">
           <Link 
             href="/" 
-            className="inline-flex flex-col items-center px-8 py-4 bg-gray-900 text-white rounded hover:bg-black transition-colors duration-300"
+            className="inline-flex flex-col items-center px-8 py-4 bg-gray-900 text-white rounded-full hover:bg-black transition-colors duration-300"
           >
             <span className="text-sm text-gray-400">Powered by</span>
-            <span className="font-semibold">Adovamarketing.in</span>
+            <span className="font-semibold">Market IQ</span>
           </Link>
         </div>
       </div>
