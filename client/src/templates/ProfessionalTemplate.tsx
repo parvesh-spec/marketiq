@@ -128,17 +128,12 @@ export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTe
       {/* CTA Section */}
       <section className="bg-slate-900 py-16">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-3xl font-bold text-white">
-            Create Your Professional Landing Page
-          </h2>
-          <p className="mt-4 text-lg text-slate-300">
-            Generate high-converting landing pages for your Telegram channels
-          </p>
           <Link
             href="/"
-            className="mt-8 inline-flex items-center justify-center bg-white text-slate-900 px-8 py-4 rounded-lg font-semibold hover:bg-slate-50 transition"
+            className="inline-flex flex-col items-center px-8 py-4 bg-white rounded-lg text-slate-900 hover:bg-slate-50 transition shadow-lg"
           >
-            Get Started Now
+            <span className="text-sm text-slate-500">Powered by</span>
+            <span className="font-semibold">Adovamarketing.in</span>
           </Link>
         </div>
       </section>

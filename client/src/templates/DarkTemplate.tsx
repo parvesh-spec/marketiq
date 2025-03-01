@@ -115,17 +115,12 @@ export function DarkTemplate({ channel, onTelegramClick }: LandingPageTemplatePr
 
           {/* Footer CTA */}
           <div className="mt-32 text-center space-y-6">
-            <h2 className="text-2xl md:text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-purple-500">
-              Create Your Own Cyber Landing Page
-            </h2>
-            <p className="text-gray-400">
-              Generate stunning landing pages for your Telegram channels
-            </p>
             <Link
               href="/"
-              className="inline-flex items-center px-8 py-3 rounded-xl bg-black/50 border-2 border-cyan-500/30 text-cyan-400 transition-all duration-300 hover:bg-cyan-950/50 hover:border-cyan-400/50 hover:shadow-[0_0_15px_rgba(34,211,238,0.3)]"
+              className="inline-flex flex-col items-center px-8 py-4 bg-black/50 border-2 border-cyan-500/30 rounded-xl transition-all duration-300 hover:bg-cyan-950/50 hover:border-cyan-400/50 hover:shadow-[0_0_15px_rgba(34,211,238,0.3)]"
             >
-              Start Creating
+              <span className="text-sm text-cyan-400/60">Powered by</span>
+              <span className="font-semibold text-cyan-400">Adovamarketing.in</span>
             </Link>
           </div>
         </div>
