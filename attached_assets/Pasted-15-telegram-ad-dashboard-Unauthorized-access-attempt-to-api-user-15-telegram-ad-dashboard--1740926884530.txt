@@ -1,0 +1,35 @@
+15|telegram-ad-dashboard  | ❌ Unauthorized access attempt to /api/user
+15|telegram-ad-dashboard  | === Get Channel Debug ===
+15|telegram-ad-dashboard  | Fetching channel with UUID: 7f7fdf23-eb66-47b3-9786-3cb6600c99be
+15|telegram-ad-dashboard  | 2:46:37 PM [express] GET /api/user 401 393ms
+15|telegram-ad-dashboard  | Fetched channel data: { id: 4, name: 'Crypto Mantra 👑', template: 'default' }
+15|telegram-ad-dashboard  | 2:46:37 PM [express] GET /api/channels/7f7fdf23-eb66-47b3-9786-3cb6600c99be 200 590ms
+15|telegram-ad-dashboard  | === Server-Side Event Tracking ===
+15|telegram-ad-dashboard  | Tracking channel contact event for: 7f7fdf23-eb66-47b3-9786-3cb6600c99be
+15|telegram-ad-dashboard  | === Get Channel Debug ===
+15|telegram-ad-dashboard  | Fetching channel with UUID: 7f7fdf23-eb66-47b3-9786-3cb6600c99be
+15|telegram-ad-dashboard  | Fetched channel data: { id: 4, name: 'Crypto Mantra 👑', template: 'default' }
+15|telegram-ad-dashboard  | ✅ Found channel: {
+15|telegram-ad-dashboard  |   name: 'Crypto Mantra 👑',
+15|telegram-ad-dashboard  |   user_id: 2,
+15|telegram-ad-dashboard  |   uuid: '7f7fdf23-eb66-47b3-9786-3cb6600c99be'
+15|telegram-ad-dashboard  | }
+15|telegram-ad-dashboard  | Using pixel ID: 520700944254644
+15|telegram-ad-dashboard  | No custom access token, checking user settings...
+15|telegram-ad-dashboard  | Using default access token
+15|telegram-ad-dashboard  | ❌ No access token available
+15|telegram-ad-dashboard  | 2:46:46 PM [express] POST /api/channels/7f7fdf23-eb66-47b3-9786-3cb6600c99be/track-subscribe 500 785ms
+15|telegram-ad-dashboard  | === Server-Side Event Tracking ===
+15|telegram-ad-dashboard  | Tracking channel contact event for: 7f7fdf23-eb66-47b3-9786-3cb6600c99be
+15|telegram-ad-dashboard  | === Get Channel Debug ===
+15|telegram-ad-dashboard  | Fetching channel with UUID: 7f7fdf23-eb66-47b3-9786-3cb6600c99be
+15|telegram-ad-dashboard  | Fetched channel data: { id: 4, name: 'Crypto Mantra 👑', template: 'default' }
+15|telegram-ad-dashboard  | ✅ Found channel: {
+15|telegram-ad-dashboard  |   name: 'Crypto Mantra 👑',
+15|telegram-ad-dashboard  |   user_id: 2,
+15|telegram-ad-dashboard  |   uuid: '7f7fdf23-eb66-47b3-9786-3cb6600c99be'
+15|telegram-ad-dashboard  | }
+15|telegram-ad-dashboard  | Using pixel ID: 520700944254644
+15|telegram-ad-dashboard  | No custom access token, checking user settings...
+15|telegram-ad-dashboard  | Using default access token
+15|telegram-ad-dashboard  | ❌ No access token available
