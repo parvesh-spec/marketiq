@@ -2,7 +2,7 @@ import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
 import { join } from "path";
-import { existsSync } from "fs";
+import { existsSync, mkdirSync } from "fs";
 import { pool } from "./db";
 import templatesRouter from "./routes/templates";
 import { createServer } from "http";
@@ -18,16 +18,34 @@ if (!process.env.DATABASE_URL || !process.env.SESSION_SECRET) {
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 
+// Serve uploaded files with proper caching and configuration
+const uploadsPath = join(process.cwd(), 'uploads');
+app.use('/uploads', express.static(uploadsPath, {
+  maxAge: '7d', // Cache for 7 days
+  etag: true,
+  lastModified: true,
+  setHeaders: (res) => {
+    res.setHeader('Cache-Control', 'public, max-age=604800');
+    res.setHeader('Access-Control-Allow-Origin', '*');
+  }
+}));
+
+// Create uploads directory if it doesn't exist
+try {
+  if (!existsSync(uploadsPath)) {
+    mkdirSync(uploadsPath, { recursive: true });
+    log("✅ Created uploads directory");
+  }
+} catch (err) {
+  log(`❌ Error creating uploads directory: ${err}`);
+}
+
 // Register template routes
 app.use('/api/templates', templatesRouter);
 
-// Serve uploaded files
-const uploadsPath = join(process.cwd(), 'uploads');
-app.use('/uploads', express.static(uploadsPath));
-
 // Minimal logging middleware for API calls
 app.use((req, res, next) => {
-  if (req.path.startsWith("/api")) {
+  if (req.path.startsWith("/api") || req.path.startsWith("/uploads")) {
     const start = Date.now();
     res.on("finish", () => {
       const duration = Date.now() - start;

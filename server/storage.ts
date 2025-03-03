@@ -96,13 +96,16 @@ export class DatabaseStorage implements IStorage {
   async createChannel(insertChannel: InsertChannel, userId: number, logoFile: Express.Multer.File): Promise<Channel> {
     try {
       const uuid = randomUUID();
-      const filename = `${uuid}-${logoFile.originalname}`;
+      // Sanitize the filename to handle special characters
+      const safeFilename = logoFile.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+      const filename = `${uuid}-${safeFilename}`;
       const uploadDir = join(process.cwd(), 'uploads', 'logos');
       await mkdir(uploadDir, { recursive: true });
 
       const logoPath = join(uploadDir, filename);
       await writeFile(logoPath, logoFile.buffer);
 
+      // Use URL-friendly path for database
       const logoUrl = `/uploads/logos/${filename}`;
 
       // Debug log
@@ -110,7 +113,8 @@ export class DatabaseStorage implements IStorage {
       console.log('Input data:', {
         insertChannel,
         userId,
-        logoUrl
+        logoUrl,
+        filename
       });
 
       // Create channel data with proper structure
@@ -159,7 +163,9 @@ export class DatabaseStorage implements IStorage {
 
     if (logoFile) {
       const uuid = randomUUID();
-      const filename = `${uuid}-${logoFile.originalname}`;
+      // Sanitize the filename to handle special characters
+      const safeFilename = logoFile.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
+      const filename = `${uuid}-${safeFilename}`;
       const uploadDir = join(process.cwd(), 'uploads', 'logos');
       await mkdir(uploadDir, { recursive: true });
 
