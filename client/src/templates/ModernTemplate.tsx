@@ -3,10 +3,11 @@ import { formatIndianNumber } from "@/lib/utils";
 import { Link } from "wouter";
 
 export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplateProps) {
-  // Debug log to verify channel data
-  console.log('Channel data in ModernTemplate:', {
-    name: channel.name,
-    invite_link: channel.invite_link
+  // Debug log to verify logo path
+  console.log('Logo path in ModernTemplate:', {
+    channel_name: channel.name,
+    logo_path: channel.logo,
+    full_url: window.location.origin + channel.logo
   });
 
   return (
@@ -72,17 +73,8 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
                 </div>
 
                 <a
-                  href={channel.invite_link || "#"} // Fallback to # if invite_link is undefined
-                  onClick={(e) => {
-                    // Prevent navigation if invite_link is missing
-                    if (!channel.invite_link) {
-                      e.preventDefault();
-                      console.error('No invite link available');
-                      return;
-                    }
-                    // Call the onTelegramClick handler
-                    onTelegramClick?.(e);
-                  }}
+                  href={channel.invite_link}
+                  onClick={onTelegramClick}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="group relative inline-flex items-center justify-center overflow-hidden rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 p-0.5 transition-all hover:scale-105"
@@ -108,11 +100,15 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
                 <div className="absolute inset-0 bg-gradient-to-tr from-violet-500 to-indigo-500 rounded-full blur-3xl opacity-20 animate-pulse" />
                 <div className="relative rounded-full border-8 border-white shadow-2xl overflow-hidden">
                   <img
-                    src={channel.logo}
+                    src={window.location.origin + channel.logo}
                     alt={channel.name}
                     className="w-full h-full object-cover transform transition hover:scale-110 duration-500"
                     loading="eager"
                     decoding="async"
+                    onError={(e) => {
+                      console.error('Error loading logo:', e);
+                      e.currentTarget.src = '/default-channel-logo.png';
+                    }}
                   />
                 </div>
               </div>
