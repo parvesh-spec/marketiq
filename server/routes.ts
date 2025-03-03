@@ -33,14 +33,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     process.exit(0);
   });
 
-  // Serve uploaded files with aggressive caching
-  app.use('/uploads', express.static(uploadsPath, {
-    maxAge: '7d', // Cache for 7 days
-    etag: true,
-    lastModified: true,
-    immutable: true // Indicates the file will never change
-  }));
-
   // Create uploads directory if it doesn't exist
   const uploadsDir = join(process.cwd(), 'uploads', 'logos');
   await mkdir(uploadsDir, { recursive: true }).catch(err => {
