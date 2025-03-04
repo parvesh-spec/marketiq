@@ -28,7 +28,7 @@ import { ChannelForm } from "@/components/channel-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatIndianNumber } from "@/lib/utils";
-import { TemplateDropdown } from "@/components/template-dropdown"; // Added import
+import { TemplateDropdown } from "@/components/template-dropdown";
 
 
 // Channel Info Dialog Component
@@ -286,7 +286,7 @@ function ChannelInfoDialog({
                 </p>
               </div>
 
-              {channel.customPixelId && (
+              {channel.custom_pixel_id && (
                 <div>
                   <div className="flex items-center justify-between">
                     <h4 className="font-semibold">Custom Pixel ID</h4>
@@ -294,7 +294,7 @@ function ChannelInfoDialog({
                       variant="ghost"
                       size="sm"
                       className="h-8 w-8 p-0"
-                      onClick={() => handleCopy(channel.customPixelId, 'pixelId')}
+                      onClick={() => handleCopy(channel.custom_pixel_id, 'pixelId')}
                     >
                       {copiedField === 'pixelId' ? (
                         <Check className="h-4 w-4" />
@@ -303,11 +303,11 @@ function ChannelInfoDialog({
                       )}
                     </Button>
                   </div>
-                  <p className="text-sm text-gray-600 mt-1">{channel.customPixelId}</p>
+                  <p className="text-sm text-gray-600 mt-1">{channel.custom_pixel_id}</p>
                 </div>
               )}
 
-              {channel.customAccessToken && (
+              {channel.custom_access_token && (
                 <div>
                   <div className="flex items-center justify-between">
                     <h4 className="font-semibold">Custom Access Token</h4>
@@ -315,7 +315,7 @@ function ChannelInfoDialog({
                       variant="ghost"
                       size="sm"
                       className="h-8 w-8 p-0"
-                      onClick={() => handleCopy(channel.customAccessToken, 'accessToken')}
+                      onClick={() => handleCopy(channel.custom_access_token, 'accessToken')}
                     >
                       {copiedField === 'accessToken' ? (
                         <Check className="h-4 w-4" />
@@ -324,7 +324,7 @@ function ChannelInfoDialog({
                       )}
                     </Button>
                   </div>
-                  <p className="text-sm text-gray-600 mt-1">{channel.customAccessToken}</p>
+                  <p className="text-sm text-gray-600 mt-1">{channel.custom_access_token}</p>
                 </div>
               )}
 
@@ -483,7 +483,7 @@ export default function Dashboard() {
         <div className="container mx-auto px-4 py-6">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-2xl font-bold text-white">Adova Marketing</h1>
+              <h1 className="text-2xl font-bold text-white">MarketIQ</h1>
             </div>
             <div className="flex items-center gap-4">
               <span className="text-white/90">Welcome, {user?.username}</span>
@@ -521,7 +521,7 @@ export default function Dashboard() {
               <p className="text-gray-600">Manage your Telegram channel landing pages</p>
             </div>
             <div className="flex gap-4 w-full sm:w-auto">
-              <TemplateDropdown /> {/* Added TemplateDropdown */}
+              <TemplateDropdown />
               <div className="relative flex-1 sm:flex-initial">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
                 <Input
