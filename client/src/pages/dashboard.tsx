@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatIndianNumber } from "@/lib/utils";
 import { TemplateDropdown } from "@/components/template-dropdown";
+import { initFacebookPixel, trackPageView } from "@/lib/facebook-pixel";
 
 
 // Channel Info Dialog Component
@@ -421,6 +422,25 @@ export default function Dashboard() {
   const [selectedChannel, setSelectedChannel] = useState<Channel | null>(null);
   const [isInfoDialogOpen, setIsInfoDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Initialize Facebook Pixel
+  useEffect(() => {
+    const setupPixel = async () => {
+      try {
+        console.log('\n=== Dashboard Facebook Pixel Setup ===');
+        // Initialize default pixel
+        await initFacebookPixel('520700944644');
+        console.log('✅ Default pixel initialized');
+        // Track PageView
+        trackPageView();
+        console.log('✅ PageView event tracked');
+      } catch (error) {
+        console.warn('⚠️ Error setting up Facebook Pixel:', error);
+      }
+    };
+
+    setupPixel();
+  }, []);
 
   const channelsQuery = useQuery<Channel[]>({
     queryKey: ["/api/channels"],
