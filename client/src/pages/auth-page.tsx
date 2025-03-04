@@ -1,7 +1,13 @@
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
@@ -15,6 +21,7 @@ export default function AuthPage() {
   const [, setLocation] = useLocation();
   const [showPassword, setShowPassword] = useState(false);
   const [isLogin, setIsLogin] = useState(true);
+  const [showAuthDialog, setShowAuthDialog] = useState(false);
 
   const loginForm = useForm({
     resolver: zodResolver(loginUserSchema),
@@ -65,6 +72,150 @@ export default function AuthPage() {
     return () => window.removeEventListener('keypress', handleKeyPress);
   }, [isLogin, loginForm, registerForm, loginMutation, registerMutation]);
 
+  const AuthFormContent = () => (
+    <div className="mb-6">
+      <h2 className="text-2xl font-bold text-center">
+        {isLogin ? "Welcome Back!" : "Create Your Account"}
+      </h2>
+      <p className="text-center text-gray-600 mt-2">
+        {isLogin
+          ? "Log in to manage your landing pages"
+          : "Start creating high-converting landing pages"}
+      </p>
+      {isLogin ? (
+        <form
+          onSubmit={loginForm.handleSubmit((data) => {
+            loginMutation.mutate(data);
+          })}
+          className="space-y-4 mt-6"
+        >
+          <div>
+            <Label htmlFor="username">Username</Label>
+            <Input
+              {...loginForm.register("username")}
+              aria-invalid={!!loginForm.formState.errors.username}
+              aria-describedby={loginForm.formState.errors.username ? "username-error" : undefined}
+            />
+            {loginForm.formState.errors.username && (
+              <p className="text-sm text-red-500 mt-1" id="username-error">
+                {loginForm.formState.errors.username.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <Label htmlFor="password">Password</Label>
+            <div className="relative">
+              <Input
+                type={showPassword ? "text" : "password"}
+                {...loginForm.register("password")}
+                aria-invalid={!!loginForm.formState.errors.password}
+                aria-describedby={loginForm.formState.errors.password ? "password-error" : undefined}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="absolute right-2 top-1/2 -translate-y-1/2 hover:bg-transparent"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4 text-gray-500" />
+                ) : (
+                  <Eye className="h-4 w-4 text-gray-500" />
+                )}
+              </Button>
+            </div>
+            {loginForm.formState.errors.password && (
+              <p className="text-sm text-red-500 mt-1" id="password-error">
+                {loginForm.formState.errors.password.message}
+              </p>
+            )}
+          </div>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={loginMutation.isPending}
+          >
+            {loginMutation.isPending && (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            )}
+            Login
+          </Button>
+          {loginMutation.isError && (
+            <p className="text-sm text-red-500 text-center">
+              {loginMutation.error.message}
+            </p>
+          )}
+        </form>
+      ) : (
+        <form
+          onSubmit={registerForm.handleSubmit((data) => {
+            registerMutation.mutate(data as InsertUser);
+          })}
+          className="space-y-4 mt-6"
+        >
+          <div>
+            <Label htmlFor="username">Username</Label>
+            <Input
+              {...registerForm.register("username")}
+              aria-invalid={!!registerForm.formState.errors.username}
+              aria-describedby={registerForm.formState.errors.username ? "reg-username-error" : undefined}
+            />
+            {registerForm.formState.errors.username && (
+              <p className="text-sm text-red-500 mt-1" id="reg-username-error">
+                {registerForm.formState.errors.username.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <Label htmlFor="password">Password</Label>
+            <div className="relative">
+              <Input
+                type={showPassword ? "text" : "password"}
+                {...registerForm.register("password")}
+                aria-invalid={!!registerForm.formState.errors.password}
+                aria-describedby={registerForm.formState.errors.password ? "reg-password-error" : undefined}
+              />
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="absolute right-2 top-1/2 -translate-y-1/2 hover:bg-transparent"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? (
+                  <EyeOff className="h-4 w-4 text-gray-500" />
+                ) : (
+                  <Eye className="h-4 w-4 text-gray-500" />
+                )}
+              </Button>
+            </div>
+            {registerForm.formState.errors.password && (
+              <p className="text-sm text-red-500 mt-1" id="reg-password-error">
+                {registerForm.formState.errors.password.message}
+              </p>
+            )}
+          </div>
+          <Button
+            type="submit"
+            className="w-full"
+            disabled={registerMutation.isPending}
+          >
+            {registerMutation.isPending && (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            )}
+            Create Account
+          </Button>
+          {registerMutation.isError && (
+            <p className="text-sm text-red-500 text-center">
+              {registerMutation.error.message}
+            </p>
+          )}
+        </form>
+      )}
+    </div>
+  );
+
   if (!user) {
     return (
       <div className="min-h-screen">
@@ -77,14 +228,20 @@ export default function AuthPage() {
               <div className="flex gap-4">
                 <Button
                   variant={isLogin ? "default" : "outline"}
-                  onClick={() => setIsLogin(true)}
+                  onClick={() => {
+                    setIsLogin(true);
+                    setShowAuthDialog(true);
+                  }}
                   className="w-24"
                 >
                   Login
                 </Button>
                 <Button
                   variant={!isLogin ? "default" : "outline"}
-                  onClick={() => setIsLogin(false)}
+                  onClick={() => {
+                    setIsLogin(false);
+                    setShowAuthDialog(true);
+                  }}
                   className="w-24"
                 >
                   Register
@@ -93,6 +250,17 @@ export default function AuthPage() {
             </div>
           </div>
         </nav>
+
+        <Dialog open={showAuthDialog} onOpenChange={setShowAuthDialog}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle>
+                {isLogin ? "Welcome Back!" : "Create Your Account"}
+              </DialogTitle>
+            </DialogHeader>
+            <AuthFormContent />
+          </DialogContent>
+        </Dialog>
 
         <main className="pt-20">
           {/* Hero Section */}
@@ -105,10 +273,13 @@ export default function AuthPage() {
                 <p className="text-xl text-gray-600 mb-8">
                   Generate professional landing pages with automated Facebook Conversion API integration. No technical setup required.
                 </p>
-                <Button 
+                <Button
                   size="lg"
                   className="bg-blue-600 hover:bg-blue-700"
-                  onClick={() => setIsLogin(false)}
+                  onClick={() => {
+                    setIsLogin(false);
+                    setShowAuthDialog(true);
+                  }}
                 >
                   Get Started Free
                 </Button>
@@ -148,160 +319,6 @@ export default function AuthPage() {
                   <h3 className="text-xl font-semibold mb-2">Professional Templates</h3>
                   <p className="text-gray-600">Choose from multiple professionally designed templates that convert.</p>
                 </div>
-              </div>
-            </div>
-          </section>
-
-          {/* Auth Form Section */}
-          <section className="py-20 bg-gray-50">
-            <div className="container mx-auto px-4">
-              <div className="max-w-md mx-auto">
-                <Card>
-                  <CardContent className="pt-6">
-                    <div className="mb-6">
-                      <h2 className="text-2xl font-bold text-center">
-                        {isLogin ? "Welcome Back!" : "Create Your Account"}
-                      </h2>
-                      <p className="text-center text-gray-600 mt-2">
-                        {isLogin
-                          ? "Log in to manage your landing pages"
-                          : "Start creating high-converting landing pages"}
-                      </p>
-                    </div>
-
-                    {isLogin ? (
-                      <form
-                        onSubmit={loginForm.handleSubmit((data) => {
-                          loginMutation.mutate(data);
-                        })}
-                        className="space-y-4"
-                      >
-                        <div>
-                          <Label htmlFor="username">Username</Label>
-                          <Input 
-                            {...loginForm.register("username")}
-                            aria-invalid={!!loginForm.formState.errors.username}
-                            aria-describedby={loginForm.formState.errors.username ? "username-error" : undefined}
-                          />
-                          {loginForm.formState.errors.username && (
-                            <p className="text-sm text-red-500 mt-1" id="username-error">
-                              {loginForm.formState.errors.username.message}
-                            </p>
-                          )}
-                        </div>
-                        <div>
-                          <Label htmlFor="password">Password</Label>
-                          <div className="relative">
-                            <Input
-                              type={showPassword ? "text" : "password"}
-                              {...loginForm.register("password")}
-                              aria-invalid={!!loginForm.formState.errors.password}
-                              aria-describedby={loginForm.formState.errors.password ? "password-error" : undefined}
-                            />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              className="absolute right-2 top-1/2 -translate-y-1/2 hover:bg-transparent"
-                              onClick={() => setShowPassword(!showPassword)}
-                            >
-                              {showPassword ? (
-                                <EyeOff className="h-4 w-4 text-gray-500" />
-                              ) : (
-                                <Eye className="h-4 w-4 text-gray-500" />
-                              )}
-                            </Button>
-                          </div>
-                          {loginForm.formState.errors.password && (
-                            <p className="text-sm text-red-500 mt-1" id="password-error">
-                              {loginForm.formState.errors.password.message}
-                            </p>
-                          )}
-                        </div>
-                        <Button
-                          type="submit"
-                          className="w-full"
-                          disabled={loginMutation.isPending}
-                        >
-                          {loginMutation.isPending && (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          )}
-                          Login
-                        </Button>
-                        {loginMutation.isError && (
-                          <p className="text-sm text-red-500 text-center">
-                            {loginMutation.error.message}
-                          </p>
-                        )}
-                      </form>
-                    ) : (
-                      <form
-                        onSubmit={registerForm.handleSubmit((data) => {
-                          registerMutation.mutate(data as InsertUser);
-                        })}
-                        className="space-y-4"
-                      >
-                        <div>
-                          <Label htmlFor="username">Username</Label>
-                          <Input 
-                            {...registerForm.register("username")}
-                            aria-invalid={!!registerForm.formState.errors.username}
-                            aria-describedby={registerForm.formState.errors.username ? "reg-username-error" : undefined}
-                          />
-                          {registerForm.formState.errors.username && (
-                            <p className="text-sm text-red-500 mt-1" id="reg-username-error">
-                              {registerForm.formState.errors.username.message}
-                            </p>
-                          )}
-                        </div>
-                        <div>
-                          <Label htmlFor="password">Password</Label>
-                          <div className="relative">
-                            <Input
-                              type={showPassword ? "text" : "password"}
-                              {...registerForm.register("password")}
-                              aria-invalid={!!registerForm.formState.errors.password}
-                              aria-describedby={registerForm.formState.errors.password ? "reg-password-error" : undefined}
-                            />
-                            <Button
-                              type="button"
-                              variant="ghost"
-                              size="sm"
-                              className="absolute right-2 top-1/2 -translate-y-1/2 hover:bg-transparent"
-                              onClick={() => setShowPassword(!showPassword)}
-                            >
-                              {showPassword ? (
-                                <EyeOff className="h-4 w-4 text-gray-500" />
-                              ) : (
-                                <Eye className="h-4 w-4 text-gray-500" />
-                              )}
-                            </Button>
-                          </div>
-                          {registerForm.formState.errors.password && (
-                            <p className="text-sm text-red-500 mt-1" id="reg-password-error">
-                              {registerForm.formState.errors.password.message}
-                            </p>
-                          )}
-                        </div>
-                        <Button
-                          type="submit"
-                          className="w-full"
-                          disabled={registerMutation.isPending}
-                        >
-                          {registerMutation.isPending && (
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                          )}
-                          Create Account
-                        </Button>
-                        {registerMutation.isError && (
-                          <p className="text-sm text-red-500 text-center">
-                            {registerMutation.error.message}
-                          </p>
-                        )}
-                      </form>
-                    )}
-                  </CardContent>
-                </Card>
               </div>
             </div>
           </section>
