@@ -1,12 +1,10 @@
-import { users, channels, pixelSettings, type User, type InsertUser, type Channel, type InsertChannel, type PixelSettings, type InsertPixelSettings } from "@shared/schema";
+import { users, channels, pixelSettings, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
 import session from "express-session";
 import connectPg from "connect-pg-simple";
 import { pool } from "./db";
 import { randomUUID } from "node:crypto";
-import { writeFile, mkdir, unlink } from "fs/promises";
-import { join } from "path";
 
 const PostgresSessionStore = connectPg(session);
 
@@ -96,32 +94,15 @@ export class DatabaseStorage implements IStorage {
   async createChannel(insertChannel: InsertChannel, userId: number, logoFile: Express.Multer.File): Promise<Channel> {
     try {
       const uuid = randomUUID();
-      // Sanitize the filename to handle special characters
-      const safeFilename = logoFile.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
-      const filename = `${uuid}-${safeFilename}`;
-      const uploadDir = join(process.cwd(), 'uploads', 'logos');
-      await mkdir(uploadDir, { recursive: true });
 
-      const logoPath = join(uploadDir, filename);
-      await writeFile(logoPath, logoFile.buffer);
-
-      // Use URL-friendly path for database
-      const logoUrl = `/uploads/logos/${filename}`;
-
-      // Debug log
-      console.log('\n=== Channel Creation Debug ===');
-      console.log('Input data:', {
-        insertChannel,
-        userId,
-        logoUrl,
-        filename
-      });
+      // Create data URL from the image buffer
+      const dataUrl = `data:${logoFile.mimetype};base64,${logoFile.buffer.toString('base64')}`;
 
       // Create channel data with proper structure
       const channelData = {
         name: String(insertChannel.name || '').trim(),
         subscribers: Number(insertChannel.subscribers),
-        logo: logoUrl,
+        logo: dataUrl,
         invite_link: String(insertChannel.invite_link || '').trim(),
         description: insertChannel.description ? String(insertChannel.description).trim() : null,
         user_id: userId,
@@ -133,7 +114,10 @@ export class DatabaseStorage implements IStorage {
         template: insertChannel.template
       };
 
-      console.log('Channel data for insert:', channelData);
+      console.log('Channel data for insert:', {
+        ...channelData,
+        logo: '(data URL)'
+      });
 
       try {
         const [channel] = await db
@@ -141,14 +125,16 @@ export class DatabaseStorage implements IStorage {
           .values(channelData)
           .returning();
 
-        console.log('Channel created successfully:', channel);
+        console.log('Channel created successfully:', {
+          ...channel,
+          logo: '(data URL)'
+        });
         return channel;
       } catch (dbError: any) {
         console.error('Database Error:', {
           message: dbError.message,
           code: dbError.code,
           details: dbError.details,
-          query: db.insert(channels).values(channelData).toSQL()
         });
         throw new Error(`Database error: ${dbError.message}`);
       }
@@ -159,28 +145,16 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateChannel(channelId: number, channel: Partial<InsertChannel>, logoFile?: Express.Multer.File): Promise<Channel> {
-    let logoUrl;
+    const updateData: any = { ...channel };
 
     if (logoFile) {
-      const uuid = randomUUID();
-      // Sanitize the filename to handle special characters
-      const safeFilename = logoFile.originalname.replace(/[^a-zA-Z0-9.-]/g, '_');
-      const filename = `${uuid}-${safeFilename}`;
-      const uploadDir = join(process.cwd(), 'uploads', 'logos');
-      await mkdir(uploadDir, { recursive: true });
-
-      const logoPath = join(uploadDir, filename);
-      await writeFile(logoPath, logoFile.buffer);
-
-      logoUrl = `/uploads/logos/${filename}`;
+      // Create data URL from the new image buffer
+      updateData.logo = `data:${logoFile.mimetype};base64,${logoFile.buffer.toString('base64')}`;
     }
 
     const [updatedChannel] = await db
       .update(channels)
-      .set({ 
-        ...channel,
-        ...(logoUrl && { logo: logoUrl }),
-      })
+      .set(updateData)
       .where(eq(channels.id, channelId))
       .returning();
 
@@ -240,26 +214,6 @@ export class DatabaseStorage implements IStorage {
     console.log('Starting deleteChannel process for ID:', channelId);
 
     try {
-      // First, get the channel details to delete the logo file
-      const [channel] = await db
-        .select()
-        .from(channels)
-        .where(eq(channels.id, channelId));
-
-      console.log('Found channel to delete:', channel);
-
-      if (channel?.logo) {
-        try {
-          // Delete the logo file from the filesystem
-          const logoPath = join(process.cwd(), channel.logo.replace(/^\/uploads/, 'uploads'));
-          await unlink(logoPath);
-          console.log('Logo file deleted successfully:', logoPath);
-        } catch (error) {
-          console.error('Error deleting logo file:', error);
-          // Continue with channel deletion even if logo deletion fails
-        }
-      }
-
       // Soft delete the channel by setting deleted=true
       const [updatedChannel] = await db
         .update(channels)
