@@ -25,7 +25,7 @@ export const channels = pgTable("channels", {
   name: text("name").notNull(),
   nickname: text("nickname"),
   subscribers: integer("subscribers").notNull(),
-  logo: text("logo").notNull(),
+  logo: text("logo").notNull(), // Store image as data URL
   invite_link: text("invite_link").notNull(),
   description: text("description"),
   created_at: timestamp("created_at").defaultNow(),
