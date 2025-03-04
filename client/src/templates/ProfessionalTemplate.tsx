@@ -127,12 +127,12 @@ export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTe
 
       {/* CTA Section */}
       <div className="fixed bottom-8 left-0 right-0 text-center">
-        <Link
-          href="/"
-          className="inline-flex flex-col items-center px-8 py-4 bg-white rounded-full text-slate-900 hover:bg-slate-50 transition shadow-lg"
+        <span className="text-slate-600">Create your own landing page </span>
+        <Link 
+          href="/" 
+          className="text-slate-900 hover:text-slate-700 font-semibold text-lg"
         >
-          <span className="text-sm text-slate-500">Powered by</span>
-          <span className="font-semibold">Market IQ</span>
+          MarketIQ
         </Link>
       </div>
     </div>

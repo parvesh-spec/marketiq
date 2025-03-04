@@ -59,13 +59,13 @@ export function DefaultTemplate({ channel, onTelegramClick }: LandingPageTemplat
           </p>
         </div>
 
-        <div className="mt-12 mb-8">
+        <div className="mt-12 mb-8 text-center">
+          <span className="text-gray-600">Create your own landing page </span>
           <Link 
             href="/" 
-            className="inline-flex flex-col items-center bg-[#0088cc] hover:bg-[#006699] text-white px-8 py-4 rounded-full transition-colors shadow-lg"
+            className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
           >
-            <span className="text-sm text-white/80">Powered by</span>
-            <span className="font-semibold">Market IQ</span>
+            MarketIQ
           </Link>
         </div>
       </div>
