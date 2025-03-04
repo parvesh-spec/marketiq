@@ -74,7 +74,7 @@ export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTe
 
                 <div className="flex flex-col sm:flex-row gap-4">
                   <a
-                    href={channel.inviteLink}
+                    href={channel.invite_link}
                     onClick={onTelegramClick}
                     className="inline-flex items-center justify-center bg-blue-600 text-white px-8 py-4 rounded-lg text-lg font-semibold hover:bg-blue-700 transition shadow-lg shadow-blue-100"
                     rel="noopener noreferrer"
