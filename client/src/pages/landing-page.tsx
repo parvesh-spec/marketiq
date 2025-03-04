@@ -12,7 +12,6 @@ import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
 import { LightPatternTemplate } from "@/templates/LightPatternTemplate";
 import { TemplateName } from "@/templates/types";
 
-// Template imports (to be added as we create them)
 const templates: Record<TemplateName, React.ComponentType<any>> = {
   default: DefaultTemplate,
   modern: ModernTemplate,
@@ -40,21 +39,22 @@ export default function LandingPage() {
       img.height = 1;
       img.width = 1;
       img.style.display = 'none';
-      img.src = `https://www.facebook.com/tr?id=${channelQuery.data.customPixelId || '520700944254644'}&ev=PageView&noscript=1`;
+      img.src = `https://www.facebook.com/tr?id=${channelQuery.data.custom_pixel_id || '520700944644'}&ev=PageView&noscript=1`;
       noscript.appendChild(img);
       document.body.appendChild(noscript);
 
       // Initialize pixels quietly (don't throw errors)
       try {
+        console.log('\n=== Facebook Pixel Setup ===');
         // Always initialize default pixel first
-        await initFacebookPixel('520700944254644');
-        console.log('✅ Default pixel ready');
+        await initFacebookPixel('520700944644');
+        console.log('✅ Default pixel initialized');
 
         // Initialize custom pixel if available
-        if (channelQuery.data.customPixelId) {
-          console.log('🔄 Setting up custom pixel:', channelQuery.data.customPixelId);
-          await initFacebookPixel(channelQuery.data.customPixelId);
-          console.log('✅ Custom pixel ready');
+        if (channelQuery.data.custom_pixel_id) {
+          console.log('🔄 Setting up custom pixel:', channelQuery.data.custom_pixel_id);
+          await initFacebookPixel(channelQuery.data.custom_pixel_id);
+          console.log('✅ Custom pixel initialized');
         }
       } catch (pixelError) {
         console.warn('⚠️ Some pixel features may be limited:', pixelError);
@@ -96,27 +96,33 @@ export default function LandingPage() {
       // Function to trigger contact events after successful redirect
       const triggerContactEvents = async () => {
         try {
+          console.log('\n=== Contact Event Tracking ===');
           // Client-side tracking
+          console.log('🔄 Triggering client-side tracking...');
           trackContact(
             channelQuery.data.name,
             channelQuery.data.uuid
           );
+          console.log('✅ Client-side tracking complete');
 
           // Server-side tracking
+          console.log('🔄 Adding noscript tracking...');
           const noscript = document.createElement('noscript');
           const img = document.createElement('img');
           img.height = 1;
           img.width = 1;
           img.style.display = 'none';
-          img.src = `https://www.facebook.com/tr?id=${channelQuery.data.customPixelId || '520700944254644'}&ev=Contact&noscript=1`;
+          img.src = `https://www.facebook.com/tr?id=${channelQuery.data.custom_pixel_id || '520700944644'}&ev=Contact&noscript=1`;
           noscript.appendChild(img);
           document.body.appendChild(noscript);
+          console.log('✅ Noscript tracking added');
 
-          // Server-side tracking
+          // Server-side API tracking
           console.log('🔄 Sending server-side tracking request...');
           const response = await trackSubscribe(channelQuery.data.uuid);
           const result = await response.json();
-          console.log('✅ Server tracking complete:', result);
+          console.log('✅ Server tracking response:', result);
+          console.log('=== End Contact Event Tracking ===\n');
         } catch (error) {
           console.warn('⚠️ Error during contact event tracking:', error);
         }
@@ -125,9 +131,8 @@ export default function LandingPage() {
       if (newWindow === null) {
         // If popup blocked, redirect in same window
         console.log('⚠️ Popup blocked, redirecting in same window...');
-        window.location.href = link;
-        // Trigger events right before redirect
         await triggerContactEvents();
+        window.location.href = link;
       } else {
         console.log('✅ Opened in new window successfully');
         // Trigger events after successful popup
@@ -155,11 +160,10 @@ export default function LandingPage() {
 
   // Get the template component based on the channel's template preference
   const templateName = (channelQuery.data.template || 'default') as TemplateName;
-  console.log('Selected template name:', templateName);
+  console.log('Selected template component:', templateName);
 
   // Ensure the template exists, fallback to default if not found
   const TemplateComponent = templates[templateName] || templates.default;
-  console.log('Selected template component:', TemplateComponent.name);
 
   return <TemplateComponent channel={channelQuery.data} onTelegramClick={handleTelegramClick} />;
 }
