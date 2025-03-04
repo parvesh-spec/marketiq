@@ -517,7 +517,7 @@ export default function Dashboard() {
         <div className="space-y-8">
           <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
             <div>
-              <h2 className="text-2xl font-bold text-gray-800">Your Channels</h2>
+              <h2 className="text-2xl font-bold text-gray-800">Landing Pages</h2>
               <p className="text-gray-600">Manage your Telegram channel landing pages</p>
             </div>
             <div className="flex gap-4 w-full sm:w-auto">
@@ -526,7 +526,7 @@ export default function Dashboard() {
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
                 <Input
                   type="text"
-                  placeholder="Search channels..."
+                  placeholder="Search landing pages..."
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   className="pl-9 bg-white border-gray-200 focus-visible:ring-blue-500"
@@ -537,7 +537,7 @@ export default function Dashboard() {
                 className="bg-blue-500 hover:bg-blue-600 text-white shadow-md"
               >
                 <Plus className="h-4 w-4 mr-2" />
-                New Channel
+                New Landing Page
               </Button>
             </div>
           </div>
