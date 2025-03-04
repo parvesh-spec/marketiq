@@ -542,66 +542,87 @@ export default function Dashboard() {
             </div>
           </div>
 
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredChannels.map((channel) => (
-              <Card
-                key={channel.id}
-                className="hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 bg-white border-gray-200"
-              >
-                <CardHeader>
-                  <div className="flex items-center gap-3">
-                    <img src={channel.logo} alt={channel.name} className="w-12 h-12 rounded-full object-cover shadow-md" />
-                    <div>
-                      <CardTitle className="text-gray-800">{channel.name}</CardTitle>
-                      {channel.nickname && (
-                        <p className="text-sm text-gray-500">({channel.nickname})</p>
-                      )}
-                      <p className="text-sm text-gray-500">{formatIndianNumber(channel.subscribers)} subscribers</p>
+          {filteredChannels.length === 0 ? (
+            <div className="text-center py-16 px-4">
+              <div className="max-w-md mx-auto">
+                <div className="rounded-full bg-blue-100 p-3 w-12 h-12 mx-auto mb-4 flex items-center justify-center">
+                  <Plus className="h-6 w-6 text-blue-600" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 mb-1">No Landing Pages Yet</h3>
+                <p className="text-gray-600 mb-6">
+                  Create your first landing page to start converting Telegram channel visitors into subscribers.
+                </p>
+                <Button
+                  onClick={() => setIsCreateDialogOpen(true)}
+                  className="bg-blue-500 hover:bg-blue-600 text-white shadow-md"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Your First Landing Page
+                </Button>
+              </div>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {filteredChannels.map((channel) => (
+                <Card
+                  key={channel.id}
+                  className="hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 bg-white border-gray-200"
+                >
+                  <CardHeader>
+                    <div className="flex items-center gap-3">
+                      <img src={channel.logo} alt={channel.name} className="w-12 h-12 rounded-full object-cover shadow-md" />
+                      <div>
+                        <CardTitle className="text-gray-800">{channel.name}</CardTitle>
+                        {channel.nickname && (
+                          <p className="text-sm text-gray-500">({channel.nickname})</p>
+                        )}
+                        <p className="text-sm text-gray-500">{formatIndianNumber(channel.subscribers)} subscribers</p>
+                      </div>
                     </div>
-                  </div>
-                </CardHeader>
-                <CardContent>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      className="flex-1 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200"
-                      onClick={() => {
-                        const url = `${window.location.origin}/channels/${channel.uuid}`;
-                        navigator.clipboard.writeText(url);
-                        toast({
-                          title: "URL copied",
-                          description: "Landing page URL copied to clipboard",
-                        });
-                      }}
-                    >
-                      Copy URL
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="hover:bg-blue-50 hover:text:blue-600 hover:border-blue-200"
-                      onClick={() => {
-                        setSelectedChannel(channel);
-                        setIsInfoDialogOpen(true);
-                      }}
-                    >
-                      <Info className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="hover:bg-red-50 hover:text-red-600 hover:border-red-200"
-                      onClick={() => {
-                        if (confirm("Are you sure you want to delete this channel?")) {
-                          deleteChannelMutation.mutate(channel.id);
-                        }
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4" />
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
-          </div>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="flex gap-2">
+                      <Button
+                        variant="outline"
+                        className="flex-1 hover:bg-blue-50 hover:text-blue-600 hover:border-blue-200"
+                        onClick={() => {
+                          const url = `${window.location.origin}/channels/${channel.uuid}`;
+                          navigator.clipboard.writeText(url);
+                          toast({
+                            title: "URL copied",
+                            description: "Landing page URL copied to clipboard",
+                          });
+                        }}
+                      >
+                        Copy URL
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="hover:bg-blue-50 hover:text:blue-600 hover:border-blue-200"
+                        onClick={() => {
+                          setSelectedChannel(channel);
+                          setIsInfoDialogOpen(true);
+                        }}
+                      >
+                        <Info className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant="outline"
+                        className="hover:bg-red-50 hover:text-red-600 hover:border-red-200"
+                        onClick={() => {
+                          if (confirm("Are you sure you want to delete this channel?")) {
+                            deleteChannelMutation.mutate(channel.id);
+                          }
+                        }}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
