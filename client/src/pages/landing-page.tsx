@@ -100,7 +100,7 @@ export default function LandingPage() {
 
     if (!channelQuery.data) {
       console.warn('⚠️ No channel data available for tracking');
-      window.open(link, '_blank', 'noopener,noreferrer');
+      window.location.href = link; // Fallback to same window
       return;
     }
 
@@ -132,21 +132,21 @@ export default function LandingPage() {
         console.warn('⚠️ Server-side tracking unavailable:', serverError);
       }
 
-      // Open Telegram after short delay if client-side tracking worked
-      if (contactTracked) {
-        console.log('✅ Opening Telegram link (with tracking delay)...');
-        setTimeout(() => {
-          window.open(link, '_blank', 'noopener,noreferrer');
-        }, 500);
+      // Try to open in new window first
+      const newWindow = window.open(link, '_blank', 'noopener,noreferrer');
+
+      // If popup was blocked, redirect in same window
+      if (newWindow === null) {
+        console.log('⚠️ Popup blocked, redirecting in same window...');
+        window.location.href = link;
       } else {
-        // Open immediately if client-side tracking failed/blocked
-        console.log('⚠️ Opening Telegram link (immediate - tracking limited)...');
-        window.open(link, '_blank', 'noopener,noreferrer');
+        console.log('✅ Opened in new window successfully');
       }
+
     } catch (error) {
       console.warn('⚠️ Error during click handling:', error);
       // Ensure link still opens if anything fails
-      window.open(link, '_blank', 'noopener,noreferrer');
+      window.location.href = link;
     }
   }, [channelQuery.data]);
 
