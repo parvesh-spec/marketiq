@@ -24,18 +24,20 @@ const PREVIEW_CHANNEL: Channel = {
   nickname: "sample_channel",
   subscribers: 10000,
   logo: "https://via.placeholder.com/150",
-  inviteLink: "#preview",
+  invite_link: "#preview",
   description: "This is a preview of how your channel will look with this template.",
   uuid: "preview",
-  userId: 0,
-  createdAt: new Date(),
-  customPixelId: null,
-  customAccessToken: null,
+  user_id: 0,
+  created_at: new Date(),
+  custom_pixel_id: null,
+  custom_access_token: null,
   deleted: false,
   template: "default"
 };
 
-const TEMPLATE_COMPONENTS = {
+export type TemplateType = "default" | "modern" | "minimal" | "professional" | "dark" | "lightPattern";
+
+const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<{ channel: Channel }>> = {
   default: DefaultTemplate,
   modern: ModernTemplate,
   minimal: MinimalTemplate,
@@ -48,7 +50,7 @@ export default function TemplatesPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<string | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateType | null>(null);
 
   const templatesQuery = useQuery({
     queryKey: ["/api/templates"],
@@ -56,12 +58,10 @@ export default function TemplatesPage() {
 
   const createChannelMutation = useMutation({
     mutationFn: async (formData: FormData) => {
-      // Ensure template is set in FormData
       if (selectedTemplate && !formData.get('template')) {
         formData.set('template', selectedTemplate);
       }
 
-      // Log form data before sending
       console.log('Form data being sent:', {
         template: formData.get('template'),
         name: formData.get('name'),
@@ -80,7 +80,6 @@ export default function TemplatesPage() {
     },
     onSuccess: (newChannel) => {
       console.log('Created channel with template:', newChannel.template);
-      // Update the channels data in the cache
       const currentChannels = queryClient.getQueryData<Channel[]>(["/api/channels"]) || [];
       queryClient.setQueryData(
         ["/api/channels"],
@@ -103,7 +102,7 @@ export default function TemplatesPage() {
     },
   });
 
-  const handleUseTemplate = (templateId: string) => {
+  const handleUseTemplate = (templateId: TemplateType) => {
     console.log('Selected template:', templateId);
     setSelectedTemplate(templateId);
     setIsCreateDialogOpen(true);
@@ -131,7 +130,7 @@ export default function TemplatesPage() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {Object.entries(TEMPLATE_COMPONENTS).map(([id, Template]) => (
+          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateType, React.ComponentType<{ channel: Channel }>][]).map(([id, Template]) => (
             <Card key={id} className="overflow-hidden">
               <CardHeader>
                 <CardTitle className="capitalize">{id} Template</CardTitle>
@@ -141,7 +140,7 @@ export default function TemplatesPage() {
                   <div className="transform scale-[0.4] origin-top">
                     <Template 
                       channel={PREVIEW_CHANNEL}
-                      onTelegramClick={(e) => {
+                      onTelegramClick={(e: React.MouseEvent) => {
                         e.preventDefault();
                       }}
                     />
@@ -173,7 +172,7 @@ export default function TemplatesPage() {
                 createChannelMutation.mutate(formData);
               }}
               isLoading={createChannelMutation.isPending}
-              defaultTemplate={selectedTemplate || "default"}
+              defaultTemplate={selectedTemplate as TemplateType}
             />
           </div>
         </DialogContent>
