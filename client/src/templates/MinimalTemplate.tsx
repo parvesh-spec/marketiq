@@ -54,13 +54,13 @@ export function MinimalTemplate({ channel, onTelegramClick }: LandingPageTemplat
           </div>
         </div>
 
-        <div className="mt-32 text-center space-y-4">
+        <div className="mt-32 text-center">
+          <span className="text-gray-500">Create your own landing page </span>
           <Link 
             href="/" 
-            className="inline-flex flex-col items-center px-8 py-4 bg-gray-900 text-white rounded-full hover:bg-black transition-colors duration-300"
+            className="text-gray-900 hover:text-black font-semibold text-lg"
           >
-            <span className="text-sm text-gray-400">Powered by</span>
-            <span className="font-semibold">Market IQ</span>
+            MarketIQ
           </Link>
         </div>
       </div>
