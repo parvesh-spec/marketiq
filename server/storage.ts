@@ -1,4 +1,4 @@
-import { users, channels, pixelSettings, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings, type PixelSettings } from "@shared/schema";
+import { users, channels, pixelSettings, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings } from "@shared/schema";
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
 import session from "express-session";
@@ -19,9 +19,9 @@ export interface IStorage {
   getUsers(): Promise<User[]>;
   updateUserRole(userId: number, role: string): Promise<User>;
 
-  getPixelSettings(userId: number): Promise<PixelSettings | undefined>;
-  createPixelSettings(settings: InsertPixelSettings, userId: number): Promise<PixelSettings>;
-  updatePixelSettings(userId: number, settings: InsertPixelSettings): Promise<PixelSettings>;
+  getPixelSettings(userId: number): Promise<any>;
+  createPixelSettings(settings: InsertPixelSettings, userId: number): Promise<any>;
+  updatePixelSettings(userId: number, settings: InsertPixelSettings): Promise<any>;
 
   createChannel(channel: InsertChannel, userId: number, logoFile: Express.Multer.File): Promise<Channel>;
   updateChannel(channelId: number, channel: Partial<InsertChannel>, logoFile?: Express.Multer.File): Promise<Channel>;
