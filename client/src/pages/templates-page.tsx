@@ -35,9 +35,15 @@ const PREVIEW_CHANNEL: Channel = {
   template: "default"
 };
 
+// Define the missing LandingPageTemplateProps type (assumption based on context)
+interface LandingPageTemplateProps {
+  channel: Channel;
+  onTelegramClick?: (e: React.MouseEvent) => void;
+}
+
 export type TemplateType = "default" | "modern" | "minimal" | "professional" | "dark" | "lightPattern";
 
-const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<{ channel: Channel }>> = {
+const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<LandingPageTemplateProps>> = {
   default: DefaultTemplate,
   modern: ModernTemplate,
   minimal: MinimalTemplate,
@@ -130,7 +136,7 @@ export default function TemplatesPage() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateType, React.ComponentType<{ channel: Channel }>][]).map(([id, Template]) => (
+          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateType, React.ComponentType<LandingPageTemplateProps>][]).map(([id, Template]) => (
             <Card key={id} className="overflow-hidden">
               <CardHeader>
                 <CardTitle className="capitalize">{id} Template</CardTitle>
@@ -138,7 +144,7 @@ export default function TemplatesPage() {
               <CardContent className="p-0">
                 <div className="h-[400px] overflow-y-auto border-t">
                   <div className="transform scale-[0.4] origin-top">
-                    <Template 
+                    <Template
                       channel={PREVIEW_CHANNEL}
                       onTelegramClick={(e: React.MouseEvent) => {
                         e.preventDefault();
@@ -147,7 +153,7 @@ export default function TemplatesPage() {
                   </div>
                 </div>
                 <div className="p-4 bg-gray-50 border-t">
-                  <Button 
+                  <Button
                     className="w-full"
                     onClick={() => handleUseTemplate(id)}
                   >
