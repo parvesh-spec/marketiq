@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { setupAuth } from "./auth";
 import { storage } from "./storage";
-import { insertChannelSchema, insertPixelSettingsSchema } from "@shared/schema";
+import { insertChannelSchema, insertPixelSettingsSchema, users } from "@shared/schema";
 import multer from "multer";
 import { join } from "path";
 import express from 'express';
@@ -10,6 +10,8 @@ import { mkdir } from 'fs/promises';
 import { cache } from "./db";
 import { eq } from "drizzle-orm";
 import compression from "compression";
+import { randomUUID } from 'crypto';
+import { db } from "./db";
 
 // Configure multer for memory storage
 const upload = multer({ storage: multer.memoryStorage() });
@@ -254,19 +256,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const clientIp = req.ip || req.connection.remoteAddress || '';
       const referer = req.headers.referer || '';
 
+      // Define userData type with optional fbp and fbc
+      interface UserData {
+        client_ip_address: string;
+        client_user_agent: string;
+        fbp?: string;
+        fbc?: string;
+      }
+
       // Prepare event data with optional cookie values
-      const userData = {
+      const userData: UserData = {
         client_ip_address: clientIp,
         client_user_agent: userAgent,
+        ...(cookies._fbp ? { fbp: cookies._fbp } : {}),
+        ...(cookies._fbc ? { fbc: cookies._fbc } : {})
       };
-
-      // Only add cookie values if they exist
-      if (cookies._fbp) {
-        userData.fbp = cookies._fbp;
-      }
-      if (cookies._fbc) {
-        userData.fbc = cookies._fbc;
-      }
 
       const eventData = {
         data: [{
@@ -359,6 +363,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+
+  // Add this new route before the final export
+  app.post("/api/external/channels", upload.single('logo'), async (req, res) => {
+    try {
+      console.log('\n=== External Channel Creation Debug ===');
+      console.log('Received request body:', req.body);
+
+      // Validate required fields
+      const requiredFields = ['name', 'subscribers', 'invite_link', 'description'];
+      const missingFields = requiredFields.filter(field => !req.body[field]);
+
+      if (missingFields.length > 0) {
+        return res.status(400).json({
+          error: "Missing required fields",
+          missing: missingFields,
+          required_parameters: {
+            name: "Channel name (string)",
+            subscribers: "Number of subscribers (number)",
+            invite_link: "Telegram invite link (string)",
+            description: "Channel description (string)",
+            logo: "Channel logo file (image file)",
+            template: "Template name (optional, string: default|modern|minimal|professional|dark|lightPattern)"
+          }
+        });
+      }
+
+      if (!req.file) {
+        return res.status(400).json({ 
+          error: "Logo file is required",
+          message: "Please send logo file in multipart/form-data with field name 'logo'"
+        });
+      }
+
+      // Get or create default user for external requests
+      const [defaultUser] = await db
+        .select()
+        .from(users)
+        .where(eq(users.username, 'external_api'))
+        .limit(1);
+
+      let apiUser;
+      if (!defaultUser) {
+        // Create default user for external API requests
+        const [newUser] = await db.insert(users).values({
+          username: 'external_api',
+          password: 'not_used_' + randomUUID(), // Random password as login not allowed
+          role: 'api',
+          isActive: true
+        }).returning();
+        apiUser = newUser;
+      } else {
+        apiUser = defaultUser;
+      }
+
+      // Parse and validate channel data
+      const channelData = insertChannelSchema.parse({
+        name: String(req.body.name).trim(),
+        nickname: req.body.nickname || null, 
+        subscribers: parseInt(req.body.subscribers),
+        invite_link: String(req.body.invite_link).trim(),
+        description: String(req.body.description).trim(),
+        template: req.body.template || "default" 
+      });
+
+      console.log('Channel data validated:', channelData);
+
+      // Create the channel
+      const channel = await storage.createChannel(channelData, apiUser.id, req.file);
+
+      // Generate landing page URL
+      const protocol = req.headers['x-forwarded-proto'] || 'http';
+      const host = req.headers.host || 'localhost:5000';
+      const landingPageUrl = `${protocol}://${host}/c/${channel.uuid}`;
+
+      // Return success response
+      res.status(201).json({
+        success: true,
+        message: "Landing page created successfully",
+        landing_page_url: landingPageUrl,
+        channel: {
+          uuid: channel.uuid,
+          name: channel.name,
+          subscribers: channel.subscribers,
+          description: channel.description,
+          template: channel.template
+        }
+      });
+
+    } catch (error) {
+      console.error('Error creating external channel:', error);
+      res.status(400).json({ 
+        error: String(error),
+        message: "Failed to create landing page"
+      });
+    }
+  });
 
   // Create http server and return it
   const httpServer = createServer(app);
