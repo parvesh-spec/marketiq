@@ -37,7 +37,21 @@ const validateApiKey = async (req: AuthenticatedRequest, res: Response, next: Ne
 router.post("/channels", validateApiKey, async (req: AuthenticatedRequest, res: Response) => {
   try {
     if (!req.user) {
+      console.log('❌ User not authenticated');
       return res.status(401).json({ error: 'Authentication required' });
+    }
+
+    // Enhanced auth debugging
+    console.log('\n=== Channel Creation Request Debug ===');
+    console.log('Raw form data received:', req.body);
+    console.log('Template before validation:', req.body.template);
+    console.log('Template schema validation:', req.body.template);
+
+    // Validate user exists
+    const user = await storage.getUser(req.user.id);
+    if (!user) {
+      console.log('❌ User not found in database:', req.user.id);
+      return res.status(401).json({ error: "User not found" });
     }
 
     // Parse and validate channel data
@@ -45,47 +59,75 @@ router.post("/channels", validateApiKey, async (req: AuthenticatedRequest, res: 
       name: req.body.name,
       nickname: req.body.nickname || undefined,
       subscribers: parseInt(req.body.subscribers),
-      invite_link: req.body.invite_link,
+      invite_link: req.body.invite_link, // Use snake_case as defined in schema
       description: req.body.description || undefined,
-      template: req.body.template || "default",
       custom_pixel_id: req.body.custom_pixel_id || undefined,
-      custom_access_token: req.body.custom_access_token || undefined
+      custom_access_token: req.body.custom_access_token || undefined,
+      template: req.body.template
     });
 
-    // Create a mock file object from the logo URL
+    console.log('✅ Channel data validated:', channelData);
+
+    // Validate and fetch logo URL
     const logoUrl = req.body.logo;
     if (!logoUrl) {
+      console.log('❌ Logo URL missing');
       return res.status(400).json({ error: "Logo URL is required" });
     }
 
-    // Create a mock file object that storage.createChannel expects
-    const mockFile = {
-      buffer: Buffer.from(logoUrl),
-      originalname: 'logo.png',
-      fieldname: 'logo',
-      encoding: '7bit',
-      mimetype: 'image/png',
-      size: logoUrl.length
-    } as Express.Multer.File;
+    try {
+      console.log('📥 Fetching logo from URL:', logoUrl);
 
-    // Create channel using storage
-    const channel = await storage.createChannel(channelData, req.user.id, mockFile);
-
-    // Generate landing page URL
-    const landingPageUrl = `${req.protocol}://${req.get('host')}/landing/${channel.uuid}`;
-
-    // Return success response with landing page URL
-    res.status(201).json({
-      success: true,
-      channel: {
-        uuid: channel.uuid,
-        name: channel.name,
-        landing_page_url: landingPageUrl
+      // Fetch the image from URL
+      const response = await fetch(logoUrl);
+      if (!response.ok) {
+        console.error('❌ Failed to fetch logo:', response.statusText);
+        return res.status(400).json({ error: "Failed to fetch logo from URL" });
       }
-    });
+
+      const buffer = await response.arrayBuffer();
+      const contentType = response.headers.get('content-type') || 'image/png';
+
+      console.log('✅ Logo fetched successfully:', {
+        contentType,
+        size: buffer.byteLength
+      });
+
+      // Create a mock file object that storage.createChannel expects
+      const mockFile = {
+        buffer: Buffer.from(buffer),
+        originalname: 'logo.png',
+        fieldname: 'logo',
+        encoding: '7bit',
+        mimetype: contentType,
+        size: buffer.byteLength
+      } as Express.Multer.File;
+
+      // Create channel using storage
+      const channel = await storage.createChannel(channelData, req.user.id, mockFile);
+
+      // Generate landing page URL
+      const landingPageUrl = `${req.protocol}://${req.get('host')}/landing/${channel.uuid}`;
+
+      // Return success response with landing page URL
+      res.status(201).json({
+        success: true,
+        channel: {
+          uuid: channel.uuid,
+          name: channel.name,
+          landing_page_url: landingPageUrl
+        }
+      });
+    } catch (error) {
+      console.error('❌ Error processing logo URL:', error);
+      res.status(400).json({ 
+        error: "Failed to process logo URL",
+        details: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
 
   } catch (error) {
-    console.error('Channel creation error:', error);
+    console.error('❌ Channel creation error:', error);
     res.status(400).json({ error: String(error) });
   }
 });
