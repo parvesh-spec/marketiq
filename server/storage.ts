@@ -23,7 +23,8 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   getUsers(): Promise<User[]>;
   updateUserRole(userId: number, role: string): Promise<User>;
-  updateUserPassword(userId: number, hashedPassword: string): Promise<User>;  
+  updateUserPassword(userId: number, hashedPassword: string): Promise<User>;
+  setLegacyPasswordFlag(userId: number, isLegacy: boolean): Promise<void>;
 
   getPixelSettings(userId: number): Promise<any>;
   createPixelSettings(settings: InsertPixelSettings, userId: number): Promise<any>;
@@ -42,9 +43,9 @@ export class DatabaseStorage implements IStorage {
   sessionStore: session.Store;
 
   constructor() {
-    this.sessionStore = new PostgresSessionStore({ 
-      pool, 
-      createTableIfMissing: true 
+    this.sessionStore = new PostgresSessionStore({
+      pool,
+      createTableIfMissing: true
     });
   }
 
@@ -335,7 +336,7 @@ export class DatabaseStorage implements IStorage {
 
     } catch (error) {
       console.error('Error in deleteChannel:', error);
-      throw error; 
+      throw error;
     }
   }
 
@@ -363,6 +364,19 @@ export class DatabaseStorage implements IStorage {
     } catch (error) {
       console.error('❌ Failed to update password:', error);
       throw new Error('Failed to update password');
+    }
+  }
+
+  async setLegacyPasswordFlag(userId: number, isLegacy: boolean): Promise<void> {
+    try {
+      await db
+        .update(users)
+        .set({ legacy_password: isLegacy })
+        .where(eq(users.id, userId));
+      console.log(`✅ Legacy password flag set to ${isLegacy} for user ${userId}`);
+    } catch (error) {
+      console.error('❌ Failed to set legacy password flag:', error);
+      throw new Error('Failed to update legacy password flag');
     }
   }
 }

@@ -19,54 +19,58 @@ const scryptAsync = promisify(scrypt);
 export async function hashPassword(password: string) {
   try {
     console.log('Hashing password...');
+    // Use a consistent salt length
     const salt = randomBytes(16).toString('hex');
     const buf = (await scryptAsync(password, salt, 64)) as Buffer;
     const hashedResult = `${buf.toString('hex')}.${salt}`;
-    console.log('Password hashed successfully:', {
-      saltLength: salt.length,
-      hashedLength: buf.length,
-      format: 'hex_hash.salt'
-    });
+    console.log('Password hashed successfully');
     return hashedResult;
   } catch (error) {
-    console.error('Error hashing password:', error);
-    if (error instanceof Error) {
-      console.error('Error stack:', error.stack);
-    }
+    console.error('❌ Error hashing password:', error);
     throw new Error('Failed to hash password');
   }
 }
 
-async function comparePasswords(supplied: string, stored: string) {
+async function verifyLegacyPassword(supplied: string, stored: string): Promise<boolean> {
   try {
-    console.log('\n=== Password Comparison Debug ===');
-    console.log('Stored password format:', stored.includes('.') ? 'valid (hash.salt)' : 'invalid');
-
-    const [hashed, salt] = stored.split('.');
-    console.log('Salt length:', salt?.length);
-    console.log('Hash length:', hashed?.length);
-
-    if (!salt || !hashed) {
-      console.error('❌ Invalid stored password format');
-      return false;
+    // First try direct comparison (oldest format)
+    if (supplied === stored) {
+      console.log('✅ Direct legacy password match');
+      return true;
     }
 
-    const hashedBuf = Buffer.from(hashed, 'hex');
-    const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-    const isMatch = hashedBuf.equals(suppliedBuf);
+    // Try all possible legacy formats
+    const formats = [
+      // Try raw scrypt with original salt
+      async () => {
+        if (!stored.includes('.')) return false;
+        const [hash, salt] = stored.split('.');
+        if (!salt || !hash) return false;
+        const buf = (await scryptAsync(supplied, salt, 64)) as Buffer;
+        return buf.toString('hex') === hash;
+      },
+      // Try hex-decoded salt
+      async () => {
+        if (!stored.includes('.')) return false;
+        const [hash, salt] = stored.split('.');
+        if (!salt || !hash) return false;
+        const decodedSalt = Buffer.from(salt, 'hex');
+        const buf = (await scryptAsync(supplied, decodedSalt, 64)) as Buffer;
+        return buf.toString('hex') === hash;
+      }
+    ];
 
-    console.log('Password verification result:', {
-      isMatch,
-      suppliedLength: suppliedBuf.length,
-      storedLength: hashedBuf.length
-    });
+    // Try each format
+    for (const format of formats) {
+      if (await format()) {
+        console.log('✅ Legacy password match found');
+        return true;
+      }
+    }
 
-    return isMatch;
+    return false;
   } catch (error) {
-    console.error('❌ Error comparing passwords:', error);
-    if (error instanceof Error) {
-      console.error('Error stack:', error.stack);
-    }
+    console.error('❌ Error verifying legacy password:', error);
     return false;
   }
 }
@@ -80,7 +84,7 @@ export function setupAuth(app: Express) {
     cookie: {
       secure: false,
       httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      maxAge: 24 * 60 * 60 * 1000,
       sameSite: 'lax'
     }
   };
@@ -101,34 +105,43 @@ export function setupAuth(app: Express) {
           return done(null, false, { message: 'Invalid username or password' });
         }
 
-        console.log('User found:', {
-          id: user.id,
-          username: user.username,
-          hasPassword: !!user.password
-        });
+        // Check if user has legacy password
+        if (user.legacy_password) {
+          console.log('⚠️ Legacy password detected, attempting legacy verification');
+          const legacyMatch = await verifyLegacyPassword(password, user.password);
 
-        const passwordMatch = await comparePasswords(password, user.password);
+          if (legacyMatch) {
+            // If legacy password matches, update to new format
+            console.log('✅ Legacy password matched, updating to new format');
+            const newHash = await hashPassword(password);
+            await storage.updateUserPassword(user.id, newHash);
+            await storage.setLegacyPasswordFlag(user.id, false);
+            return done(null, user);
+          }
+        } else {
+          // Handle normal password verification
+          const [storedHash, salt] = user.password.split('.');
+          if (!salt || !storedHash) {
+            console.error('❌ Invalid password format');
+            return done(null, false, { message: 'Invalid username or password' });
+          }
 
-        if (!passwordMatch) {
-          console.log('❌ Password mismatch');
-          return done(null, false, { message: 'Invalid username or password' });
+          const buf = (await scryptAsync(password, salt, 64)) as Buffer;
+          const suppliedHash = buf.toString('hex');
+
+          if (suppliedHash === storedHash) {
+            console.log('✅ Password match found');
+            return done(null, user);
+          }
         }
 
-        console.log('✅ Login successful:', {
-          id: user.id,
-          username: user.username,
-          role: user.role
-        });
-
-        return done(null, user);
+        console.log('❌ Password mismatch');
+        return done(null, false, { message: 'Invalid username or password' });
       } catch (error) {
         console.error('❌ Login error:', error);
-        if (error instanceof Error) {
-          console.error('Error stack:', error.stack);
-        }
         return done(error);
       }
-    }),
+    })
   );
 
   passport.serializeUser((user, done) => {
@@ -141,14 +154,10 @@ export function setupAuth(app: Express) {
       console.log('Deserializing user:', id);
       const user = await storage.getUser(id);
       if (!user) {
-        console.log('❌ Deserialization failed: User not found');
+        console.log('❌ User not found');
         return done(new Error('User not found'));
       }
-      console.log('✅ User deserialized successfully:', {
-        id: user.id,
-        username: user.username,
-        role: user.role
-      });
+      console.log('✅ User deserialized successfully');
       done(null, user);
     } catch (error) {
       console.error('❌ Deserialization error:', error);
@@ -156,60 +165,21 @@ export function setupAuth(app: Express) {
     }
   });
 
-  // Reset password endpoint
-  app.post("/api/reset-password", async (req, res) => {
-    try {
-      console.log('\n=== Password Reset Request ===');
-      const { username, currentPassword, newPassword } = req.body;
-
-      // Get user
-      const user = await storage.getUserByUsername(username);
-      if (!user) {
-        console.log('❌ User not found:', username);
-        return res.status(400).json({ error: "User not found" });
-      }
-
-      // Verify current password
-      const isValid = await comparePasswords(currentPassword, user.password);
-      if (!isValid) {
-        console.log('❌ Current password verification failed');
-        return res.status(400).json({ error: "Current password is incorrect" });
-      }
-
-      // Hash new password
-      const hashedPassword = await hashPassword(newPassword);
-      console.log('✅ New password hashed successfully');
-
-      // Update password in database
-      await storage.updateUserPassword(user.id, hashedPassword);
-      console.log('✅ Password updated in database');
-
-      res.json({ message: "Password updated successfully" });
-    } catch (error) {
-      console.error('❌ Password reset error:', error);
-      res.status(500).json({ error: "Failed to reset password" });
-    }
-  });
-
   app.post("/api/register", async (req, res) => {
     try {
       console.log('\n=== Registration Request Debug ===');
-      console.log('Registration data:', {
-        username: req.body.username,
-        hasPassword: !!req.body.password
-      });
+      const { username, password } = req.body;
 
       // Validate request body
       let userData: InsertUser;
       try {
         userData = insertUserSchema.parse({
-          username: req.body.username,
-          password: req.body.password,
-          role: "employee" // Set default role
+          username,
+          password,
+          role: "employee"
         });
       } catch (error) {
         if (error instanceof ZodError) {
-          console.error('❌ Validation error:', error.errors);
           return res.status(400).json({ error: error.errors[0].message });
         }
         throw error;
@@ -218,7 +188,6 @@ export function setupAuth(app: Express) {
       // Check if username exists
       const existingUser = await storage.getUserByUsername(userData.username);
       if (existingUser) {
-        console.log('❌ Username exists:', userData.username);
         return res.status(400).json({ error: "Username already exists" });
       }
 
@@ -230,19 +199,13 @@ export function setupAuth(app: Express) {
         role: userData.role
       });
 
-      console.log('✅ User created successfully:', {
-        id: user.id,
-        username: user.username,
-        role: user.role
-      });
+      console.log('✅ User created successfully');
 
       // Log user in immediately
       req.login(user, (err) => {
         if (err) {
-          console.error('❌ Auto-login failed:', err);
           return res.status(500).json({ error: "Failed to login after registration" });
         }
-        console.log('✅ Auto-login successful');
         res.status(201).json(user);
       });
     } catch (error) {
@@ -269,29 +232,21 @@ export function setupAuth(app: Express) {
           console.error('❌ Login error:', err);
           return next(err);
         }
-        console.log('✅ User logged in successfully:', {
-          id: user.id,
-          username: user.username,
-          role: user.role
-        });
+        console.log('✅ User logged in successfully');
         return res.json(user);
       });
     })(req, res, next);
   });
 
   app.post("/api/logout", (req, res, next) => {
-    console.log('Logout request received');
     req.logout((err) => {
       if (err) {
-        console.error('❌ Logout error:', err);
         return next(err);
       }
       req.session.destroy((err) => {
         if (err) {
-          console.error('❌ Session destroy error:', err);
           return next(err);
         }
-        console.log('✅ User logged out successfully');
         res.sendStatus(200);
       });
     });
@@ -299,14 +254,8 @@ export function setupAuth(app: Express) {
 
   app.get("/api/user", (req, res) => {
     if (!req.isAuthenticated()) {
-      console.log('❌ Unauthorized access attempt to /api/user');
       return res.sendStatus(401);
     }
-    console.log('✅ User data requested:', {
-      id: req.user.id,
-      username: req.user.username,
-      role: req.user.role
-    });
     res.json(req.user);
   });
 }
