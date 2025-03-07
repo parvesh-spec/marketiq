@@ -19,10 +19,11 @@ const PostgresSessionStore = connectPg(session);
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
-  getUserByApiKey(apiKey: string): Promise<User | undefined>;  // Added method
+  getUserByApiKey(apiKey: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getUsers(): Promise<User[]>;
   updateUserRole(userId: number, role: string): Promise<User>;
+  updateUserPassword(userId: number, hashedPassword: string): Promise<User>;  
 
   getPixelSettings(userId: number): Promise<any>;
   createPixelSettings(settings: InsertPixelSettings, userId: number): Promise<any>;
@@ -344,6 +345,25 @@ export class DatabaseStorage implements IStorage {
       .from(users)
       .where(eq(users.apiKey, apiKey));
     return user;
+  }
+
+  async updateUserPassword(userId: number, hashedPassword: string): Promise<User> {
+    console.log('\n=== Update User Password Debug ===');
+    console.log('Updating password for user:', userId);
+
+    try {
+      const [updatedUser] = await db
+        .update(users)
+        .set({ password: hashedPassword })
+        .where(eq(users.id, userId))
+        .returning();
+
+      console.log('✅ Password updated successfully for user:', updatedUser.username);
+      return updatedUser;
+    } catch (error) {
+      console.error('❌ Failed to update password:', error);
+      throw new Error('Failed to update password');
+    }
   }
 }
 
