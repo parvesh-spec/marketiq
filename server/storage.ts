@@ -15,6 +15,7 @@ const PostgresSessionStore = connectPg(session);
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByApiKey(apiKey: string): Promise<User | undefined>;  // Added method
   createUser(user: InsertUser): Promise<User>;
   getUsers(): Promise<User[]>;
   updateUserRole(userId: number, role: string): Promise<User>;
@@ -310,6 +311,14 @@ export class DatabaseStorage implements IStorage {
       console.error('Error in deleteChannel:', error);
       throw error; 
     }
+  }
+
+  async getUserByApiKey(apiKey: string): Promise<User | undefined> {
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.apiKey, apiKey));
+    return user;
   }
 }
 

@@ -8,7 +8,8 @@ export const users = pgTable("users", {
   username: text("username").notNull().unique(),
   password: text("password").notNull(),
   role: text("role").notNull().default("employee"),
-  isActive: boolean("is_active").notNull().default(true)
+  isActive: boolean("is_active").notNull().default(true),
+  apiKey: text("api_key").unique() // Added API key field
 });
 
 export const pixelSettings = pgTable("pixels_settings", {
@@ -58,7 +59,8 @@ export const insertChannelSchema = createInsertSchema(channels, {
 export const insertUserSchema = z.object({
   username: z.string().min(1,"Username is required"),
   password: z.string().min(8, "Password must be at least 8 characters"),
-  role: z.string().optional()
+  role: z.string().optional(),
+  apiKey: z.string().optional()
 });
 
 export const loginUserSchema = z.object({

@@ -5,6 +5,7 @@ import { join } from "path";
 import { existsSync, mkdirSync } from "fs";
 import { pool } from "./db";
 import templatesRouter from "./routes/templates";
+import externalRouter from "./routes/external"; // Added import
 import { createServer } from "http";
 
 const app = express();
@@ -46,8 +47,9 @@ app.use('/uploads', express.static(uploadsPath, {
   }
 }));
 
-// Register template routes
+// Register routes
 app.use('/api/templates', templatesRouter);
+app.use('/api/external', externalRouter); // Added external routes
 
 // Minimal logging middleware for API calls
 app.use((req, res, next) => {
