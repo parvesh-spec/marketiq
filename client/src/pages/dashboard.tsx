@@ -267,14 +267,14 @@ function ChannelInfoDialog({
 
               <div>
                 <div className="flex items-center justify-between">
-                  <h4 className="font-semibold">Landing Page URL</h4>
+                  <h4 className="font-semibold">Channel URL</h4>
                   <Button
                     variant="ghost"
                     size="sm"
                     className="h-8 w-8 p-0"
-                    onClick={() => handleCopy(`${window.location.origin}/channels/${channel.uuid}`, 'landingPage')}
+                    onClick={() => handleCopy(`${window.location.origin}/channels/${channel.uuid}`, 'channelUrl')}
                   >
-                    {copiedField === 'landingPage' ? (
+                    {copiedField === 'channelUrl' ? (
                       <Check className="h-4 w-4" />
                     ) : (
                       <Copy className="h-4 w-4" />

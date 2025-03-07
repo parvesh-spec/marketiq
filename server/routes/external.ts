@@ -3,6 +3,9 @@ import { storage } from "../storage";
 import { insertChannelSchema } from "@shared/schema";
 import type { Request, Response, NextFunction } from "express";
 
+// Version tracking for debugging
+console.log('\n=== External Routes Loaded (v2) ===\n');
+
 const router = Router();
 
 interface AuthenticatedRequest extends Request {
@@ -59,11 +62,11 @@ router.post("/channels", validateApiKey, async (req: AuthenticatedRequest, res: 
       name: req.body.name,
       nickname: req.body.nickname || undefined,
       subscribers: parseInt(req.body.subscribers),
-      invite_link: req.body.invite_link, // Use snake_case as defined in schema
+      invite_link: req.body.invite_link,
       description: req.body.description || undefined,
       custom_pixel_id: req.body.custom_pixel_id || undefined,
       custom_access_token: req.body.custom_access_token || undefined,
-      template: req.body.template
+      template: req.body.template || 'default'
     });
 
     console.log('✅ Channel data validated:', channelData);
@@ -106,16 +109,23 @@ router.post("/channels", validateApiKey, async (req: AuthenticatedRequest, res: 
       // Create channel using storage
       const channel = await storage.createChannel(channelData, req.user.id, mockFile);
 
-      // Generate landing page URL
-      const landingPageUrl = `${req.protocol}://${req.get('host')}/landing/${channel.uuid}`;
+      // Generate channel URL with /channels/
+      console.log('Generating channel URL for UUID:', channel.uuid);
+      const channelUrl = `${req.protocol}://${req.get('host')}/channels/${channel.uuid}`;
+      console.log('Generated channel URL:', channelUrl);
 
-      // Return success response with landing page URL
+      console.log('📤 Sending API response with URL:', {
+        uuid: channel.uuid,
+        url: channelUrl
+      });
+
+      // Return success response with channel URL
       res.status(201).json({
         success: true,
         channel: {
           uuid: channel.uuid,
           name: channel.name,
-          landing_page_url: landingPageUrl
+          channel_url: channelUrl
         }
       });
     } catch (error) {

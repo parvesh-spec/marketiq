@@ -21,7 +21,7 @@ const templates: Record<TemplateName, React.ComponentType<any>> = {
   lightPattern: LightPatternTemplate
 };
 
-export default function LandingPage() {
+export default function ChannelPage() {
   const { uuid } = useParams();
   const channelQuery = useQuery<Channel>({
     queryKey: [`/api/channels/${uuid}`],
@@ -33,7 +33,6 @@ export default function LandingPage() {
     if (!channelQuery.data) return;
 
     const setupTracking = async () => {
-      // Add noscript fallback first (this works even if JS is blocked)
       const noscript = document.createElement('noscript');
       const img = document.createElement('img');
       img.height = 1;
@@ -43,14 +42,11 @@ export default function LandingPage() {
       noscript.appendChild(img);
       document.body.appendChild(noscript);
 
-      // Initialize pixels quietly (don't throw errors)
       try {
         console.log('\n=== Facebook Pixel Setup ===');
-        // Always initialize default pixel first
         await initFacebookPixel('520700944644');
         console.log('✅ Default pixel initialized');
 
-        // Initialize custom pixel if available
         if (channelQuery.data.custom_pixel_id) {
           console.log('🔄 Setting up custom pixel:', channelQuery.data.custom_pixel_id);
           await initFacebookPixel(channelQuery.data.custom_pixel_id);
@@ -58,12 +54,10 @@ export default function LandingPage() {
         }
       } catch (pixelError) {
         console.warn('⚠️ Some pixel features may be limited:', pixelError);
-        // Continue execution - we have noscript fallback
       }
     };
     setupTracking();
 
-    // Setup countdown
     const countdownElement = document.getElementById("countdown");
     let countdownTime = 10;
 
@@ -90,14 +84,11 @@ export default function LandingPage() {
     }
 
     try {
-      // Try to open in new window first
       const newWindow = window.open(link, '_blank', 'noopener,noreferrer');
 
-      // Function to trigger contact events after successful redirect
       const triggerContactEvents = async () => {
         try {
           console.log('\n=== Contact Event Tracking ===');
-          // Client-side tracking
           console.log('🔄 Triggering client-side tracking...');
           trackContact(
             channelQuery.data.name,
@@ -105,7 +96,6 @@ export default function LandingPage() {
           );
           console.log('✅ Client-side tracking complete');
 
-          // Server-side tracking
           console.log('🔄 Adding noscript tracking...');
           const noscript = document.createElement('noscript');
           const img = document.createElement('img');
@@ -117,7 +107,6 @@ export default function LandingPage() {
           document.body.appendChild(noscript);
           console.log('✅ Noscript tracking added');
 
-          // Server-side API tracking
           console.log('🔄 Sending server-side tracking request...');
           const response = await trackSubscribe(channelQuery.data.uuid);
           const result = await response.json();
@@ -129,19 +118,16 @@ export default function LandingPage() {
       };
 
       if (newWindow === null) {
-        // If popup blocked, redirect in same window
         console.log('⚠️ Popup blocked, redirecting in same window...');
         await triggerContactEvents();
         window.location.href = link;
       } else {
         console.log('✅ Opened in new window successfully');
-        // Trigger events after successful popup
         await triggerContactEvents();
       }
 
     } catch (error) {
       console.warn('⚠️ Error during redirect:', error);
-      // If all else fails, redirect in same window
       window.location.href = link;
     }
   }, [channelQuery.data]);
@@ -158,11 +144,9 @@ export default function LandingPage() {
     return <div>Channel not found</div>;
   }
 
-  // Get the template component based on the channel's template preference
   const templateName = (channelQuery.data.template || 'default') as TemplateName;
   console.log('Selected template component:', templateName);
 
-  // Ensure the template exists, fallback to default if not found
   const TemplateComponent = templates[templateName] || templates.default;
 
   return <TemplateComponent channel={channelQuery.data} onTelegramClick={handleTelegramClick} />;
