@@ -1,12 +1,9 @@
 import { Router } from "express";
-import multer from "multer";
 import { storage } from "../storage";
 import { insertChannelSchema } from "@shared/schema";
-import { join } from "path";
 import type { Request, Response, NextFunction } from "express";
 
 const router = Router();
-const upload = multer({ storage: multer.memoryStorage() });
 
 interface AuthenticatedRequest extends Request {
   user?: {
@@ -37,14 +34,10 @@ const validateApiKey = async (req: AuthenticatedRequest, res: Response, next: Ne
 };
 
 // Create channel endpoint
-router.post("/channels", validateApiKey, upload.single('logo'), async (req: AuthenticatedRequest, res: Response) => {
+router.post("/channels", validateApiKey, async (req: AuthenticatedRequest, res: Response) => {
   try {
     if (!req.user) {
       return res.status(401).json({ error: 'Authentication required' });
-    }
-
-    if (!req.file) {
-      return res.status(400).json({ error: "Logo file is required" });
     }
 
     // Parse and validate channel data
@@ -59,8 +52,24 @@ router.post("/channels", validateApiKey, upload.single('logo'), async (req: Auth
       custom_access_token: req.body.custom_access_token || undefined
     });
 
+    // Create a mock file object from the logo URL
+    const logoUrl = req.body.logo;
+    if (!logoUrl) {
+      return res.status(400).json({ error: "Logo URL is required" });
+    }
+
+    // Create a mock file object that storage.createChannel expects
+    const mockFile = {
+      buffer: Buffer.from(logoUrl),
+      originalname: 'logo.png',
+      fieldname: 'logo',
+      encoding: '7bit',
+      mimetype: 'image/png',
+      size: logoUrl.length
+    } as Express.Multer.File;
+
     // Create channel using storage
-    const channel = await storage.createChannel(channelData, req.user.id, req.file);
+    const channel = await storage.createChannel(channelData, req.user.id, mockFile);
 
     // Generate landing page URL
     const landingPageUrl = `${req.protocol}://${req.get('host')}/landing/${channel.uuid}`;
