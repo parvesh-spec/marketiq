@@ -13,8 +13,20 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { useLocation } from "wouter";
 import { loginUserSchema, insertUserSchema, type InsertUser } from "@shared/schema";
-import { Loader2, Eye, EyeOff } from "lucide-react";
+import { Loader2, Eye, EyeOff, Key } from "lucide-react";
 import { useState, useEffect } from "react";
+import { useMutation, useQuery } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+
+// Add type for API key response
+interface ApiKeyResponse {
+  apiKey: string;
+}
+
+// Add type for user data
+interface UserData {
+  apiKey?: string;
+}
 
 export default function AuthPage() {
   const { user, loginMutation, registerMutation } = useAuth();
@@ -216,6 +228,27 @@ export default function AuthPage() {
     </div>
   );
 
+  // Update API key generation mutation with proper types
+  const generateApiKeyMutation = useMutation<ApiKeyResponse, Error>({
+    mutationFn: async () => {
+      const response = await fetch('/api/user/generate-api-key', {
+        method: 'POST',
+        credentials: 'include'
+      });
+      if (!response.ok) {
+        throw new Error('Failed to generate API key');
+      }
+      return response.json();
+    }
+  });
+
+  // Update API key query with proper type
+  const { data: userData } = useQuery<UserData>({
+    queryKey: ['/api/user'],
+    enabled: !!user
+  });
+
+
   if (!user) {
     return (
       <div className="min-h-screen">
@@ -327,5 +360,69 @@ export default function AuthPage() {
     );
   }
 
-  return null;
+  // Show API key section when logged in
+  return (
+    <div className="container mx-auto px-4 py-8">
+      <Card className="max-w-lg mx-auto">
+        <CardContent className="p-6">
+          <h2 className="text-2xl font-bold mb-4">API Key Management</h2>
+          <p className="text-gray-600 mb-4">
+            Use this API key to authenticate your requests when using the external API.
+          </p>
+
+          {userData?.apiKey ? (
+            <div className="space-y-4">
+              <div className="flex items-center gap-2">
+                <Input
+                  type="text"
+                  value={userData.apiKey}
+                  readOnly
+                  className="font-mono"
+                />
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    navigator.clipboard.writeText(userData.apiKey);
+                  }}
+                >
+                  Copy
+                </Button>
+              </div>
+              <Button
+                onClick={() => generateApiKeyMutation.mutate()}
+                disabled={generateApiKeyMutation.isPending}
+                className="w-full"
+              >
+                {generateApiKeyMutation.isPending ? (
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                ) : (
+                  <Key className="mr-2 h-4 w-4" />
+                )}
+                Regenerate API Key
+              </Button>
+            </div>
+          ) : (
+            <Button
+              onClick={() => generateApiKeyMutation.mutate()}
+              disabled={generateApiKeyMutation.isPending}
+              className="w-full"
+            >
+              {generateApiKeyMutation.isPending ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Key className="mr-2 h-4 w-4" />
+              )}
+              Generate API Key
+            </Button>
+          )}
+
+          {generateApiKeyMutation.isError && (
+            <p className="text-sm text-red-500 mt-2">
+              Failed to generate API key. Please try again.
+            </p>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
 }

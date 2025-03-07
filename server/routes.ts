@@ -7,9 +7,10 @@ import multer from "multer";
 import { join } from "path";
 import express from 'express';
 import { mkdir } from 'fs/promises';
-import { cache } from "./db";
+import { cache, db } from "./db";
 import { eq } from "drizzle-orm";
 import compression from "compression";
+import { randomUUID } from 'crypto';
 
 // Configure multer for memory storage
 const upload = multer({ storage: multer.memoryStorage() });
@@ -23,14 +24,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   setupAuth(app);
 
-  // Add shutdown endpoint (protected)
-  app.post("/api/_internal/shutdown", (req, res) => {
-    const shutdownSecret = process.env.SHUTDOWN_SECRET || "development-shutdown-key";
-    if (req.headers["x-shutdown-secret"] !== shutdownSecret) {
-      return res.status(403).json({ error: "Invalid shutdown secret" });
+  // Add API key generation endpoint
+  app.post("/api/user/generate-api-key", async (req, res) => {
+    if (!req.isAuthenticated()) {
+      return res.sendStatus(401);
     }
-    res.json({ message: "Server shutting down..." });
-    process.exit(0);
+
+    try {
+      // Generate a random API key
+      const apiKey = randomUUID();
+
+      // Update user's API key in the database
+      const result = await db.query(
+        'UPDATE users SET api_key = $1 WHERE id = $2 RETURNING *',
+        [apiKey, req.user.id]
+      );
+
+      if (!result.rows[0]) {
+        return res.status(500).json({ error: "Failed to update API key" });
+      }
+
+      res.json({ apiKey: result.rows[0].api_key });
+    } catch (error) {
+      console.error('Error generating API key:', error);
+      res.status(500).json({ error: "Failed to generate API key" });
+    }
   });
 
   // Create uploads directory if it doesn't exist
@@ -64,6 +82,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ error: String(error) });
     }
   });
+
 
   // Pixel settings routes
   app.get("/api/pixel-settings", async (req, res) => {
