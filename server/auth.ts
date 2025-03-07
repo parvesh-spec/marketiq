@@ -16,13 +16,18 @@ declare global {
 
 const scryptAsync = promisify(scrypt);
 
-// Export the hashPassword function
 export async function hashPassword(password: string) {
   try {
+    console.log('Hashing password...');
     const salt = randomBytes(16).toString('hex');
     const buf = (await scryptAsync(password, salt, 64)) as Buffer;
-    console.log('Password hashed successfully');
-    return `${buf.toString('hex')}.${salt}`;
+    const hashedResult = `${buf.toString('hex')}.${salt}`;
+    console.log('Password hashed successfully:', {
+      saltLength: salt.length,
+      hashedLength: buf.length,
+      format: 'hex_hash.salt'
+    });
+    return hashedResult;
   } catch (error) {
     console.error('Error hashing password:', error);
     if (error instanceof Error) {
@@ -34,12 +39,34 @@ export async function hashPassword(password: string) {
 
 async function comparePasswords(supplied: string, stored: string) {
   try {
+    console.log('\n=== Password Comparison Debug ===');
+    console.log('Stored password format:', stored.includes('.') ? 'valid (hash.salt)' : 'invalid');
+
     const [hashed, salt] = stored.split('.');
+    console.log('Salt length:', salt?.length);
+    console.log('Hash length:', hashed?.length);
+
+    if (!salt || !hashed) {
+      console.error('❌ Invalid stored password format');
+      return false;
+    }
+
     const hashedBuf = Buffer.from(hashed, 'hex');
     const suppliedBuf = (await scryptAsync(supplied, salt, 64)) as Buffer;
-    return hashedBuf.equals(suppliedBuf);
+    const isMatch = hashedBuf.equals(suppliedBuf);
+
+    console.log('Password verification result:', {
+      isMatch,
+      suppliedLength: suppliedBuf.length,
+      storedLength: hashedBuf.length
+    });
+
+    return isMatch;
   } catch (error) {
-    console.error('Error comparing passwords:', error);
+    console.error('❌ Error comparing passwords:', error);
+    if (error instanceof Error) {
+      console.error('Error stack:', error.stack);
+    }
     return false;
   }
 }
@@ -65,19 +92,25 @@ export function setupAuth(app: Express) {
   passport.use(
     new LocalStrategy(async (username, password, done) => {
       try {
-        console.log('👤 Attempting login for username:', username);
-        const user = await storage.getUserByUsername(username);
+        console.log('\n=== Login Attempt Debug ===');
+        console.log('👤 Username:', username);
 
+        const user = await storage.getUserByUsername(username);
         if (!user) {
-          console.log('❌ Login failed: User not found');
+          console.log('❌ User not found');
           return done(null, false, { message: 'Invalid username or password' });
         }
 
+        console.log('User found:', {
+          id: user.id,
+          username: user.username,
+          hasPassword: !!user.password
+        });
+
         const passwordMatch = await comparePasswords(password, user.password);
-        console.log('Password comparison result:', passwordMatch);
 
         if (!passwordMatch) {
-          console.log('❌ Login failed: Password mismatch');
+          console.log('❌ Password mismatch');
           return done(null, false, { message: 'Invalid username or password' });
         }
 
@@ -86,9 +119,13 @@ export function setupAuth(app: Express) {
           username: user.username,
           role: user.role
         });
+
         return done(null, user);
       } catch (error) {
         console.error('❌ Login error:', error);
+        if (error instanceof Error) {
+          console.error('Error stack:', error.stack);
+        }
         return done(error);
       }
     }),
@@ -119,9 +156,48 @@ export function setupAuth(app: Express) {
     }
   });
 
+  // Reset password endpoint
+  app.post("/api/reset-password", async (req, res) => {
+    try {
+      console.log('\n=== Password Reset Request ===');
+      const { username, currentPassword, newPassword } = req.body;
+
+      // Get user
+      const user = await storage.getUserByUsername(username);
+      if (!user) {
+        console.log('❌ User not found:', username);
+        return res.status(400).json({ error: "User not found" });
+      }
+
+      // Verify current password
+      const isValid = await comparePasswords(currentPassword, user.password);
+      if (!isValid) {
+        console.log('❌ Current password verification failed');
+        return res.status(400).json({ error: "Current password is incorrect" });
+      }
+
+      // Hash new password
+      const hashedPassword = await hashPassword(newPassword);
+      console.log('✅ New password hashed successfully');
+
+      // Update password in database
+      await storage.updateUserPassword(user.id, hashedPassword);
+      console.log('✅ Password updated in database');
+
+      res.json({ message: "Password updated successfully" });
+    } catch (error) {
+      console.error('❌ Password reset error:', error);
+      res.status(500).json({ error: "Failed to reset password" });
+    }
+  });
+
   app.post("/api/register", async (req, res) => {
     try {
-      console.log('Registration request received:', req.body);
+      console.log('\n=== Registration Request Debug ===');
+      console.log('Registration data:', {
+        username: req.body.username,
+        hasPassword: !!req.body.password
+      });
 
       // Validate request body
       let userData: InsertUser;
@@ -142,7 +218,7 @@ export function setupAuth(app: Express) {
       // Check if username exists
       const existingUser = await storage.getUserByUsername(userData.username);
       if (existingUser) {
-        console.log('❌ Registration failed: Username exists:', userData.username);
+        console.log('❌ Username exists:', userData.username);
         return res.status(400).json({ error: "Username already exists" });
       }
 
@@ -154,15 +230,19 @@ export function setupAuth(app: Express) {
         role: userData.role
       });
 
-      console.log('✅ User created successfully:', { id: user.id, username: user.username });
+      console.log('✅ User created successfully:', {
+        id: user.id,
+        username: user.username,
+        role: user.role
+      });
 
       // Log user in immediately
       req.login(user, (err) => {
         if (err) {
-          console.error('❌ Auto-login after registration failed:', err);
+          console.error('❌ Auto-login failed:', err);
           return res.status(500).json({ error: "Failed to login after registration" });
         }
-        console.log('✅ User logged in after registration');
+        console.log('✅ Auto-login successful');
         res.status(201).json(user);
       });
     } catch (error) {
@@ -172,7 +252,9 @@ export function setupAuth(app: Express) {
   });
 
   app.post("/api/login", (req, res, next) => {
-    console.log('Login request received:', { username: req.body.username });
+    console.log('\n=== Login Request Debug ===');
+    console.log('Login attempt:', req.body.username);
+
     passport.authenticate("local", (err: any, user: any, info: any) => {
       if (err) {
         console.error('❌ Authentication error:', err);
