@@ -6,8 +6,7 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
   // Debug log to verify logo path
   console.log('Logo path in ModernTemplate:', {
     channel_name: channel.name,
-    logo_path: channel.logo,
-    full_url: window.location.origin + channel.logo
+    logo_url: channel.logo
   });
 
   return (
@@ -100,7 +99,7 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
                 <div className="absolute inset-0 bg-gradient-to-tr from-violet-500 to-indigo-500 rounded-full blur-3xl opacity-20 animate-pulse" />
                 <div className="relative rounded-full border-8 border-white shadow-2xl overflow-hidden">
                   <img
-                    src={window.location.origin + channel.logo}
+                    src={channel.logo}
                     alt={channel.name}
                     className="w-full h-full object-cover transform transition hover:scale-110 duration-500"
                     loading="eager"
