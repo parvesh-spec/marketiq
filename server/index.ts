@@ -5,7 +5,7 @@ import { join } from "path";
 import { existsSync, mkdirSync } from "fs";
 import { pool } from "./db";
 import templatesRouter from "./routes/templates";
-import externalRouter from "./routes/external"; // Added import
+import externalRouter from "./routes/external";
 import { createServer } from "http";
 
 const app = express();
@@ -49,7 +49,7 @@ app.use('/uploads', express.static(uploadsPath, {
 
 // Register routes
 app.use('/api/templates', templatesRouter);
-app.use('/api/external', externalRouter); // Added external routes
+app.use('/api/external', externalRouter);
 
 // Minimal logging middleware for API calls
 app.use((req, res, next) => {
@@ -111,7 +111,9 @@ async function startServer(): Promise<void> {
       serveStatic(app);
     }
 
-    const PORT = 5000;
+    const PORT = process.env.NODE_ENV === "development" 
+      ? (process.env.PORT || 3000)
+      : 5000;
     log(`Attempting to start server on port ${PORT}...`);
 
     server.listen(PORT, "0.0.0.0", () => {
