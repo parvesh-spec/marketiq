@@ -78,6 +78,8 @@ export default function AuthPage() {
           className="w-28 h-auto"
           width={112}
           height={40}
+          loading="eager"
+          decoding="async"
         />
       </div>
       <h2 className="text-2xl font-bold text-center">
@@ -235,6 +237,8 @@ export default function AuthPage() {
                   className="h-8 w-auto"
                   width={96}
                   height={32}
+                  loading="eager"
+                  decoding="async"
                 />
               </div>
               <div className="flex gap-4">
