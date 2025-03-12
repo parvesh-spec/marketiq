@@ -74,16 +74,6 @@ export default function AuthPage() {
 
   const AuthFormContent = () => (
     <div className="mb-6">
-      {/* Add logo in a circle */}
-      <div className="flex justify-center mb-6">
-        <div className="w-20 h-20 rounded-full overflow-hidden bg-white shadow-lg">
-          <img 
-            src="/attached_assets/Screenshot 2025-03-12 at 6.44.42 PM.png" 
-            alt="MarketIQ Logo" 
-            className="w-full h-full object-contain p-2"
-          />
-        </div>
-      </div>
       <h2 className="text-2xl font-bold text-center">
         {isLogin ? "Welcome Back!" : "Create Your Account"}
       </h2>
@@ -232,14 +222,7 @@ export default function AuthPage() {
         <nav className="bg-white border-b fixed w-full top-0 z-50">
           <div className="container mx-auto px-4 py-4">
             <div className="flex justify-between items-center">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-full overflow-hidden">
-                  <img
-                    src="/attached_assets/Screenshot 2025-03-12 at 6.44.42 PM.png"
-                    alt="MarketIQ Logo"
-                    className="w-full h-full object-contain"
-                  />
-                </div>
+              <div className="flex items-center">
                 <h1 className="text-2xl font-bold text-blue-600">MarketIQ</h1>
               </div>
               <div className="flex gap-4">
