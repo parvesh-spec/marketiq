@@ -63,12 +63,14 @@ export function DefaultTemplate({
 
         <div className="mt-12 mb-8 text-center">
           <span className="text-gray-600">Managed by </span>
-          <Link
-            href="/"
+          <a
+            href="https://marketiq.agency/contact"
+            target="_blank"
+            rel="noopener noreferrer"
             className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
           >
             MarketIQ
-          </Link>
+          </a>
         </div>
       </div>
     </div>
