@@ -106,13 +106,15 @@ export function DarkTemplate({ channel, onTelegramClick }: LandingPageTemplatePr
 
         {/* Footer */}
         <div className="fixed bottom-8 left-0 right-0 text-center">
-          <Link
-            href="/"
+          <a
+            href="https://marketiq.agency/contact"
+            target="_blank"
+            rel="noopener noreferrer"
             className="inline-flex flex-col items-center px-8 py-4 bg-black/50 border border-gray-800 rounded-full text-white hover:bg-black/70 transition shadow-lg"
           >
             <span className="text-sm text-gray-400">Powered by</span>
             <span className="font-semibold">Market IQ</span>
-          </Link>
+          </a>
         </div>
       </div>
     </div>
