@@ -118,14 +118,12 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
         {/* Footer CTA */}
         <div className="fixed bottom-8 left-0 right-0 text-center">
           <span className="text-gray-600">Create your own landing page </span>
-          <a
-            href="https://marketiq.agency/contact"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link 
+            href="/" 
             className="text-gray-900 hover:text-gray-700 font-semibold text-lg"
           >
             MarketIQ
-          </a>
+          </Link>
         </div>
       </div>
     </div>
