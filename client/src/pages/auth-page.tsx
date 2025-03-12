@@ -73,9 +73,11 @@ export default function AuthPage() {
     <div className="mb-6">
       <div className="flex justify-center mb-8">
         <img 
-          src="/marketiq-logo.png" 
+          src="/marketiq-logo.svg" 
           alt="MarketIQ Logo" 
           className="w-28 h-auto"
+          width={112}
+          height={40}
         />
       </div>
       <h2 className="text-2xl font-bold text-center">
@@ -228,9 +230,11 @@ export default function AuthPage() {
             <div className="flex justify-between items-center">
               <div className="flex items-center">
                 <img 
-                  src="/marketiq-logo.png" 
+                  src="/marketiq-logo.svg" 
                   alt="MarketIQ" 
                   className="h-8 w-auto"
+                  width={96}
+                  height={32}
                 />
               </div>
               <div className="flex gap-4">
