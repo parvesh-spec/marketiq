@@ -11,7 +11,7 @@ import {
 import { useAuth } from "@/hooks/use-auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
-import { useLocation, Link } from "wouter";
+import { useLocation } from "wouter";
 import { loginUserSchema, insertUserSchema, type InsertUser } from "@shared/schema";
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import { useState, useEffect } from "react";
@@ -223,14 +223,7 @@ export default function AuthPage() {
           <div className="container mx-auto px-4 py-4">
             <div className="flex justify-between items-center">
               <div className="flex items-center">
-                <Link href="/" className="flex items-center">
-                  <img
-                    src="/logo.png"
-                    alt="MarketIQ"
-                    className="h-8 w-auto"
-                  />
-                  <span className="text-2xl font-bold text-blue-600 ml-2">MarketIQ</span>
-                </Link>
+                <h1 className="text-2xl font-bold text-blue-600">MarketIQ</h1>
               </div>
               <div className="flex gap-4">
                 <Button

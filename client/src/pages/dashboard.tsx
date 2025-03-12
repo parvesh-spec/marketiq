@@ -29,7 +29,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatIndianNumber } from "@/lib/utils";
 import { TemplateDropdown } from "@/components/template-dropdown";
-import Link from 'next/link';
 
 
 // Channel Info Dialog Component
@@ -484,14 +483,7 @@ export default function Dashboard() {
         <div className="container mx-auto px-4 py-6">
           <div className="flex justify-between items-center">
             <div>
-              <Link href="/" className="flex items-center">
-                <img
-                  src="/logo.png"
-                  alt="MarketIQ"
-                  className="h-8 w-auto"
-                />
-                <span className="text-2xl font-bold text-white ml-2">MarketIQ</span>
-              </Link>
+              <h1 className="text-2xl font-bold text-white">MarketIQ</h1>
             </div>
             <div className="flex items-center gap-4">
               <span className="text-white/90">Welcome, {user?.username}</span>
