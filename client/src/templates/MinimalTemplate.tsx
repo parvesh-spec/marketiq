@@ -56,14 +56,12 @@ export function MinimalTemplate({ channel, onTelegramClick }: LandingPageTemplat
 
         <div className="mt-32 text-center">
           <span className="text-gray-500">Create your own landing page </span>
-          <a
-            href="https://marketiq.agency/contact"
-            target="_blank"
-            rel="noopener noreferrer"
+          <Link 
+            href="/" 
             className="text-gray-900 hover:text-black font-semibold text-lg"
           >
             MarketIQ
-          </a>
+          </Link>
         </div>
       </div>
     </div>
