@@ -39,18 +39,21 @@ export default function AuthPage() {
     },
   });
 
+  // Reset forms when switching between login and register
   useEffect(() => {
     loginForm.reset();
     registerForm.reset();
     setShowPassword(false);
   }, [isLogin]);
 
+  // Redirect if already logged in
   useEffect(() => {
     if (user) {
       setLocation("/");
     }
   }, [user, setLocation]);
 
+  // Add keyboard navigation
   useEffect(() => {
     const handleKeyPress = (e: KeyboardEvent) => {
       if (e.key === 'Enter' && e.ctrlKey) {
@@ -71,17 +74,6 @@ export default function AuthPage() {
 
   const AuthFormContent = () => (
     <div className="mb-6">
-      <div className="flex justify-center mb-8">
-        <img 
-          src="/marketiq-logo.svg" 
-          alt="MarketIQ Logo" 
-          className="w-28 h-auto"
-          width={112}
-          height={40}
-          loading="eager"
-          decoding="async"
-        />
-      </div>
       <h2 className="text-2xl font-bold text-center">
         {isLogin ? "Welcome Back!" : "Create Your Account"}
       </h2>
@@ -231,15 +223,7 @@ export default function AuthPage() {
           <div className="container mx-auto px-4 py-4">
             <div className="flex justify-between items-center">
               <div className="flex items-center">
-                <img 
-                  src="/marketiq-logo.svg" 
-                  alt="MarketIQ" 
-                  className="h-8 w-auto"
-                  width={96}
-                  height={32}
-                  loading="eager"
-                  decoding="async"
-                />
+                <h1 className="text-2xl font-bold text-blue-600">MarketIQ</h1>
               </div>
               <div className="flex gap-4">
                 <Button
@@ -279,6 +263,7 @@ export default function AuthPage() {
         </Dialog>
 
         <main className="pt-20">
+          {/* Hero Section */}
           <section className="bg-gradient-to-b from-blue-50 to-white py-20">
             <div className="container mx-auto px-4">
               <div className="max-w-4xl mx-auto text-center">
@@ -302,6 +287,7 @@ export default function AuthPage() {
             </div>
           </section>
 
+          {/* Benefits Section */}
           <section className="py-20">
             <div className="container mx-auto px-4">
               <h2 className="text-3xl font-bold text-center mb-12">Why Choose MarketIQ?</h2>
