@@ -2,7 +2,10 @@ import { LandingPageTemplateProps } from "./types";
 import { formatIndianNumber } from "@/lib/utils";
 import { Link } from "wouter";
 
-export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTemplateProps) {
+export function ProfessionalTemplate({
+  channel,
+  onTelegramClick,
+}: LandingPageTemplateProps) {
   return (
     <div className="min-h-screen bg-slate-50 font-sans">
       {/* Corporate header */}
@@ -34,7 +37,9 @@ export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTe
             <div className="space-y-8">
               <div className="inline-flex items-center px-3 py-1 rounded-full bg-blue-50 border border-blue-100">
                 <span className="flex h-2 w-2 rounded-full bg-blue-600 mr-2"></span>
-                <span className="text-sm font-medium text-blue-900">Verified Channel</span>
+                <span className="text-sm font-medium text-blue-900">
+                  Verified Channel
+                </span>
               </div>
 
               <div>
@@ -42,7 +47,9 @@ export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTe
                   {channel.name}
                 </h1>
                 {channel.nickname && (
-                  <p className="mt-2 text-xl text-slate-600">@{channel.nickname}</p>
+                  <p className="mt-2 text-xl text-slate-600">
+                    @{channel.nickname}
+                  </p>
                 )}
               </div>
 
@@ -53,7 +60,12 @@ export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTe
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
                 </svg>
                 <span className="text-lg font-medium">
                   {formatIndianNumber(channel.subscribers)} subscribers
@@ -86,7 +98,12 @@ export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTe
                       stroke="currentColor"
                       viewBox="0 0 24 24"
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M13 7l5 5m0 0l-5 5m5-5H6"
+                      />
                     </svg>
                   </a>
                 </div>
@@ -105,7 +122,9 @@ export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTe
                   decoding="async"
                 />
                 <div className="mt-8 p-6 bg-slate-50 rounded-lg border border-slate-100">
-                  <h3 className="font-semibold text-slate-900">Channel Statistics</h3>
+                  <h3 className="font-semibold text-slate-900">
+                    Channel Statistics
+                  </h3>
                   <dl className="mt-4 grid grid-cols-2 gap-4">
                     <div>
                       <dt className="text-sm text-slate-500">Subscribers</dt>
@@ -115,7 +134,9 @@ export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTe
                     </div>
                     <div>
                       <dt className="text-sm text-slate-500">Status</dt>
-                      <dd className="mt-1 text-lg font-medium text-blue-600">Active</dd>
+                      <dd className="mt-1 text-lg font-medium text-blue-600">
+                        Active
+                      </dd>
                     </div>
                   </dl>
                 </div>
@@ -126,14 +147,16 @@ export function ProfessionalTemplate({ channel, onTelegramClick }: LandingPageTe
       </main>
 
       {/* CTA Section */}
-      <div className="fixed bottom-8 left-0 right-0 text-center">
-        <span className="text-slate-600">Create your own landing page </span>
-        <Link 
-          href="/" 
-          className="text-slate-900 hover:text-slate-700 font-semibold text-lg"
+      <div className="mt-32 text-center">
+        <span className="text-gray-500">Managed By </span>
+        <a
+          href="https://marketiq.agency/contact"
+          className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
+          target="_blank"
+          rel="noopener noreferrer"
         >
           MarketIQ
-        </Link>
+        </a>
       </div>
     </div>
   );

@@ -2,18 +2,21 @@ import { LandingPageTemplateProps } from "./types";
 import { formatIndianNumber } from "@/lib/utils";
 import { Link } from "wouter";
 
-export function LightPatternTemplate({ channel, onTelegramClick }: LandingPageTemplateProps) {
+export function LightPatternTemplate({
+  channel,
+  onTelegramClick,
+}: LandingPageTemplateProps) {
   return (
     <div className="min-h-screen font-sans relative">
       {/* Background with pattern */}
       <div className="absolute inset-0 bg-gradient-to-br from-[#dcf5dd] to-[#b8e6ba] z-0"></div>
-      <div 
+      <div
         className="absolute inset-0 z-10 bg-contain opacity-20 mix-blend-multiply"
         style={{
           backgroundImage: `url('/pattern.png')`,
-          backgroundRepeat: 'repeat',
-          backgroundSize: '60px',
-          backgroundPosition: 'center'
+          backgroundRepeat: "repeat",
+          backgroundSize: "60px",
+          backgroundPosition: "center",
         }}
       ></div>
 
@@ -63,7 +66,12 @@ export function LightPatternTemplate({ channel, onTelegramClick }: LandingPageTe
                   stroke="currentColor"
                   viewBox="0 0 24 24"
                 >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+                  />
                 </svg>
                 <span className="text-lg font-medium">
                   {formatIndianNumber(channel.subscribers)} subscribers
@@ -96,7 +104,12 @@ export function LightPatternTemplate({ channel, onTelegramClick }: LandingPageTe
                     stroke="currentColor"
                     viewBox="0 0 24 24"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                    <path
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      strokeWidth={2}
+                      d="M13 7l5 5m0 0l-5 5m5-5H6"
+                    />
                   </svg>
                 </a>
               </div>
@@ -105,14 +118,16 @@ export function LightPatternTemplate({ channel, onTelegramClick }: LandingPageTe
         </div>
 
         {/* Footer */}
-        <div className="fixed bottom-8 left-0 right-0 text-center">
-          <span className="text-gray-600">Create your own landing page </span>
-          <Link 
-            href="/" 
-            className="text-gray-900 hover:text-gray-700 font-semibold text-lg"
+        <div className="mt-32 text-center">
+          <span className="text-gray-500">Managed By </span>
+          <a
+            href="https://marketiq.agency/contact"
+            className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
+            target="_blank"
+            rel="noopener noreferrer"
           >
             MarketIQ
-          </Link>
+          </a>
         </div>
       </div>
     </div>
