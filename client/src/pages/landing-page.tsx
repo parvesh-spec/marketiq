@@ -90,27 +90,33 @@ export default function ChannelPage() {
         try {
           console.log('\n=== Contact Event Tracking ===');
           console.log('🔄 Triggering client-side tracking...');
-          trackContact(
+
+          // Get event_id from client-side tracking
+          const { eventId, success } = trackContact(
             channelQuery.data.name,
             channelQuery.data.uuid
           );
           console.log('✅ Client-side tracking complete');
 
-          console.log('🔄 Adding noscript tracking...');
-          const noscript = document.createElement('noscript');
-          const img = document.createElement('img');
-          img.height = 1;
-          img.width = 1;
-          img.style.display = 'none';
-          img.src = `https://www.facebook.com/tr?id=${channelQuery.data.custom_pixel_id || '520700944644'}&ev=Contact&noscript=1`;
-          noscript.appendChild(img);
-          document.body.appendChild(noscript);
-          console.log('✅ Noscript tracking added');
+          // Only proceed with server-side tracking if client-side was successful
+          if (success) {
+            console.log('🔄 Adding noscript tracking...');
+            const noscript = document.createElement('noscript');
+            const img = document.createElement('img');
+            img.height = 1;
+            img.width = 1;
+            img.style.display = 'none';
+            img.src = `https://www.facebook.com/tr?id=${channelQuery.data.custom_pixel_id || '520700944644'}&ev=Contact&noscript=1&event_id=${eventId}`;
+            noscript.appendChild(img);
+            document.body.appendChild(noscript);
+            console.log('✅ Noscript tracking added');
 
-          console.log('🔄 Sending server-side tracking request...');
-          const response = await trackSubscribe(channelQuery.data.uuid);
-          const result = await response.json();
-          console.log('✅ Server tracking response:', result);
+            console.log('🔄 Sending server-side tracking request...');
+            const response = await trackSubscribe(channelQuery.data.uuid, eventId);
+            const result = await response.json();
+            console.log('✅ Server tracking response:', result);
+          }
+
           console.log('=== End Contact Event Tracking ===\n');
         } catch (error) {
           console.warn('⚠️ Error during contact event tracking:', error);
