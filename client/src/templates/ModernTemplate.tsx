@@ -2,11 +2,14 @@ import { LandingPageTemplateProps } from "./types";
 import { formatIndianNumber } from "@/lib/utils";
 import { Link } from "wouter";
 
-export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplateProps) {
+export function ModernTemplate({
+  channel,
+  onTelegramClick,
+}: LandingPageTemplateProps) {
   // Debug log to verify logo path
-  console.log('Logo path in ModernTemplate:', {
+  console.log("Logo path in ModernTemplate:", {
     channel_name: channel.name,
-    logo_url: channel.logo
+    logo_url: channel.logo,
   });
 
   return (
@@ -14,7 +17,10 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
       {/* Modern header with blur effect */}
       <div className="sticky top-0 backdrop-blur-md bg-white/70 border-b border-gray-200/20 z-50">
         <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-          <Link href="/" className="font-bold text-2xl bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent">
+          <Link
+            href="/"
+            className="font-bold text-2xl bg-gradient-to-r from-violet-600 to-indigo-600 bg-clip-text text-transparent"
+          >
             {/* Empty link for consistent styling */}
           </Link>
           <a
@@ -64,7 +70,7 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
 
               {/* CTA section */}
               <div className="space-y-6">
-                <div 
+                <div
                   className="text-2xl font-semibold text-red-500 animate-pulse"
                   id="countdown"
                 >
@@ -80,13 +86,18 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
                 >
                   <span className="relative flex items-center gap-2 rounded-xl bg-white px-8 py-4 text-lg font-bold text-gray-900 transition-all group-hover:bg-opacity-0 group-hover:text-white">
                     Join Channel
-                    <svg 
-                      className="w-5 h-5 transition-transform group-hover:translate-x-1" 
-                      fill="none" 
-                      stroke="currentColor" 
+                    <svg
+                      className="w-5 h-5 transition-transform group-hover:translate-x-1"
+                      fill="none"
+                      stroke="currentColor"
                       viewBox="0 0 24 24"
                     >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M13 7l5 5m0 0l-5 5m5-5H6"
+                      />
                     </svg>
                   </span>
                 </a>
@@ -105,8 +116,8 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
                     loading="eager"
                     decoding="async"
                     onError={(e) => {
-                      console.error('Error loading logo:', e);
-                      e.currentTarget.src = '/default-channel-logo.png';
+                      console.error("Error loading logo:", e);
+                      e.currentTarget.src = "/default-channel-logo.png";
                     }}
                   />
                 </div>
@@ -116,14 +127,16 @@ export function ModernTemplate({ channel, onTelegramClick }: LandingPageTemplate
         </div>
 
         {/* Footer CTA */}
-        <div className="fixed bottom-8 left-0 right-0 text-center">
-          <span className="text-gray-600">Create your own landing page </span>
-          <Link 
-            href="/" 
-            className="text-gray-900 hover:text-gray-700 font-semibold text-lg"
+        <div className="mt-32 text-center">
+          <span className="text-gray-500">Managed By </span>
+          <a
+            href="https://marketiq.agency/contact"
+            className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
+            target="_blank"
+            rel="noopener noreferrer"
           >
             MarketIQ
-          </Link>
+          </a>
         </div>
       </div>
     </div>
