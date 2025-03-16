@@ -85,41 +85,50 @@ export async function initFacebookPixel(pixelId: string): Promise<void> {
   }
 }
 
-// Track Contact event
-export function trackContact(name: string, uuid: string): boolean {
+// Generate unique event ID
+function generateEventId(uuid: string): string {
+  return `${uuid}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+}
+
+// Track Contact event with event_id
+export function trackContact(name: string, uuid: string): { success: boolean, eventId: string } {
   console.log('🔄 Attempting to track Contact event:', { name, uuid });
 
   try {
+    const eventId = generateEventId(uuid);
+
     // Check if tracking is possible
     if (!isFbqAvailable()) {
       console.warn('⚠️ Facebook Pixel not available (might be blocked)');
-      return false;
+      return { success: false, eventId };
     }
 
     const params = {
       content_name: name,
       content_type: 'channel',
-      content_ids: [uuid]
+      content_ids: [uuid],
+      event_id: eventId // Add event_id parameter
     };
 
     window.fbq('track', 'Contact', params);
     console.log('✅ Contact event tracked successfully:', params);
-    return true;
+    return { success: true, eventId };
   } catch (error) {
     console.warn('⚠️ Error tracking Contact event:', error);
-    return false;
+    return { success: false, eventId: '' };
   }
 }
 
-// Track server-side events (for conversion reliability)
-export async function trackServerSide(uuid: string): Promise<Response> {
+// Track server-side events with event_id
+export async function trackServerSide(uuid: string, eventId: string): Promise<Response> {
   console.log('🔄 Sending server-side tracking request for:', uuid);
 
   try {
     const response = await fetch(`/api/channels/${uuid}/track-subscribe`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      credentials: 'include'
+      credentials: 'include',
+      body: JSON.stringify({ eventId }) // Pass event_id to server
     });
 
     if (!response.ok) {
