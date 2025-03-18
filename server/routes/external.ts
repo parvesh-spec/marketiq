@@ -47,8 +47,8 @@ router.post("/channels", validateApiKey, async (req: AuthenticatedRequest, res: 
     // Enhanced auth debugging
     console.log('\n=== Channel Creation Request Debug ===');
     console.log('Raw form data received:', req.body);
+    console.log('Description received:', req.body.description);
     console.log('Template before validation:', req.body.template);
-    console.log('Template schema validation:', req.body.template);
 
     // Validate user exists
     const user = await storage.getUser(req.user.id);
@@ -63,13 +63,14 @@ router.post("/channels", validateApiKey, async (req: AuthenticatedRequest, res: 
       nickname: req.body.nickname || undefined,
       subscribers: parseInt(req.body.subscribers),
       invite_link: req.body.invite_link,
-      description: req.body.description || undefined,
+      description: req.body.description ? String(req.body.description).trim() : undefined, // Ensure description is properly handled
       custom_pixel_id: req.body.custom_pixel_id || undefined,
       custom_access_token: req.body.custom_access_token || undefined,
       template: req.body.template || 'default'
     });
 
     console.log('✅ Channel data validated:', channelData);
+    console.log('Description after validation:', channelData.description);
 
     // Validate and fetch logo URL
     const logoUrl = req.body.logo;
@@ -116,7 +117,8 @@ router.post("/channels", validateApiKey, async (req: AuthenticatedRequest, res: 
 
       console.log('📤 Sending API response with URL:', {
         uuid: channel.uuid,
-        url: channelUrl
+        url: channelUrl,
+        description: channel.description // Log description in response
       });
 
       // Return success response with channel URL
@@ -125,6 +127,7 @@ router.post("/channels", validateApiKey, async (req: AuthenticatedRequest, res: 
         channel: {
           uuid: channel.uuid,
           name: channel.name,
+          description: channel.description, // Include description in response
           channel_url: channelUrl
         }
       });
