@@ -408,12 +408,38 @@ export class DatabaseStorage implements IStorage {
     console.log('Creating visa agency details for channel:', channelId);
     
     try {
+      // Get the channel to get its logo
+      const [channel] = await db
+        .select()
+        .from(channels)
+        .where(eq(channels.id, channelId));
+      
+      if (!channel) {
+        throw new Error('Channel not found');
+      }
+      
+      // Prepare data for insertion
+      const insertData = {
+        channel_id: channelId,
+        company_name: details.company_name || channel.name,
+        whatsapp_number: details.whatsapp_number,
+        logo: details.logo || channel.logo,
+        visa_types: details.visa_types || [],
+        destination_countries: details.destination_countries || [],
+        description: details.description || channel.description,
+        nickname: details.nickname || channel.nickname,
+        custom_pixel_id: details.custom_pixel_id || channel.custom_pixel_id,
+        custom_access_token: details.custom_access_token || channel.custom_access_token,
+        office_address: details.office_address,
+        business_hours: details.business_hours,
+        success_rate: details.success_rate,
+        established_year: details.established_year,
+        verified: details.verified || false
+      };
+      
       const [agencyDetails] = await db
         .insert(visaAgencyDetails)
-        .values({
-          ...details,
-          channel_id: channelId
-        })
+        .values(insertData)
         .returning();
       
       console.log('Visa agency details created successfully:', {
@@ -440,13 +466,25 @@ export class DatabaseStorage implements IStorage {
         return this.createVisaAgencyDetails(details as InsertVisaAgencyDetails, channelId);
       }
       
+      // Format any array fields properly to ensure they are compatible with JSON column
+      let updateData: any = { ...details };
+      
+      // Ensure arrays are properly formatted
+      if (details.visa_types) {
+        updateData.visa_types = Array.isArray(details.visa_types) ? details.visa_types : [];
+      }
+      
+      if (details.destination_countries) {
+        updateData.destination_countries = Array.isArray(details.destination_countries) ? details.destination_countries : [];
+      }
+      
+      // Add updated timestamp
+      updateData.updated_at = new Date();
+      
       // Update existing details
       const [updatedDetails] = await db
         .update(visaAgencyDetails)
-        .set({
-          ...details,
-          updated_at: new Date()
-        })
+        .set(updateData)
         .where(eq(visaAgencyDetails.channel_id, channelId))
         .returning();
       
