@@ -9,6 +9,7 @@ import { MinimalTemplate } from "@/templates/MinimalTemplate";
 import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
 import { DarkTemplate } from "@/templates/DarkTemplate";
 import { LightPatternTemplate } from "@/templates/LightPatternTemplate";
+import { WhatsAppTemplate } from "@/templates/WhatsAppTemplate";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ChannelForm } from "@/components/channel-form";
 import { useState } from "react";
@@ -16,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { type Channel } from "@shared/schema";
+import { LandingPageTemplateProps } from "@/templates/types";
 
 // Dummy channel data for preview
 const PREVIEW_CHANNEL: Channel = {
@@ -37,14 +39,14 @@ const PREVIEW_CHANNEL: Channel = {
 
 export type TemplateType = "default" | "modern" | "minimal" | "professional" | "dark" | "lightPattern" | "whatsapp";
 
-const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<{ channel: Channel }>> = {
+const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<LandingPageTemplateProps>> = {
   default: DefaultTemplate,
   modern: ModernTemplate,
   minimal: MinimalTemplate,
   professional: ProfessionalTemplate,
   dark: DarkTemplate,
   lightPattern: LightPatternTemplate,
-  whatsapp: ModernTemplate // Temporarily using ModernTemplate, we'll create a WhatsApp template soon
+  whatsapp: WhatsAppTemplate
 };
 
 export default function TemplatesPage() {
@@ -131,7 +133,7 @@ export default function TemplatesPage() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateType, React.ComponentType<{ channel: Channel }>][]).map(([id, Template]) => (
+          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateType, React.ComponentType<LandingPageTemplateProps>][]).map(([id, Template]) => (
             <Card key={id} className="overflow-hidden">
               <CardHeader>
                 <CardTitle className="capitalize">{id} Template</CardTitle>
