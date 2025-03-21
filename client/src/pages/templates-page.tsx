@@ -35,7 +35,7 @@ const PREVIEW_CHANNEL: Channel = {
   template: "default"
 };
 
-export type TemplateType = "default" | "modern" | "minimal" | "professional" | "dark" | "lightPattern";
+export type TemplateType = "default" | "modern" | "minimal" | "professional" | "dark" | "lightPattern" | "whatsapp";
 
 const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<{ channel: Channel }>> = {
   default: DefaultTemplate,
@@ -43,7 +43,8 @@ const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<{ channel: C
   minimal: MinimalTemplate,
   professional: ProfessionalTemplate,
   dark: DarkTemplate,
-  lightPattern: LightPatternTemplate
+  lightPattern: LightPatternTemplate,
+  whatsapp: ModernTemplate // Temporarily using ModernTemplate, we'll create a WhatsApp template soon
 };
 
 export default function TemplatesPage() {
