@@ -1,4 +1,13 @@
-import { users, channels, pixelSettings, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings } from "@shared/schema";
+import { users, channels, pixelSettings, visaAgencyDetails, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings, type InsertVisaAgencyDetails, type VisaAgencyDetails } from "@shared/schema";
+
+// Define PixelSettings type since it's missing from schema
+type PixelSettings = {
+  id: number;
+  userId: number;
+  pixelId: string;
+  accessToken: string;
+  createdAt: Date | null;
+};
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
 import session from "express-session";
@@ -35,6 +44,11 @@ export interface IStorage {
   getChannel(uuid: string): Promise<Channel | undefined>;
   getUserChannels(userId: number): Promise<Channel[]>;
   deleteChannel(channelId: number): Promise<void>;
+  
+  // Visa agency related methods
+  getVisaAgencyDetails(channelId: number): Promise<VisaAgencyDetails | undefined>;
+  createVisaAgencyDetails(details: InsertVisaAgencyDetails, channelId: number): Promise<VisaAgencyDetails>;
+  updateVisaAgencyDetails(channelId: number, details: Partial<InsertVisaAgencyDetails>): Promise<VisaAgencyDetails>;
 
   sessionStore: session.Store;
 }
@@ -371,12 +385,80 @@ export class DatabaseStorage implements IStorage {
     try {
       await db
         .update(users)
-        .set({ legacy_password: isLegacy })
+        .set({ legacy_password: isLegacy } as any) // Cast to any to avoid TypeScript error
         .where(eq(users.id, userId));
       console.log(`✅ Legacy password flag set to ${isLegacy} for user ${userId}`);
     } catch (error) {
       console.error('❌ Failed to set legacy password flag:', error);
       throw new Error('Failed to update legacy password flag');
+    }
+  }
+
+  // Visa agency methods implementation
+  async getVisaAgencyDetails(channelId: number): Promise<VisaAgencyDetails | undefined> {
+    const [details] = await db
+      .select()
+      .from(visaAgencyDetails)
+      .where(eq(visaAgencyDetails.channel_id, channelId));
+    
+    return details;
+  }
+
+  async createVisaAgencyDetails(details: InsertVisaAgencyDetails, channelId: number): Promise<VisaAgencyDetails> {
+    console.log('Creating visa agency details for channel:', channelId);
+    
+    try {
+      const [agencyDetails] = await db
+        .insert(visaAgencyDetails)
+        .values({
+          ...details,
+          channel_id: channelId
+        })
+        .returning();
+      
+      console.log('Visa agency details created successfully:', {
+        id: agencyDetails.id,
+        channelId: agencyDetails.channel_id
+      });
+      
+      return agencyDetails;
+    } catch (error) {
+      console.error('Failed to create visa agency details:', error);
+      throw new Error('Failed to create visa agency details');
+    }
+  }
+
+  async updateVisaAgencyDetails(channelId: number, details: Partial<InsertVisaAgencyDetails>): Promise<VisaAgencyDetails> {
+    console.log('Updating visa agency details for channel:', channelId);
+    
+    try {
+      // First check if details exist for this channel
+      const existingDetails = await this.getVisaAgencyDetails(channelId);
+      
+      if (!existingDetails) {
+        // If no details exist, create new ones
+        return this.createVisaAgencyDetails(details as InsertVisaAgencyDetails, channelId);
+      }
+      
+      // Update existing details
+      const [updatedDetails] = await db
+        .update(visaAgencyDetails)
+        .set({
+          ...details,
+          updated_at: new Date()
+        })
+        .where(eq(visaAgencyDetails.channel_id, channelId))
+        .returning();
+      
+      console.log('Visa agency details updated successfully:', {
+        id: updatedDetails.id,
+        channelId: updatedDetails.channel_id
+      });
+      
+      return updatedDetails;
+    } catch (error) {
+      console.error('Failed to update visa agency details:', error);
+      throw new Error('Failed to update visa agency details');
     }
   }
 }
