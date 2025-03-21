@@ -42,14 +42,21 @@ const dummyTelegramClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
   e.preventDefault();
 };
 
-const TEMPLATE_COMPONENTS = {
-  default: (props: { channel: Channel }) => <DefaultTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
-  modern: (props: { channel: Channel }) => <ModernTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
-  minimal: (props: { channel: Channel }) => <MinimalTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
-  professional: (props: { channel: Channel }) => <ProfessionalTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
-  dark: (props: { channel: Channel }) => <DarkTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
-  lightPattern: (props: { channel: Channel }) => <LightPatternTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
-  visaAgency: (props: { channel: Channel }) => <VisaAgencyTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />
+// Define the template component type
+type TemplateComponentProps = {
+  channel: Channel;
+  onTelegramClick?: (e: React.MouseEvent<HTMLAnchorElement>) => void;
+};
+
+// Create template components with consistent prop interface
+const TEMPLATE_COMPONENTS: Record<TemplateName, React.ComponentType<TemplateComponentProps>> = {
+  default: (props: TemplateComponentProps) => <DefaultTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  modern: (props: TemplateComponentProps) => <ModernTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  minimal: (props: TemplateComponentProps) => <MinimalTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  professional: (props: TemplateComponentProps) => <ProfessionalTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  dark: (props: TemplateComponentProps) => <DarkTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  lightPattern: (props: TemplateComponentProps) => <LightPatternTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  visaAgency: (props: TemplateComponentProps) => <VisaAgencyTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />
 };
 
 export default function TemplatesPage() {
@@ -136,17 +143,17 @@ export default function TemplatesPage() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateName, React.ComponentType<{ channel: Channel }>][]).map(([id, Template]) => (
+          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateName, React.ComponentType<TemplateComponentProps>][]).map(([id, Template]) => (
             <Card key={id} className="overflow-hidden">
               <CardHeader>
-                <CardTitle className="capitalize">{id} Template</CardTitle>
+                <CardTitle className="capitalize">{id.replace(/([A-Z])/g, ' $1').trim()} Template</CardTitle>
               </CardHeader>
               <CardContent className="p-0">
                 <div className="h-[400px] overflow-y-auto border-t">
                   <div className="transform scale-[0.4] origin-top">
                     <Template 
                       channel={PREVIEW_CHANNEL}
-                      onTelegramClick={(e: React.MouseEvent) => {
+                      onTelegramClick={(e: React.MouseEvent<HTMLAnchorElement>) => {
                         e.preventDefault();
                       }}
                     />

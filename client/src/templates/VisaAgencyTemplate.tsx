@@ -5,7 +5,7 @@ import { FaPassport, FaPlane, FaGlobe, FaUsers, FaWhatsapp } from "react-icons/f
 
 export function VisaAgencyTemplate({
   channel,
-  onTelegramClick, // We'll repurpose this for WhatsApp
+  onTelegramClick, // Repurposed for WhatsApp
 }: LandingPageTemplateProps) {
   // Format WhatsApp link with channel invite link
   // We expect the invite_link to be in the format: "phone_number" (just the numbers)
