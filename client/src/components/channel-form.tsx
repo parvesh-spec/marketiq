@@ -189,10 +189,16 @@ export function ChannelForm({
           name="invite_link"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>Telegram Invite Link</FormLabel>
+              <FormLabel>
+                {form.watch('template') === 'visaAgency' 
+                  ? 'WhatsApp Number (with country code)' 
+                  : 'Telegram Invite Link'}
+              </FormLabel>
               <FormControl>
                 <Input 
-                  placeholder="https://t.me/your_channel" 
+                  placeholder={form.watch('template') === 'visaAgency' 
+                    ? "919876543210 (include country code)" 
+                    : "https://t.me/your_channel"} 
                   {...field} 
                 />
               </FormControl>
