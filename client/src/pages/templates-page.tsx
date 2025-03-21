@@ -9,6 +9,7 @@ import { MinimalTemplate } from "@/templates/MinimalTemplate";
 import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
 import { DarkTemplate } from "@/templates/DarkTemplate";
 import { LightPatternTemplate } from "@/templates/LightPatternTemplate";
+import { VisaAgencyTemplate } from "@/templates/VisaAgencyTemplate";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ChannelForm } from "@/components/channel-form";
 import { useState } from "react";
@@ -16,6 +17,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { type Channel } from "@shared/schema";
+import { TemplateName } from "@/templates/types";
 
 // Dummy channel data for preview
 const PREVIEW_CHANNEL: Channel = {
@@ -35,22 +37,26 @@ const PREVIEW_CHANNEL: Channel = {
   template: "default"
 };
 
-export type TemplateType = "default" | "modern" | "minimal" | "professional" | "dark" | "lightPattern";
+// Dummy function to handle telegram click for preview
+const dummyTelegramClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+  e.preventDefault();
+};
 
-const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<{ channel: Channel }>> = {
-  default: DefaultTemplate,
-  modern: ModernTemplate,
-  minimal: MinimalTemplate,
-  professional: ProfessionalTemplate,
-  dark: DarkTemplate,
-  lightPattern: LightPatternTemplate
+const TEMPLATE_COMPONENTS = {
+  default: (props: { channel: Channel }) => <DefaultTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  modern: (props: { channel: Channel }) => <ModernTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  minimal: (props: { channel: Channel }) => <MinimalTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  professional: (props: { channel: Channel }) => <ProfessionalTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  dark: (props: { channel: Channel }) => <DarkTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  lightPattern: (props: { channel: Channel }) => <LightPatternTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />,
+  visaAgency: (props: { channel: Channel }) => <VisaAgencyTemplate channel={props.channel} onTelegramClick={dummyTelegramClick} />
 };
 
 export default function TemplatesPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [selectedTemplate, setSelectedTemplate] = useState<TemplateType | null>(null);
+  const [selectedTemplate, setSelectedTemplate] = useState<TemplateName | null>(null);
 
   const templatesQuery = useQuery({
     queryKey: ["/api/templates"],
@@ -102,7 +108,7 @@ export default function TemplatesPage() {
     },
   });
 
-  const handleUseTemplate = (templateId: TemplateType) => {
+  const handleUseTemplate = (templateId: TemplateName) => {
     console.log('Selected template:', templateId);
     setSelectedTemplate(templateId);
     setIsCreateDialogOpen(true);
@@ -130,7 +136,7 @@ export default function TemplatesPage() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateType, React.ComponentType<{ channel: Channel }>][]).map(([id, Template]) => (
+          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateName, React.ComponentType<{ channel: Channel }>][]).map(([id, Template]) => (
             <Card key={id} className="overflow-hidden">
               <CardHeader>
                 <CardTitle className="capitalize">{id} Template</CardTitle>
@@ -172,7 +178,7 @@ export default function TemplatesPage() {
                 createChannelMutation.mutate(formData);
               }}
               isLoading={createChannelMutation.isPending}
-              defaultTemplate={selectedTemplate as TemplateType}
+              defaultTemplate={selectedTemplate as TemplateName}
             />
           </div>
         </DialogContent>
