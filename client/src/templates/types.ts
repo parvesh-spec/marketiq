@@ -3,6 +3,7 @@ import { Channel } from "@shared/schema";
 export interface LandingPageTemplateProps {
   channel: Channel;
   onTelegramClick: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  // Note: For visaAgency template, onTelegramClick is repurposed for WhatsApp tracking
 }
 
 // Define available templates
