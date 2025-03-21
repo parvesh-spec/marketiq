@@ -10,7 +10,6 @@ import { MinimalTemplate } from "@/templates/MinimalTemplate";
 import { DarkTemplate } from "@/templates/DarkTemplate";
 import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
 import { LightPatternTemplate } from "@/templates/LightPatternTemplate";
-import { VisaAgencyTemplate } from "@/templates/VisaAgencyTemplate";
 import { TemplateName } from "@/templates/types";
 
 const templates: Record<TemplateName, React.ComponentType<any>> = {
@@ -19,8 +18,7 @@ const templates: Record<TemplateName, React.ComponentType<any>> = {
   minimal: MinimalTemplate,
   professional: ProfessionalTemplate,
   dark: DarkTemplate,
-  lightPattern: LightPatternTemplate,
-  visaAgency: VisaAgencyTemplate
+  lightPattern: LightPatternTemplate
 };
 
 export default function ChannelPage() {
