@@ -25,41 +25,8 @@ export function ChannelForm({
 }: ChannelFormProps) {
   const [isAdditionalOpen, setIsAdditionalOpen] = useState(false);
 
-  // Extend the form schema to include logo field
-  type FormValues = {
-    name: string;
-    nickname: string;
-    subscribers: number;
-    invite_link: string;
-    description: string;
-    custom_pixel_id: string;
-    custom_access_token: string;
-    template: TemplateName;
-    logo?: FileList; // Add logo as optional FileList type
-  };
-
-  // Create a custom resolver that extends the schema to handle the logo field
-  const form = useForm<FormValues>({
-    resolver: async (data, context, options) => {
-      // Use the existing schema to validate most fields
-      const basicResult = await zodResolver(insertChannelSchema)(
-        // Filter out the logo field which isn't in the schema
-        { ...data, logo: undefined }, 
-        context, 
-        options
-      );
-      
-      // If there are errors in the basic validation, return them
-      if (basicResult.errors && Object.keys(basicResult.errors).length > 0) {
-        return basicResult;
-      }
-      
-      // Return the values with the logo field added back in
-      return {
-        values: { ...basicResult.values, logo: data.logo },
-        errors: basicResult.errors
-      };
-    },
+  const form = useForm({
+    resolver: zodResolver(insertChannelSchema),
     defaultValues: {
       name: "",
       nickname: "",
@@ -97,10 +64,10 @@ export function ChannelForm({
       formData.append("custom_access_token", data.custom_access_token);
     }
 
-    // Add logo if present (we can't use form.getValues directly for file inputs)
-    const logoElement = document.querySelector('input[type="file"]') as HTMLInputElement;
-    if (logoElement && logoElement.files && logoElement.files.length > 0) {
-      formData.append("logo", logoElement.files[0]);
+    // Add logo if present
+    const logoFiles = form.getValues("logo");
+    if (logoFiles?.[0]) {
+      formData.append("logo", logoFiles[0]);
     }
 
     // Debug output
@@ -222,16 +189,10 @@ export function ChannelForm({
           name="invite_link"
           render={({ field }) => (
             <FormItem>
-              <FormLabel>
-                {form.watch('template') === 'visaAgency' 
-                  ? 'WhatsApp Number (with country code)' 
-                  : 'Telegram Invite Link'}
-              </FormLabel>
+              <FormLabel>Telegram Invite Link</FormLabel>
               <FormControl>
                 <Input 
-                  placeholder={form.watch('template') === 'visaAgency' 
-                    ? "919876543210 (include country code)" 
-                    : "https://t.me/your_channel"} 
+                  placeholder="https://t.me/your_channel" 
                   {...field} 
                 />
               </FormControl>
