@@ -8,7 +8,7 @@ import { ModernTemplate } from "@/templates/ModernTemplate";
 import { MinimalTemplate } from "@/templates/MinimalTemplate";
 import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
 import { DarkTemplate } from "@/templates/DarkTemplate";
-import { LightPatternTemplate } from "@/templates/LightPatternTemplate";
+import { WhatsAppTemplate } from "@/templates/WhatsAppTemplate";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ChannelForm } from "@/components/channel-form";
 import { useState } from "react";
@@ -35,15 +35,15 @@ const PREVIEW_CHANNEL: Channel = {
   template: "default"
 };
 
-export type TemplateType = "default" | "modern" | "minimal" | "professional" | "dark" | "lightPattern";
+export type TemplateType = "default" | "modern" | "minimal" | "professional" | "dark" | "whatsapp";
 
-const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<{ channel: Channel }>> = {
+const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<LandingPageTemplateProps>> = {
   default: DefaultTemplate,
   modern: ModernTemplate,
   minimal: MinimalTemplate,
   professional: ProfessionalTemplate,
   dark: DarkTemplate,
-  lightPattern: LightPatternTemplate
+  whatsapp: WhatsAppTemplate
 };
 
 export default function TemplatesPage() {
@@ -130,7 +130,7 @@ export default function TemplatesPage() {
         </div>
 
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateType, React.ComponentType<{ channel: Channel }>][]).map(([id, Template]) => (
+          {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateType, React.ComponentType<LandingPageTemplateProps>][]).map(([id, Template]) => (
             <Card key={id} className="overflow-hidden">
               <CardHeader>
                 <CardTitle className="capitalize">{id} Template</CardTitle>
@@ -142,6 +142,11 @@ export default function TemplatesPage() {
                       channel={PREVIEW_CHANNEL}
                       onTelegramClick={(e: React.MouseEvent) => {
                         e.preventDefault();
+                      }}
+                      agencyInfo={{
+                        name: "MarketIQ",
+                        url: "https://marketiq.agency/contact",
+                        footerPrefix: "Managed By"
                       }}
                     />
                   </div>
