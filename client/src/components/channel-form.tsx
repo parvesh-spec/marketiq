@@ -41,6 +41,26 @@ export function ChannelForm({
       whatsapp_message: ""
     }
   });
+  
+  // Update invite_link when WhatsApp number changes or template changes to WhatsApp
+  useEffect(() => {
+    const whatsappNumber = form.watch("whatsapp_number");
+    const template = form.watch("template");
+    
+    if (template === 'whatsapp' && whatsappNumber) {
+      // Format number to remove spaces and ensure it has a + at the beginning
+      const formattedNumber = whatsappNumber.trim().replace(/\s+/g, '');
+      const whatsappLink = `https://wa.me/${formattedNumber}`;
+      
+      // If there's a message, add it to the link
+      const message = form.watch("whatsapp_message");
+      const fullLink = message 
+        ? `${whatsappLink}?text=${encodeURIComponent(message)}`
+        : whatsappLink;
+        
+      form.setValue("invite_link", fullLink);
+    }
+  }, [form]);
 
   const handleSubmit = form.handleSubmit((data) => {
     const formData = new FormData();
