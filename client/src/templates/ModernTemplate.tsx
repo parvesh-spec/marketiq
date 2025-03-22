@@ -128,7 +128,7 @@ export function ModernTemplate({
         </div>
 
         {/* Footer CTA */}
-        <div className="mt-32 text-center">
+        <div className="mt-10 text-center">
           <span className="text-gray-500">Managed By </span>
           <a
             href={agencyInfo?.url || "https://marketiq.agency/contact"}
