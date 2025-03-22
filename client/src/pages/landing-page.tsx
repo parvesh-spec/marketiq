@@ -9,7 +9,7 @@ import { ModernTemplate } from "@/templates/ModernTemplate";
 import { MinimalTemplate } from "@/templates/MinimalTemplate";
 import { DarkTemplate } from "@/templates/DarkTemplate";
 import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
-import { LightPatternTemplate } from "@/templates/LightPatternTemplate";
+import { WhatsAppTemplate } from "@/templates/WhatsAppTemplate";
 import { TemplateName } from "@/templates/types";
 
 const templates: Record<TemplateName, React.ComponentType<any>> = {
@@ -18,7 +18,7 @@ const templates: Record<TemplateName, React.ComponentType<any>> = {
   minimal: MinimalTemplate,
   professional: ProfessionalTemplate,
   dark: DarkTemplate,
-  lightPattern: LightPatternTemplate
+  whatsapp: WhatsAppTemplate
 };
 
 export default function ChannelPage() {
