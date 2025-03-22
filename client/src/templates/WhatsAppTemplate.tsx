@@ -9,22 +9,13 @@ export function WhatsAppTemplate({
 }: LandingPageTemplateProps) {
   return (
     <div className="min-h-screen font-sans relative">
-      {/* Background with pattern */}
-      <div className="absolute inset-0 bg-gradient-to-br from-[#dcf5dd] to-[#25D366] z-0"></div>
-      <div
-        className="absolute inset-0 z-10 bg-contain opacity-20 mix-blend-multiply"
-        style={{
-          backgroundImage: `url('/pattern.png')`,
-          backgroundRepeat: "repeat",
-          backgroundSize: "60px",
-          backgroundPosition: "center",
-        }}
-      ></div>
+      {/* White background */}
+      <div className="absolute inset-0 bg-white z-0"></div>
 
       {/* Content */}
       <div className="relative z-20">
         {/* Header */}
-        <div className="bg-white/70 backdrop-blur-sm shadow-sm">
+        <div className="bg-white shadow-sm">
           <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
             <Link href="/" className="text-xl font-semibold text-gray-900">
               {/* Empty link for consistent styling */}
@@ -42,7 +33,7 @@ export function WhatsAppTemplate({
 
         {/* Main Content */}
         <div className="max-w-4xl mx-auto px-4 py-12">
-          <div className="bg-white/80 backdrop-blur-sm rounded-2xl shadow-xl p-8">
+          <div className="bg-white rounded-2xl shadow-xl p-8">
             <div className="flex flex-col items-center text-center">
               <img
                 src={channel.logo}
@@ -56,41 +47,11 @@ export function WhatsAppTemplate({
                 {channel.name}
               </h1>
 
-              {channel.nickname && (
-                <p className="mt-2 text-gray-600">@{channel.nickname}</p>
-              )}
-
-              <div className="mt-4 flex items-center text-gray-700">
-                <svg
-                  className="w-5 h-5 text-[#25D366] mr-2"
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
-                  />
-                </svg>
-                <span className="text-lg font-medium">
-                  {formatIndianNumber(channel.subscribers)} subscribers
-                </span>
-              </div>
-
               <p className="mt-6 text-gray-600 leading-relaxed max-w-2xl">
                 {channel.description}
               </p>
 
-              <div className="mt-8 space-y-6">
-                <div
-                  id="countdown"
-                  className="text-xl font-semibold text-red-600"
-                >
-                  Invitation closes in 10s
-                </div>
-
+              <div className="mt-8">
                 <a
                   href={channel.invite_link}
                   onClick={onTelegramClick}
