@@ -33,7 +33,9 @@ const PREVIEW_CHANNEL: Channel = {
   custom_pixel_id: null,
   custom_access_token: null,
   deleted: false,
-  template: "default"
+  template: "default",
+  whatsapp_number: "+91 9876543210",
+  whatsapp_message: "Hello, I'm interested in your services"
 };
 
 export type TemplateType = "default" | "modern" | "minimal" | "professional" | "dark" | "whatsapp";
