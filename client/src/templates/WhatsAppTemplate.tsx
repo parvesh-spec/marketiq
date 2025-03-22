@@ -7,6 +7,25 @@ export function WhatsAppTemplate({
   onTelegramClick,
   agencyInfo,
 }: LandingPageTemplateProps) {
+  // Format WhatsApp number for correct URL
+  const formatWhatsAppNumber = (number: string | null | undefined): string => {
+    if (!number) return '';
+    // Remove all non-digit characters except the '+' at the beginning
+    return number.replace(/[^\d+]/g, '').replace(/^\+/, '');
+  };
+  
+  // Create WhatsApp link
+  const whatsappLink = () => {
+    const formattedNumber = formatWhatsAppNumber(channel.whatsapp_number);
+    if (!formattedNumber) return 'https://web.whatsapp.com/';
+    
+    const baseUrl = `https://wa.me/${formattedNumber}`;
+    if (channel.whatsapp_message) {
+      return `${baseUrl}?text=${encodeURIComponent(channel.whatsapp_message)}`;
+    }
+    return baseUrl;
+  };
+
   return (
     <div className="min-h-screen font-sans relative">
       {/* White background */}
@@ -17,9 +36,9 @@ export function WhatsAppTemplate({
         {/* Header */}
         <div className="bg-[#25D366] shadow-sm">
           <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <Link href="/" className="text-xl font-semibold text-white">
-              {/* Empty link for consistent styling */}
-            </Link>
+            <div className="text-xl font-semibold text-white">
+              {/* Empty div for consistent styling */}
+            </div>
             <a
               href="https://www.whatsapp.com/download"
               target="_blank"
@@ -53,7 +72,7 @@ export function WhatsAppTemplate({
 
               <div className="mt-8">
                 <a
-                  href={`https://wa.me/${channel.whatsapp_number?.replace(/\s+/g, '')}${channel.whatsapp_message ? `?text=${encodeURIComponent(channel.whatsapp_message)}` : ''}`}
+                  href={whatsappLink()}
                   onClick={onTelegramClick}
                   target="_blank"
                   rel="noopener noreferrer"
