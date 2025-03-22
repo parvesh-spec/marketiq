@@ -5,6 +5,7 @@ import { Link } from "wouter";
 export function DefaultTemplate({
   channel,
   onTelegramClick,
+  agencyInfo,
 }: LandingPageTemplateProps) {
   return (
     <div className="min-h-screen bg-[#f8f9fa] font-sans">
@@ -64,12 +65,12 @@ export function DefaultTemplate({
         <div className="mt-32 text-center">
           <span className="text-gray-500">Managed By </span>
           <a
-            href="https://marketiq.agency/contact"
+            href={agencyInfo?.url || "https://marketiq.agency/contact"}
             className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
             target="_blank"
             rel="noopener noreferrer"
           >
-            MarketIQ
+            {agencyInfo?.name || "MarketIQ"}
           </a>
         </div>
       </div>
