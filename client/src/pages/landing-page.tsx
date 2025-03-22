@@ -31,9 +31,10 @@ export default function ChannelPage() {
 
   // Fetch agency settings for the channel owner
   const agencyInfoQuery = useQuery<{agencyName: string, agencyUrl: string, agencyFooterPrefix: string}>({
-    queryKey: [`/api/agency-settings`],
+    queryKey: [`/api/channels/${uuid}/agency-info`],
     staleTime: 300000, // 5 minutes
-    gcTime: 3600000, // 1 hour
+    gcTime: 3600000, // 1 hour,
+    enabled: !!uuid, // Only run query if uuid is available
   });
 
   useEffect(() => {

@@ -398,6 +398,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if the fields exist in the database
       const hasAgencyFields = typeof user.agencyName !== 'undefined' || typeof user.agencyUrl !== 'undefined';
       
+      // Generate an ETag based on user ID and the values
+      const etag = `"agency-${user.id}-${Date.now()}"`;
+      res.set('ETag', etag);
+      
+      // Check if client cache is still valid
+      if (req.headers['if-none-match'] === etag) {
+        return res.status(304).end();
+      }
+      
+      // Set cache-control headers
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      
       res.json({
         agencyName: hasAgencyFields ? user.agencyName || 'MarketIQ' : 'MarketIQ',
         agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://marketiq.agency/contact' : 'https://marketiq.agency/contact',
@@ -405,6 +417,60 @@ export async function registerRoutes(app: Express): Promise<Server> {
       });
     } catch (error) {
       console.error('Error fetching agency settings:', error);
+      res.status(500).json({ error: String(error) });
+    }
+  });
+  
+  // Public endpoint to get agency info for a channel
+  app.get("/api/channels/:uuid/agency-info", async (req, res) => {
+    try {
+      const channel = await storage.getChannel(req.params.uuid);
+      if (!channel) {
+        return res.status(404).json({ error: 'Channel not found' });
+      }
+      
+      const user = await storage.getUser(channel.user_id);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      
+      // Generate cache key and ETag
+      const cacheKey = `agency_${channel.user_id}`;
+      const etag = `"${cacheKey}-${Date.now()}"`;
+      
+      // Check if this info is cached
+      const cachedInfo = cache.get(cacheKey);
+      if (cachedInfo) {
+        res.set('ETag', etag);
+        
+        // Check if client cache is still valid
+        if (req.headers['if-none-match'] === etag) {
+          return res.status(304).end();
+        }
+        
+        res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+        return res.json(cachedInfo);
+      }
+      
+      // Check if the fields exist in the database
+      const hasAgencyFields = typeof user.agencyName !== 'undefined' || typeof user.agencyUrl !== 'undefined';
+      
+      const agencyInfo = {
+        agencyName: hasAgencyFields ? user.agencyName || 'MarketIQ' : 'MarketIQ',
+        agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://marketiq.agency/contact' : 'https://marketiq.agency/contact',
+        agencyFooterPrefix: user.agencyFooterPrefix || 'Managed By'
+      };
+      
+      // Cache for 5 minutes
+      cache.set(cacheKey, agencyInfo);
+      
+      // Set cache headers
+      res.set('ETag', etag);
+      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+      
+      res.json(agencyInfo);
+    } catch (error) {
+      console.error('Error fetching channel agency info:', error);
       res.status(500).json({ error: String(error) });
     }
   });
