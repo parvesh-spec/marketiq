@@ -5,6 +5,7 @@ import { Link } from "wouter";
 export function ModernTemplate({
   channel,
   onTelegramClick,
+  agencyInfo,
 }: LandingPageTemplateProps) {
   // Debug log to verify logo path
   console.log("Logo path in ModernTemplate:", {
