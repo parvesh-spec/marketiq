@@ -11,12 +11,37 @@ import { DEFAULT_TEMPLATE, type TemplateName } from "@shared/templates";
 import { ChevronDown, ChevronUp, Settings, Loader2 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { TEMPLATE_OPTIONS } from "@/templates/types";
+import * as z from "zod";
 
 interface ChannelFormProps {
   onSubmit: (data: FormData) => void;
   isLoading?: boolean;
   defaultTemplate?: TemplateName;
 }
+
+// Create a custom schema that has conditional fields based on template
+const customFormSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  nickname: z.string().optional(),
+  subscribers: z.coerce.number().min(0),
+  invite_link: z.string().min(1, "Invite link is required"),
+  description: z.string().optional(),
+  custom_pixel_id: z.string().optional(),
+  custom_access_token: z.string().optional(),
+  template: z.string().min(1, "Template is required"),
+  whatsapp_number: z.string().optional(),
+  whatsapp_message: z.string().optional(),
+})
+.refine((data) => {
+  // If this is a WhatsApp template, the WhatsApp number field should be filled
+  if (data.template === 'whatsapp') {
+    return !!data.whatsapp_number;
+  }
+  return true;
+}, {
+  message: "WhatsApp number is required for WhatsApp template",
+  path: ["whatsapp_number"]
+});
 
 export function ChannelForm({ 
   onSubmit, 
@@ -25,14 +50,15 @@ export function ChannelForm({
 }: ChannelFormProps) {
   const [isAdditionalOpen, setIsAdditionalOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<string>(defaultTemplate);
+  const [logoFile, setLogoFile] = useState<File | null>(null);
 
   const form = useForm({
-    resolver: zodResolver(insertChannelSchema),
+    resolver: zodResolver(customFormSchema),
     defaultValues: {
       name: "",
       nickname: "",
       subscribers: 0,
-      invite_link: "",
+      invite_link: "https://t.me/",
       description: "",
       custom_pixel_id: "",
       custom_access_token: "",
@@ -41,6 +67,8 @@ export function ChannelForm({
       whatsapp_message: ""
     }
   });
+  
+  console.log("Form errors:", form.formState.errors);
   
   // Update invite_link when WhatsApp number changes or template changes to WhatsApp
   useEffect(() => {
@@ -54,7 +82,7 @@ export function ChannelForm({
         return;
       }
       
-      // Format number to remove spaces and ensure it has a + at the beginning
+      // Format number to remove spaces
       const formattedNumber = whatsappNumber.trim().replace(/\s+/g, '');
       const whatsappLink = `https://wa.me/${formattedNumber}`;
       
@@ -66,60 +94,68 @@ export function ChannelForm({
         
       form.setValue("invite_link", fullLink);
     }
-  }, [form]);
+  }, [form.watch("whatsapp_number"), form.watch("whatsapp_message"), form.watch("template")]);
 
-  const handleSubmit = form.handleSubmit((data) => {
-    const formData = new FormData();
-
-    // Debug logs
-    console.log('\n=== Channel Form Submission Debug ===');
-    console.log('Form data:', data);
-
-    // Add required fields
-    formData.append("name", data.name);
-    formData.append("nickname", data.nickname || "");
-    formData.append("subscribers", String(data.subscribers));
-    formData.append("invite_link", data.invite_link);
-    formData.append("template", data.template);
-
-    // Add optional fields
-    if (data.description) {
-      formData.append("description", data.description);
+  // Set subscribers to 0 for WhatsApp template
+  useEffect(() => {
+    const template = form.watch("template");
+    if (template === 'whatsapp') {
+      form.setValue("subscribers", 0);
     }
-    if (data.custom_pixel_id) {
-      formData.append("custom_pixel_id", data.custom_pixel_id);
-    }
-    if (data.custom_access_token) {
-      formData.append("custom_access_token", data.custom_access_token);
-    }
+  }, [form.watch("template")]);
+
+  const handleSubmit = (event: React.FormEvent) => {
+    event.preventDefault();
     
-    // Add WhatsApp fields if present
-    if (data.whatsapp_number) {
-      formData.append("whatsapp_number", data.whatsapp_number);
-    }
-    if (data.whatsapp_message) {
-      formData.append("whatsapp_message", data.whatsapp_message);
-    }
+    form.handleSubmit((data) => {
+      console.log("Form data being submitted:", data);
+      
+      const formData = new FormData();
 
-    // Add logo if present
-    // @ts-ignore - Ignore type checking for the logo field
-    const logoFiles = form.getValues("logo");
-    if (logoFiles?.[0]) {
-      formData.append("logo", logoFiles[0]);
-    }
+      // Add required fields
+      formData.append("name", data.name);
+      formData.append("nickname", data.nickname || "");
+      formData.append("subscribers", String(data.subscribers));
+      formData.append("invite_link", data.invite_link);
+      formData.append("template", data.template);
 
-    // Debug output
-    console.log('FormData entries:', {
-      name: formData.get('name'),
-      template: formData.get('template'),
-      subscribers: formData.get('subscribers'),
-      invite_link: formData.get('invite_link'),
-      whatsapp_number: formData.get('whatsapp_number'),
-      whatsapp_message: formData.get('whatsapp_message')
-    });
+      // Add optional fields
+      if (data.description) {
+        formData.append("description", data.description);
+      }
+      if (data.custom_pixel_id) {
+        formData.append("custom_pixel_id", data.custom_pixel_id);
+      }
+      if (data.custom_access_token) {
+        formData.append("custom_access_token", data.custom_access_token);
+      }
+      
+      // Add WhatsApp fields if present
+      if (data.whatsapp_number) {
+        formData.append("whatsapp_number", data.whatsapp_number);
+      }
+      if (data.whatsapp_message) {
+        formData.append("whatsapp_message", data.whatsapp_message);
+      }
 
-    onSubmit(formData);
-  });
+      // Add logo if present
+      if (logoFile) {
+        formData.append("logo", logoFile);
+      }
+
+      // Debug output
+      console.log('FormData entries:', {
+        name: formData.get('name'),
+        template: formData.get('template'),
+        subscribers: formData.get('subscribers'),
+        invite_link: formData.get('invite_link'),
+        whatsapp_number: formData.get('whatsapp_number'),
+        whatsapp_message: formData.get('whatsapp_message')
+      });
+
+      onSubmit(formData);
+    })();
+  };
 
   return (
     <Form {...form}>
@@ -201,7 +237,7 @@ export function ChannelForm({
                     type="number" 
                     placeholder="Enter subscriber count"
                     {...field}
-                    onChange={(e) => field.onChange(parseInt(e.target.value))} 
+                    onChange={(e) => field.onChange(parseInt(e.target.value) || 0)} 
                   />
                 </FormControl>
                 <FormMessage />
@@ -210,16 +246,17 @@ export function ChannelForm({
           />
         )}
 
-        {/* Logo field with manual handling to avoid TypeScript errors */}
+        {/* Logo field with manual handling */}
         <div className="space-y-2">
           <div className="font-medium">Channel Logo</div>
           <Input
             type="file"
             accept="image/*"
             onChange={(e) => {
-              // Store the file in a custom property of the form
-              // @ts-ignore - Ignore the type error for this workaround
-              form.setValue("logo", e.target.files);
+              const files = e.target.files;
+              if (files && files.length > 0) {
+                setLogoFile(files[0]);
+              }
             }}
           />
           {/* Hidden error message placeholder for consistent spacing */}
@@ -261,8 +298,6 @@ export function ChannelForm({
                 </FormItem>
               )}
             />
-            
-            {/* Hidden field is no longer needed since we handle it in the useEffect */}
           </>
         ) : (
           <FormField
