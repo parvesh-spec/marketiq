@@ -149,7 +149,7 @@ export function ProfessionalTemplate({
 
       {/* CTA Section */}
       <div className="mt-2 text-center">
-        <span className="text-gray-500">Managed By </span>
+        <span className="text-gray-500">{agencyInfo?.footerPrefix || "Managed By"} </span>
         <a
           href={agencyInfo?.url || "https://marketiq.agency/contact"}
           className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
