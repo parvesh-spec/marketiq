@@ -403,7 +403,8 @@ function AgencySettingsDialog({
         credentials: "include",
         body: JSON.stringify({
           agencyName,
-          agencyUrl
+          agencyUrl,
+          agencyFooterPrefix
         }),
       });
       
@@ -471,6 +472,18 @@ function AgencySettingsDialog({
               onChange={(e) => setAgencyUrl(e.target.value)}
               className="col-span-3"
               placeholder="https://youragency.com"
+            />
+          </div>
+          <div className="grid grid-cols-4 items-center gap-4">
+            <label htmlFor="agencyFooterPrefix" className="text-right text-sm font-medium">
+              Footer Prefix
+            </label>
+            <Input
+              id="agencyFooterPrefix"
+              value={agencyFooterPrefix}
+              onChange={(e) => setAgencyFooterPrefix(e.target.value)}
+              className="col-span-3"
+              placeholder="Managed By"
             />
           </div>
         </div>
