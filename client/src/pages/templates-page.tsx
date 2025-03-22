@@ -16,6 +16,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { type Channel } from "@shared/schema";
+import { LandingPageTemplateProps } from "@/templates/types";
 
 // Dummy channel data for preview
 const PREVIEW_CHANNEL: Channel = {
@@ -177,7 +178,7 @@ export default function TemplatesPage() {
                 createChannelMutation.mutate(formData);
               }}
               isLoading={createChannelMutation.isPending}
-              defaultTemplate={selectedTemplate as TemplateType}
+              defaultTemplate={selectedTemplate as any}
             />
           </div>
         </DialogContent>
