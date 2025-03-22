@@ -15,16 +15,16 @@ export function WhatsAppTemplate({
       {/* Content */}
       <div className="relative z-20">
         {/* Header */}
-        <div className="bg-white shadow-sm">
+        <div className="bg-[#25D366] shadow-sm">
           <div className="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
-            <Link href="/" className="text-xl font-semibold text-gray-900">
+            <Link href="/" className="text-xl font-semibold text-white">
               {/* Empty link for consistent styling */}
             </Link>
             <a
               href="https://www.whatsapp.com/download"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-sm text-gray-600 hover:text-gray-900 transition-colors"
+              className="text-sm text-white hover:text-gray-100 transition-colors"
             >
               Download WhatsApp
             </a>
