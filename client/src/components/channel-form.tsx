@@ -24,6 +24,7 @@ export function ChannelForm({
   defaultTemplate = DEFAULT_TEMPLATE 
 }: ChannelFormProps) {
   const [isAdditionalOpen, setIsAdditionalOpen] = useState(false);
+  const [selectedTemplate, setSelectedTemplate] = useState<string>(defaultTemplate);
 
   const form = useForm({
     resolver: zodResolver(insertChannelSchema),
@@ -35,7 +36,9 @@ export function ChannelForm({
       description: "",
       custom_pixel_id: "",
       custom_access_token: "",
-      template: defaultTemplate
+      template: defaultTemplate,
+      whatsapp_number: "",
+      whatsapp_message: ""
     }
   });
 
@@ -63,6 +66,14 @@ export function ChannelForm({
     if (data.custom_access_token) {
       formData.append("custom_access_token", data.custom_access_token);
     }
+    
+    // Add WhatsApp fields if present
+    if (data.whatsapp_number) {
+      formData.append("whatsapp_number", data.whatsapp_number);
+    }
+    if (data.whatsapp_message) {
+      formData.append("whatsapp_message", data.whatsapp_message);
+    }
 
     // Add logo if present
     const logoFiles = form.getValues("logo");
@@ -75,7 +86,9 @@ export function ChannelForm({
       name: formData.get('name'),
       template: formData.get('template'),
       subscribers: formData.get('subscribers'),
-      invite_link: formData.get('invite_link')
+      invite_link: formData.get('invite_link'),
+      whatsapp_number: formData.get('whatsapp_number'),
+      whatsapp_message: formData.get('whatsapp_message')
     });
 
     onSubmit(formData);

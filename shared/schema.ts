@@ -37,7 +37,9 @@ export const channels = pgTable("channels", {
   custom_pixel_id: text("custom_pixel_id"),
   custom_access_token: text("custom_access_token"),
   deleted: boolean("deleted").notNull().default(false),
-  template: text("template").notNull()
+  template: text("template").notNull(),
+  whatsapp_number: text("whatsapp_number"),
+  whatsapp_message: text("whatsapp_message")
 });
 
 // Create base schema from database table and extend with validations
@@ -49,7 +51,9 @@ export const insertChannelSchema = createInsertSchema(channels, {
   description: z.string().optional(),
   custom_pixel_id: z.string().optional(),
   custom_access_token: z.string().optional(),
-  template: z.enum(TEMPLATE_TYPES)
+  template: z.enum(TEMPLATE_TYPES),
+  whatsapp_number: z.string().optional(),
+  whatsapp_message: z.string().optional()
 }).omit({
   id: true,
   uuid: true,
