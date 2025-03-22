@@ -9,7 +9,9 @@ export const users = pgTable("users", {
   password: text("password").notNull(),
   role: text("role").notNull().default("employee"),
   isActive: boolean("is_active").notNull().default(true),
-  apiKey: text("api_key").unique() // Added API key field
+  apiKey: text("api_key").unique(), // Added API key field
+  agencyName: text("agency_name").default("MarketIQ"),
+  agencyUrl: text("agency_url").default("https://marketiq.agency/contact")
 });
 
 export const pixelSettings = pgTable("pixels_settings", {
@@ -60,7 +62,9 @@ export const insertUserSchema = z.object({
   username: z.string().min(1,"Username is required"),
   password: z.string().min(8, "Password must be at least 8 characters"),
   role: z.string().optional(),
-  apiKey: z.string().optional()
+  apiKey: z.string().optional(),
+  agencyName: z.string().optional(),
+  agencyUrl: z.string().optional()
 });
 
 export const loginUserSchema = z.object({

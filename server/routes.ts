@@ -359,6 +359,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Agency settings routes
+  app.get("/api/agency-settings", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const user = await storage.getUser(req.user.id);
+      if (!user) return res.sendStatus(404);
+      
+      // Check if the fields exist in the database
+      const hasAgencyFields = typeof user.agencyName !== 'undefined' || typeof user.agencyUrl !== 'undefined';
+      
+      res.json({
+        agencyName: hasAgencyFields ? user.agencyName || 'MarketIQ' : 'MarketIQ',
+        agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://marketiq.agency/contact' : 'https://marketiq.agency/contact'
+      });
+    } catch (error) {
+      console.error('Error fetching agency settings:', error);
+      res.status(500).json({ error: String(error) });
+    }
+  });
+
+  app.post("/api/agency-settings", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const { agencyName, agencyUrl } = req.body;
+      
+      if (!agencyName || !agencyUrl) {
+        return res.status(400).json({ error: "Agency name and URL are required" });
+      }
+      
+      const user = await storage.updateAgencyInfo(
+        req.user.id, 
+        agencyName, 
+        agencyUrl
+      );
+      
+      res.json({
+        agencyName: user.agencyName,
+        agencyUrl: user.agencyUrl
+      });
+    } catch (error) {
+      console.error('Error updating agency settings:', error);
+      res.status(500).json({ error: String(error) });
+    }
+  });
+
 
   // Create http server and return it
   const httpServer = createServer(app);

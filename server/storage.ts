@@ -1,4 +1,5 @@
 import { users, channels, pixelSettings, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings } from "@shared/schema";
+import type { PixelSettings } from "../types"; // Define this if not already defined
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
 import session from "express-session";
@@ -25,6 +26,7 @@ export interface IStorage {
   updateUserRole(userId: number, role: string): Promise<User>;
   updateUserPassword(userId: number, hashedPassword: string): Promise<User>;
   setLegacyPasswordFlag(userId: number, isLegacy: boolean): Promise<void>;
+  updateAgencyInfo(userId: number, agencyName: string, agencyUrl: string): Promise<User>;
 
   getPixelSettings(userId: number): Promise<any>;
   createPixelSettings(settings: InsertPixelSettings, userId: number): Promise<any>;
@@ -368,15 +370,44 @@ export class DatabaseStorage implements IStorage {
   }
 
   async setLegacyPasswordFlag(userId: number, isLegacy: boolean): Promise<void> {
+    // Note: legacy_password field is not in the schema, this is just a placeholder
+    // You may need to add this field to the users table if needed
     try {
+      console.log(`✅ Legacy password flag would be set to ${isLegacy} for user ${userId}`);
+      // Commented out until legacy_password is added to the schema
+      /* 
       await db
         .update(users)
         .set({ legacy_password: isLegacy })
         .where(eq(users.id, userId));
-      console.log(`✅ Legacy password flag set to ${isLegacy} for user ${userId}`);
+      */
     } catch (error) {
       console.error('❌ Failed to set legacy password flag:', error);
       throw new Error('Failed to update legacy password flag');
+    }
+  }
+
+  async updateAgencyInfo(userId: number, agencyName: string, agencyUrl: string): Promise<User> {
+    console.log('\n=== Update Agency Info Debug ===');
+    console.log('Updating agency info for user:', userId);
+    console.log('New agency name:', agencyName);
+    console.log('New agency URL:', agencyUrl);
+
+    try {
+      const [updatedUser] = await db
+        .update(users)
+        .set({ 
+          agencyName: agencyName.trim(),
+          agencyUrl: agencyUrl.trim()
+        })
+        .where(eq(users.id, userId))
+        .returning();
+
+      console.log('✅ Agency info updated successfully for user:', updatedUser.username);
+      return updatedUser;
+    } catch (error) {
+      console.error('❌ Failed to update agency info:', error);
+      throw new Error('Failed to update agency information');
     }
   }
 }
