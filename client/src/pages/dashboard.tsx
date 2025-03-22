@@ -360,6 +360,7 @@ function AgencySettingsDialog({
   const { toast } = useToast();
   const [agencyName, setAgencyName] = useState("");
   const [agencyUrl, setAgencyUrl] = useState("");
+  const [agencyFooterPrefix, setAgencyFooterPrefix] = useState("Managed By");
   const [isLoading, setIsLoading] = useState(false);
 
   const fetchAgencySettings = async () => {
@@ -372,6 +373,7 @@ function AgencySettingsDialog({
         const data = await response.json();
         setAgencyName(data.agencyName || "MarketIQ");
         setAgencyUrl(data.agencyUrl || "https://marketiq.agency/contact");
+        setAgencyFooterPrefix(data.agencyFooterPrefix || "Managed By");
       } else {
         console.error("Failed to fetch agency settings");
         toast({

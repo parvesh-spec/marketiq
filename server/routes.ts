@@ -372,7 +372,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({
         agencyName: hasAgencyFields ? user.agencyName || 'MarketIQ' : 'MarketIQ',
-        agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://marketiq.agency/contact' : 'https://marketiq.agency/contact'
+        agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://marketiq.agency/contact' : 'https://marketiq.agency/contact',
+        agencyFooterPrefix: user.agencyFooterPrefix || 'Managed By'
       });
     } catch (error) {
       console.error('Error fetching agency settings:', error);
@@ -384,7 +385,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
     try {
-      const { agencyName, agencyUrl } = req.body;
+      const { agencyName, agencyUrl, agencyFooterPrefix } = req.body;
       
       if (!agencyName || !agencyUrl) {
         return res.status(400).json({ error: "Agency name and URL are required" });
@@ -393,12 +394,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const user = await storage.updateAgencyInfo(
         req.user.id, 
         agencyName, 
-        agencyUrl
+        agencyUrl,
+        agencyFooterPrefix
       );
       
       res.json({
         agencyName: user.agencyName,
-        agencyUrl: user.agencyUrl
+        agencyUrl: user.agencyUrl,
+        agencyFooterPrefix: user.agencyFooterPrefix
       });
     } catch (error) {
       console.error('Error updating agency settings:', error);
