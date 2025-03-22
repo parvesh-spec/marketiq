@@ -121,8 +121,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if template is WhatsApp
       const isWhatsAppTemplate = req.body.template === 'whatsapp';
       
-      // Parse and validate channel data
-      const channelData = insertChannelSchema.parse({
+      // Prepare base channel data
+      const baseChannelData = {
         name: req.body.name,
         nickname: req.body.nickname || undefined,
         subscribers: parseInt(req.body.subscribers),
@@ -130,10 +130,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: req.body.description || undefined,
         custom_pixel_id: req.body.custom_pixel_id || undefined,
         custom_access_token: req.body.custom_access_token || undefined,
-        template: req.body.template,
-        whatsapp_number: isWhatsAppTemplate ? req.body.whatsapp_number || null : null,
-        whatsapp_message: isWhatsAppTemplate ? req.body.whatsapp_message || null : null
-      });
+        template: req.body.template
+      };
+      
+      // Parse and validate channel data
+      const channelData = isWhatsAppTemplate
+        ? insertChannelSchema.parse({
+            ...baseChannelData,
+            whatsapp_number: req.body.whatsapp_number || null,
+            whatsapp_message: req.body.whatsapp_message || null
+          })
+        : insertChannelSchema.parse(baseChannelData);
 
       console.log('✅ Channel data validated:', channelData);
 
@@ -349,16 +356,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
-      // Check if template is WhatsApp and update fields accordingly
+      // Check if template is WhatsApp
       const isWhatsAppTemplate = req.body.template === 'whatsapp';
       
-      // Add WhatsApp fields if template is whatsapp
+      // For non-WhatsApp templates, remove WhatsApp-specific fields
+      let updateData = { ...req.body };
+      
       if (isWhatsAppTemplate) {
-        req.body.whatsapp_number = req.body.whatsapp_number || null;
-        req.body.whatsapp_message = req.body.whatsapp_message || null;
+        // For WhatsApp template, ensure WhatsApp fields are included
+        updateData.whatsapp_number = req.body.whatsapp_number || null;
+        updateData.whatsapp_message = req.body.whatsapp_message || null;
+      } else {
+        // For non-WhatsApp templates, remove WhatsApp fields
+        delete updateData.whatsapp_number;
+        delete updateData.whatsapp_message;
       }
       
-      const updatedChannel = await storage.updateChannel(channelId, req.body, req.file);
+      const updatedChannel = await storage.updateChannel(channelId, updateData, req.file);
 
       // Clear the cache for this channel
       const channel = await storage.getChannel(updatedChannel.uuid);
