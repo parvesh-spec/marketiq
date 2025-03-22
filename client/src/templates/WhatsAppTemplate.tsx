@@ -16,6 +16,12 @@ export function WhatsAppTemplate({
   
   // Create WhatsApp link
   const whatsappLink = () => {
+    // If invite link already has WhatsApp format, use it directly
+    if (channel.invite_link && channel.invite_link.includes('wa.me/')) {
+      return channel.invite_link;
+    }
+    
+    // Fallback to formatting the WhatsApp number if available
     const formattedNumber = formatWhatsAppNumber(channel.whatsapp_number);
     if (!formattedNumber) return 'https://web.whatsapp.com/';
     

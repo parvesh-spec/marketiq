@@ -118,6 +118,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(401).json({ error: "User not found" });
       }
 
+      // Check if template is WhatsApp
+      const isWhatsAppTemplate = req.body.template === 'whatsapp';
+      
       // Parse and validate channel data
       const channelData = insertChannelSchema.parse({
         name: req.body.name,
@@ -127,7 +130,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: req.body.description || undefined,
         custom_pixel_id: req.body.custom_pixel_id || undefined,
         custom_access_token: req.body.custom_access_token || undefined,
-        template: req.body.template
+        template: req.body.template,
+        whatsapp_number: isWhatsAppTemplate ? req.body.whatsapp_number || null : null,
+        whatsapp_message: isWhatsAppTemplate ? req.body.whatsapp_message || null : null
       });
 
       console.log('✅ Channel data validated:', channelData);
@@ -344,6 +349,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
+      // Check if template is WhatsApp and update fields accordingly
+      const isWhatsAppTemplate = req.body.template === 'whatsapp';
+      
+      // Add WhatsApp fields if template is whatsapp
+      if (isWhatsAppTemplate) {
+        req.body.whatsapp_number = req.body.whatsapp_number || null;
+        req.body.whatsapp_message = req.body.whatsapp_message || null;
+      }
+      
       const updatedChannel = await storage.updateChannel(channelId, req.body, req.file);
 
       // Clear the cache for this channel
