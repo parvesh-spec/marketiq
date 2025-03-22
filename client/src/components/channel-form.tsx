@@ -9,7 +9,7 @@ import { useForm } from "react-hook-form";
 import { insertChannelSchema } from "@shared/schema";
 import { DEFAULT_TEMPLATE, type TemplateName } from "@shared/templates";
 import { ChevronDown, ChevronUp, Settings, Loader2 } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { TEMPLATE_OPTIONS } from "@/templates/types";
 
 interface ChannelFormProps {
@@ -104,7 +104,10 @@ export function ChannelForm({
             <FormItem>
               <FormLabel>Landing Page Template</FormLabel>
               <Select
-                onValueChange={field.onChange}
+                onValueChange={(value) => {
+                  field.onChange(value);
+                  setSelectedTemplate(value);
+                }}
                 value={field.value}
               >
                 <FormControl>
@@ -159,24 +162,26 @@ export function ChannelForm({
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="subscribers"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Number of Subscribers</FormLabel>
-              <FormControl>
-                <Input 
-                  type="number" 
-                  placeholder="Enter subscriber count"
-                  {...field}
-                  onChange={(e) => field.onChange(parseInt(e.target.value))} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {selectedTemplate !== 'whatsapp' && (
+          <FormField
+            control={form.control}
+            name="subscribers"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Number of Subscribers</FormLabel>
+                <FormControl>
+                  <Input 
+                    type="number" 
+                    placeholder="Enter subscriber count"
+                    {...field}
+                    onChange={(e) => field.onChange(parseInt(e.target.value))} 
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
 
         <FormField
           control={form.control}
@@ -197,22 +202,63 @@ export function ChannelForm({
           )}
         />
 
-        <FormField
-          control={form.control}
-          name="invite_link"
-          render={({ field }) => (
-            <FormItem>
-              <FormLabel>Telegram Invite Link</FormLabel>
-              <FormControl>
-                <Input 
-                  placeholder="https://t.me/your_channel" 
-                  {...field} 
-                />
-              </FormControl>
-              <FormMessage />
-            </FormItem>
-          )}
-        />
+        {selectedTemplate === 'whatsapp' ? (
+          <>
+            <FormField
+              control={form.control}
+              name="whatsapp_number"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>WhatsApp Number</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="+91 9876543210" 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            <FormField
+              control={form.control}
+              name="whatsapp_message"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Pre-filled Message (Optional)</FormLabel>
+                  <FormControl>
+                    <Input 
+                      placeholder="Hello, I want to contact you about..." 
+                      {...field} 
+                    />
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            
+            {/* Still keep the invite_link field for database compatibility but hide it */}
+            <input type="hidden" {...form.register("invite_link")} defaultValue={`https://wa.me/${form.watch("whatsapp_number")}`} />
+          </>
+        ) : (
+          <FormField
+            control={form.control}
+            name="invite_link"
+            render={({ field }) => (
+              <FormItem>
+                <FormLabel>Telegram Invite Link</FormLabel>
+                <FormControl>
+                  <Input 
+                    placeholder="https://t.me/your_channel" 
+                    {...field} 
+                  />
+                </FormControl>
+                <FormMessage />
+              </FormItem>
+            )}
+          />
+        )}
 
         <FormField
           control={form.control}
