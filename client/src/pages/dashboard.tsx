@@ -409,6 +409,11 @@ function AgencySettingsDialog({
       });
       
       if (response.ok) {
+        // Invalidate all channel queries to ensure new footer info is displayed
+        queryClient.invalidateQueries({ queryKey: ["/api/channels"] });
+        // Also invalidate any individual channel pages
+        queryClient.invalidateQueries({ queryKey: ["/api/channels/"] });
+        
         toast({
           title: "Settings saved",
           description: "Your agency information has been updated successfully",
