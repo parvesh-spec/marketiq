@@ -6,6 +6,7 @@ export interface LandingPageTemplateProps {
   agencyInfo?: {
     name: string;
     url: string;
+    footerPrefix?: string;
   };
 }
 

@@ -30,7 +30,7 @@ export default function ChannelPage() {
   });
 
   // Fetch agency settings for the channel owner
-  const agencyInfoQuery = useQuery<{agencyName: string, agencyUrl: string}>({
+  const agencyInfoQuery = useQuery<{agencyName: string, agencyUrl: string, agencyFooterPrefix: string}>({
     queryKey: [`/api/agency-settings`],
     staleTime: 300000, // 5 minutes
     gcTime: 3600000, // 1 hour
@@ -165,10 +165,12 @@ export default function ChannelPage() {
   // Create agency info object if data is available
   const agencyInfo = agencyInfoQuery.data ? {
     name: agencyInfoQuery.data.agencyName,
-    url: agencyInfoQuery.data.agencyUrl
+    url: agencyInfoQuery.data.agencyUrl,
+    footerPrefix: agencyInfoQuery.data.agencyFooterPrefix
   } : {
     name: 'MarketIQ',
-    url: 'https://marketiq.agency/contact'
+    url: 'https://marketiq.agency/contact',
+    footerPrefix: 'Managed By'
   };
 
   return (
