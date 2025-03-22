@@ -398,17 +398,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Check if the fields exist in the database
       const hasAgencyFields = typeof user.agencyName !== 'undefined' || typeof user.agencyUrl !== 'undefined';
       
-      // Generate an ETag based on user ID and the values
+      // Set proper cache control headers to prevent caching
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      
+      // Use a dynamic ETag based on current time to ensure revalidation
       const etag = `"agency-${user.id}-${Date.now()}"`;
       res.set('ETag', etag);
-      
-      // Check if client cache is still valid
-      if (req.headers['if-none-match'] === etag) {
-        return res.status(304).end();
-      }
-      
-      // Set cache-control headers
-      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
       
       res.json({
         agencyName: hasAgencyFields ? user.agencyName || 'MarketIQ' : 'MarketIQ',
@@ -434,23 +431,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ error: 'User not found' });
       }
       
-      // Generate cache key and ETag
+      // Generate cache key 
       const cacheKey = `agency_${channel.user_id}`;
-      const etag = `"${cacheKey}-${Date.now()}"`;
       
-      // Check if this info is cached
+      // Always set proper cache control headers
+      // Use no-cache to require revalidation but allow caching
+      res.set('Cache-Control', 'no-cache, must-revalidate');
+      res.set('Pragma', 'no-cache');
+      
+      // Use timestamp-based ETag to ensure proper cache validation
+      const etag = `"${cacheKey}-${Date.now()}"`;
+      res.set('ETag', etag);
+      
+      // Check if this info is cached - but don't use 304 responses
+      // Always return fresh content
       const cachedInfo = cache.get(cacheKey);
-      if (cachedInfo) {
-        res.set('ETag', etag);
-        
-        // Check if client cache is still valid
-        if (req.headers['if-none-match'] === etag) {
-          return res.status(304).end();
-        }
-        
-        res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
-        return res.json(cachedInfo);
-      }
       
       // Check if the fields exist in the database
       const hasAgencyFields = typeof user.agencyName !== 'undefined' || typeof user.agencyUrl !== 'undefined';
@@ -461,13 +456,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         agencyFooterPrefix: user.agencyFooterPrefix || 'Managed By'
       };
       
-      // Cache for 5 minutes
+      // Cache for 5 minutes in server memory, but use no-cache for HTTP
       cache.set(cacheKey, agencyInfo);
       
-      // Set cache headers
-      res.set('ETag', etag);
-      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
-      
+      // Send the response - headers already set above
       res.json(agencyInfo);
     } catch (error) {
       console.error('Error fetching channel agency info:', error);
@@ -491,6 +483,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
         agencyUrl,
         agencyFooterPrefix
       );
+      
+      // Clear the cache key for this user's agency info
+      const cacheKey = `agency_${req.user.id}`;
+      cache.del(cacheKey);
+      
+      // Set proper cache control headers
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
       
       res.json({
         agencyName: user.agencyName,
