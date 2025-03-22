@@ -26,7 +26,7 @@ export interface IStorage {
   updateUserRole(userId: number, role: string): Promise<User>;
   updateUserPassword(userId: number, hashedPassword: string): Promise<User>;
   setLegacyPasswordFlag(userId: number, isLegacy: boolean): Promise<void>;
-  updateAgencyInfo(userId: number, agencyName: string, agencyUrl: string): Promise<User>;
+  updateAgencyInfo(userId: number, agencyName: string, agencyUrl: string, agencyFooterPrefix?: string): Promise<User>;
 
   getPixelSettings(userId: number): Promise<any>;
   createPixelSettings(settings: InsertPixelSettings, userId: number): Promise<any>;
@@ -387,18 +387,20 @@ export class DatabaseStorage implements IStorage {
     }
   }
 
-  async updateAgencyInfo(userId: number, agencyName: string, agencyUrl: string): Promise<User> {
+  async updateAgencyInfo(userId: number, agencyName: string, agencyUrl: string, agencyFooterPrefix?: string): Promise<User> {
     console.log('\n=== Update Agency Info Debug ===');
     console.log('Updating agency info for user:', userId);
     console.log('New agency name:', agencyName);
     console.log('New agency URL:', agencyUrl);
+    console.log('New footer prefix:', agencyFooterPrefix);
 
     try {
       const [updatedUser] = await db
         .update(users)
         .set({ 
           agencyName: agencyName.trim(),
-          agencyUrl: agencyUrl.trim()
+          agencyUrl: agencyUrl.trim(),
+          agencyFooterPrefix: agencyFooterPrefix ? agencyFooterPrefix.trim() : 'Managed By'
         })
         .where(eq(users.id, userId))
         .returning();

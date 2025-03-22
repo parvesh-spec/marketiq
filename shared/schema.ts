@@ -11,7 +11,8 @@ export const users = pgTable("users", {
   isActive: boolean("is_active").notNull().default(true),
   apiKey: text("api_key").unique(), // Added API key field
   agencyName: text("agency_name").default("MarketIQ"),
-  agencyUrl: text("agency_url").default("https://marketiq.agency/contact")
+  agencyUrl: text("agency_url").default("https://marketiq.agency/contact"),
+  agencyFooterPrefix: text("agency_footer_prefix").default("Managed By")
 });
 
 export const pixelSettings = pgTable("pixels_settings", {
@@ -64,7 +65,8 @@ export const insertUserSchema = z.object({
   role: z.string().optional(),
   apiKey: z.string().optional(),
   agencyName: z.string().optional(),
-  agencyUrl: z.string().optional()
+  agencyUrl: z.string().optional(),
+  agencyFooterPrefix: z.string().optional()
 });
 
 export const loginUserSchema = z.object({
