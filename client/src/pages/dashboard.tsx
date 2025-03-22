@@ -783,6 +783,11 @@ export default function Dashboard() {
         isOpen={isInfoDialogOpen}
         onOpenChange={setIsInfoDialogOpen}
       />
+
+      <AgencySettingsDialog
+        isOpen={isAgencySettingsOpen}
+        onOpenChange={setIsAgencySettingsOpen}
+      />
     </div>
   );
 }

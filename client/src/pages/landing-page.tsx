@@ -29,6 +29,13 @@ export default function ChannelPage() {
     gcTime: 3600000, // 1 hour
   });
 
+  // Fetch agency settings for the channel owner
+  const agencyInfoQuery = useQuery<{agencyName: string, agencyUrl: string}>({
+    queryKey: [`/api/agency-settings`],
+    staleTime: 300000, // 5 minutes
+    gcTime: 3600000, // 1 hour
+  });
+
   useEffect(() => {
     if (!channelQuery.data) return;
 
@@ -155,5 +162,20 @@ export default function ChannelPage() {
 
   const TemplateComponent = templates[templateName] || templates.default;
 
-  return <TemplateComponent channel={channelQuery.data} onTelegramClick={handleTelegramClick} />;
+  // Create agency info object if data is available
+  const agencyInfo = agencyInfoQuery.data ? {
+    name: agencyInfoQuery.data.agencyName,
+    url: agencyInfoQuery.data.agencyUrl
+  } : {
+    name: 'MarketIQ',
+    url: 'https://marketiq.agency/contact'
+  };
+
+  return (
+    <TemplateComponent 
+      channel={channelQuery.data} 
+      onTelegramClick={handleTelegramClick}
+      agencyInfo={agencyInfo}
+    />
+  );
 }

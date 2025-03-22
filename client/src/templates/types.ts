@@ -3,6 +3,10 @@ import { Channel } from "@shared/schema";
 export interface LandingPageTemplateProps {
   channel: Channel;
   onTelegramClick: (event: React.MouseEvent<HTMLAnchorElement>) => void;
+  agencyInfo?: {
+    name: string;
+    url: string;
+  };
 }
 
 // Define available templates
