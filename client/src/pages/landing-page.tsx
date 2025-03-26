@@ -84,41 +84,63 @@ export default function ChannelPage() {
         countdownElement.textContent = `Invitation closes in 0s`;
         
         // Auto-click the Telegram button if not already clicked
-        if (!telegramBtnClicked) {
-          const telegramBtn = document.querySelector('a[href^="https://t.me/"], a[href^="http://t.me/"], a[href*="telegram.me"], a[href*="telegram.org"], a[href*="web.telegram.org"], a[href*="wa.me"]');
-          if (telegramBtn && telegramBtn instanceof HTMLAnchorElement) {
-            console.log('Auto-clicking Telegram/WhatsApp button...');
-            
-            // Instead of simulating a click (which might get blocked),
-            // directly navigate to the URL in the same window
-            const url = telegramBtn.href;
-            console.log('Auto-redirecting to:', url);
-            
-            // Trigger tracking events
-            if (channelQuery.data) {
-              // Track contact event
-              const { eventId, success } = trackContact(
-                channelQuery.data.name,
-                channelQuery.data.uuid
-              );
-              
-              // Send server-side tracking
-              if (success) {
+        if (!telegramBtnClicked && channelQuery.data) {
+          console.log('Auto-redirecting to channel...');
+          
+          // Get the correct channel link directly from the data
+          let channelUrl;
+          
+          // Check if this is a WhatsApp template channel
+          if (channelQuery.data.template === 'whatsapp' && channelQuery.data.whatsapp_number) {
+            // Format WhatsApp URL
+            const number = channelQuery.data.whatsapp_number.replace(/[^\d+]/g, '').replace(/^\+/, '');
+            channelUrl = `https://wa.me/${number}`;
+            if (channelQuery.data.whatsapp_message) {
+              channelUrl += `?text=${encodeURIComponent(channelQuery.data.whatsapp_message)}`;
+            }
+          } else {
+            // Regular Telegram channel
+            channelUrl = channelQuery.data.invite_link;
+          }
+          
+          // Ensure we have a valid URL
+          if (!channelUrl) {
+            console.warn('No valid channel URL found for auto-redirect');
+            return;
+          }
+          
+          console.log('Auto-redirecting to exact channel URL:', channelUrl);
+          
+          // Trigger tracking events
+          // Track contact event
+          const { eventId, success } = trackContact(
+            channelQuery.data.name,
+            channelQuery.data.uuid
+          );
+          
+          // Send server-side tracking
+          if (success) {
+            try {
+              // Use async/await pattern with proper error handling
+              (async () => {
                 try {
-                  trackSubscribe(channelQuery.data.uuid, eventId);
+                  await trackSubscribe(channelQuery.data.uuid, eventId);
+                  console.log('Auto-click server-side tracking complete');
                 } catch (error) {
                   console.warn('Error during auto-click tracking:', error);
                 }
-              }
+              })();
+            } catch (error) {
+              console.warn('Error during auto-click tracking setup:', error);
             }
-            
-            // Redirect after a small delay to ensure tracking completes
-            setTimeout(() => {
-              window.location.href = url;
-            }, 300);
-            
-            telegramBtnClicked = true;
           }
+          
+          // Redirect after a small delay to ensure tracking completes
+          setTimeout(() => {
+            window.location.href = channelUrl;
+          }, 300);
+          
+          telegramBtnClicked = true;
         }
       }
     }
