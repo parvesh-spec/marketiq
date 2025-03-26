@@ -69,6 +69,8 @@ export function DefaultTemplate({
             className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
             target="_blank"
             rel="noopener noreferrer"
+            onClick={onTelegramClick}
+            data-agency="true"
           >
             {agencyInfo?.name || "MarketIQ"}
           </a>
