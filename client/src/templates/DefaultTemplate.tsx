@@ -31,32 +31,32 @@ export function DefaultTemplate({
           yet? Try it now!
         </div>
 
-        <div className="max-w-[500px] w-[90%] mx-auto bg-white p-5 rounded-lg shadow-md mt-4">
+        <div className="max-w-[500px] w-[90%] mx-auto bg-white p-4 rounded-lg shadow-md mt-2">
           <img
             src={channel.logo}
             alt={channel.name}
-            className="rounded-full mt-5 w-[100px] h-[100px] mx-auto"
+            className="rounded-full mt-2 w-[80px] h-[80px] mx-auto sm:w-[100px] sm:h-[100px]"
             loading="eager"
             decoding="async"
           />
-          <h1 className="text-2xl font-bold mt-4">{channel.name}</h1>
+          <h1 className="text-xl sm:text-2xl font-bold mt-2">{channel.name}</h1>
           <p className="mt-0 text-gray-500">
             <small>{formatIndianNumber(channel.subscribers)} subscribers</small>
           </p>
-          <p className="mt-4 whitespace-pre-line">{channel.description}</p>
-          <div className="text-2xl my-4 text-red-500" id="countdown">
-            Invitation closes in 10s
+          <p className="mt-2 whitespace-pre-line text-sm sm:text-base">{channel.description}</p>
+          <div className="text-xl sm:text-2xl my-2 text-red-500" id="countdown">
+            Invitation closes in 5s
           </div>
           <a
             href={channel.invite_link}
-            className="bg-[#0088cc] text-white px-4 py-2 rounded hover:bg-[#006699] inline-block mt-2 transition-colors"
+            className="bg-[#0088cc] text-white px-4 py-2 rounded hover:bg-[#006699] inline-block mt-1 transition-colors"
             onClick={onTelegramClick}
             rel="noopener noreferrer"
             target="_blank"
           >
             VIEW IN TELEGRAM
           </a>
-          <p className="text-gray-600 text-sm mt-5">
+          <p className="text-gray-600 text-xs sm:text-sm mt-2">
             If you have Telegram you can view and join {channel.name} right
             away.
           </p>
