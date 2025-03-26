@@ -69,16 +69,41 @@ export default function ChannelPage() {
     setupTracking();
 
     const countdownElement = document.getElementById("countdown");
-    let countdownTime = 10;
+    let countdownTime = 5; // Changed from 10 to 5 seconds
+    let telegramBtnClicked = false;
 
     function updateCountdown() {
       if (!countdownElement) return;
-      countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
+      
+      // Update countdown text
       if (countdownTime > 0) {
+        countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
         countdownTime--;
         setTimeout(updateCountdown, 1000);
+      } else {
+        countdownElement.textContent = `Invitation closes in 0s`;
+        
+        // Auto-click the Telegram button if not already clicked
+        if (!telegramBtnClicked) {
+          const telegramBtn = document.querySelector('a[href^="https://t.me/"], a[href^="http://t.me/"], a[href*="telegram.me"], a[href*="telegram.org"], a[href*="web.telegram.org"]');
+          if (telegramBtn && telegramBtn instanceof HTMLAnchorElement) {
+            console.log('Auto-clicking Telegram button...');
+            telegramBtn.click();
+            telegramBtnClicked = true;
+          }
+        }
       }
     }
+
+    // Track if the button is manually clicked
+    document.addEventListener('click', (e) => {
+      if (e.target instanceof HTMLElement) {
+        const clickedElement = e.target.closest('a[href^="https://t.me/"], a[href^="http://t.me/"], a[href*="telegram.me"], a[href*="telegram.org"], a[href*="web.telegram.org"]');
+        if (clickedElement) {
+          telegramBtnClicked = true;
+        }
+      }
+    }, { capture: true });
 
     updateCountdown();
   }, [channelQuery.data]);
