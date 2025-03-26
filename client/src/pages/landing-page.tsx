@@ -85,7 +85,25 @@ export default function ChannelPage() {
 
   const handleTelegramClick = useCallback(async (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
-    const link = event.currentTarget.href;
+    
+    // Get the href from the clicked element
+    let link = event.currentTarget.href;
+    
+    // Check if this is an agency URL click (footer link)
+    const isAgencyLink = event.currentTarget.dataset.agency === 'true';
+    
+    // For agency links, make sure we use the raw URL without processing
+    if (isAgencyLink && agencyInfoQuery.data?.agencyUrl) {
+      // Ensure URL has proper protocol
+      let agencyUrl = agencyInfoQuery.data.agencyUrl;
+      if (!agencyUrl.startsWith('http://') && !agencyUrl.startsWith('https://')) {
+        agencyUrl = 'https://' + agencyUrl;
+      }
+      
+      console.log('📣 Agency link detected, redirecting to:', agencyUrl);
+      window.open(agencyUrl, '_blank', 'noopener,noreferrer');
+      return;
+    }
 
     if (!channelQuery.data) {
       console.warn('⚠️ No channel data available for redirect');
