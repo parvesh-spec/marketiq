@@ -89,19 +89,25 @@ export default function ChannelPage() {
     // Get the href from the clicked element
     let link = event.currentTarget.href;
     
-    // Check if this is an agency URL click (footer link)
+    // Check if this is an agency URL click (footer link) 
     const isAgencyLink = event.currentTarget.dataset.agency === 'true';
     
-    // For agency links, make sure we use the raw URL without processing
-    if (isAgencyLink && agencyInfoQuery.data?.agencyUrl) {
-      // Ensure URL has proper protocol
-      let agencyUrl = agencyInfoQuery.data.agencyUrl;
-      if (!agencyUrl.startsWith('http://') && !agencyUrl.startsWith('https://')) {
+    // For agency links, directly open the URL without any additional processing
+    if (isAgencyLink) {
+      event.preventDefault();
+      
+      // Get the agency URL from either the link or the query data
+      let agencyUrl = agencyInfoQuery.data?.agencyUrl || event.currentTarget.getAttribute('href') || '';
+      
+      // Don't try to be clever with URL handling - just prepend https:// if needed
+      if (agencyUrl && !agencyUrl.startsWith('http://') && !agencyUrl.startsWith('https://')) {
         agencyUrl = 'https://' + agencyUrl;
       }
       
-      console.log('📣 Agency link detected, redirecting to:', agencyUrl);
-      window.open(agencyUrl, '_blank', 'noopener,noreferrer');
+      console.log('📣 Agency link detected, redirecting directly to:', agencyUrl);
+      
+      // Use window.location.href for immediate redirect in the same window
+      window.location.href = agencyUrl;
       return;
     }
 
