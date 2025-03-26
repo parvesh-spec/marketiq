@@ -85,10 +85,38 @@ export default function ChannelPage() {
         
         // Auto-click the Telegram button if not already clicked
         if (!telegramBtnClicked) {
-          const telegramBtn = document.querySelector('a[href^="https://t.me/"], a[href^="http://t.me/"], a[href*="telegram.me"], a[href*="telegram.org"], a[href*="web.telegram.org"]');
+          const telegramBtn = document.querySelector('a[href^="https://t.me/"], a[href^="http://t.me/"], a[href*="telegram.me"], a[href*="telegram.org"], a[href*="web.telegram.org"], a[href*="wa.me"]');
           if (telegramBtn && telegramBtn instanceof HTMLAnchorElement) {
-            console.log('Auto-clicking Telegram button...');
-            telegramBtn.click();
+            console.log('Auto-clicking Telegram/WhatsApp button...');
+            
+            // Instead of simulating a click (which might get blocked),
+            // directly navigate to the URL in the same window
+            const url = telegramBtn.href;
+            console.log('Auto-redirecting to:', url);
+            
+            // Trigger tracking events
+            if (channelQuery.data) {
+              // Track contact event
+              const { eventId, success } = trackContact(
+                channelQuery.data.name,
+                channelQuery.data.uuid
+              );
+              
+              // Send server-side tracking
+              if (success) {
+                try {
+                  trackSubscribe(channelQuery.data.uuid, eventId);
+                } catch (error) {
+                  console.warn('Error during auto-click tracking:', error);
+                }
+              }
+            }
+            
+            // Redirect after a small delay to ensure tracking completes
+            setTimeout(() => {
+              window.location.href = url;
+            }, 300);
+            
             telegramBtnClicked = true;
           }
         }
@@ -98,7 +126,7 @@ export default function ChannelPage() {
     // Track if the button is manually clicked
     document.addEventListener('click', (e) => {
       if (e.target instanceof HTMLElement) {
-        const clickedElement = e.target.closest('a[href^="https://t.me/"], a[href^="http://t.me/"], a[href*="telegram.me"], a[href*="telegram.org"], a[href*="web.telegram.org"]');
+        const clickedElement = e.target.closest('a[href^="https://t.me/"], a[href^="http://t.me/"], a[href*="telegram.me"], a[href*="telegram.org"], a[href*="web.telegram.org"], a[href*="wa.me"], a[href*="whatsapp.com"]');
         if (clickedElement) {
           telegramBtnClicked = true;
         }
