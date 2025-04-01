@@ -41,28 +41,28 @@ export function DarkTemplate({
         </div>
 
         {/* Main Content */}
-        <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8">
-          <div className="bg-black/40 backdrop-blur-sm rounded-2xl border border-gray-800 p-4 sm:p-6">
+        <div className="max-w-4xl mx-auto px-4 py-12">
+          <div className="bg-black/40 backdrop-blur-sm rounded-2xl border border-gray-800 p-8">
             <div className="flex flex-col items-center text-center">
               <img
                 src={channel.logo}
                 alt={channel.name}
-                className="w-24 h-24 sm:w-32 sm:h-32 rounded-full border-3 sm:border-4 border-gray-800 shadow-xl"
+                className="w-32 h-32 rounded-full border-4 border-gray-800 shadow-2xl"
                 loading="eager"
                 decoding="async"
               />
 
-              <h1 className="mt-3 sm:mt-4 text-2xl sm:text-3xl font-bold text-white">
+              <h1 className="mt-6 text-3xl font-bold text-white">
                 {channel.name}
               </h1>
 
               {channel.nickname && (
-                <p className="mt-1 sm:mt-2 text-sm sm:text-base text-gray-400">@{channel.nickname}</p>
+                <p className="mt-2 text-gray-400">@{channel.nickname}</p>
               )}
 
-              <div className="mt-2 sm:mt-4 flex items-center text-gray-300">
+              <div className="mt-4 flex items-center text-gray-300">
                 <svg
-                  className="w-4 h-4 sm:w-5 sm:h-5 text-blue-400 mr-1 sm:mr-2"
+                  className="w-5 h-5 text-blue-400 mr-2"
                   fill="none"
                   stroke="currentColor"
                   viewBox="0 0 24 24"
@@ -74,21 +74,21 @@ export function DarkTemplate({
                     d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
                   />
                 </svg>
-                <span className="text-sm sm:text-lg font-medium">
+                <span className="text-lg font-medium">
                   {formatIndianNumber(channel.subscribers)} subscribers
                 </span>
               </div>
 
-              <p className="mt-3 sm:mt-4 text-xs sm:text-base text-gray-400 leading-relaxed max-w-2xl">
+              <p className="mt-6 text-gray-400 leading-relaxed max-w-2xl">
                 {channel.description}
               </p>
 
-              <div className="mt-4 sm:mt-6 space-y-3 sm:space-y-4">
+              <div className="mt-8 space-y-6">
                 <div
                   id="countdown"
-                  className="text-lg sm:text-xl font-semibold text-red-500"
+                  className="text-xl font-semibold text-red-500"
                 >
-                  Invitation closes in 5s
+                  Invitation closes in 10s
                 </div>
 
                 <a
@@ -96,11 +96,11 @@ export function DarkTemplate({
                   onClick={onTelegramClick}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center px-6 py-2 sm:px-8 sm:py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors shadow-lg"
+                  className="inline-flex items-center px-8 py-3 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors shadow-lg"
                 >
                   Join Channel
                   <svg
-                    className="ml-1 sm:ml-2 w-4 h-4 sm:w-5 sm:h-5"
+                    className="ml-2 w-5 h-5"
                     fill="none"
                     stroke="currentColor"
                     viewBox="0 0 24 24"
