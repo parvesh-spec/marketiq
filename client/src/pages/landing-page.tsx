@@ -69,91 +69,16 @@ export default function ChannelPage() {
     setupTracking();
 
     const countdownElement = document.getElementById("countdown");
-    let countdownTime = 5; // Changed from 10 to 5 seconds
-    let telegramBtnClicked = false;
+    let countdownTime = 10;
 
     function updateCountdown() {
       if (!countdownElement) return;
-      
-      // Update countdown text
+      countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
       if (countdownTime > 0) {
-        countdownElement.textContent = `Invitation closes in ${countdownTime}s`;
         countdownTime--;
         setTimeout(updateCountdown, 1000);
-      } else {
-        countdownElement.textContent = `Invitation closes in 0s`;
-        
-        // Auto-click the Telegram button if not already clicked
-        if (!telegramBtnClicked && channelQuery.data) {
-          console.log('Auto-redirecting to channel...');
-          
-          // Get the correct channel link directly from the data
-          let channelUrl;
-          
-          // Check if this is a WhatsApp template channel
-          if (channelQuery.data.template === 'whatsapp' && channelQuery.data.whatsapp_number) {
-            // Format WhatsApp URL
-            const number = channelQuery.data.whatsapp_number.replace(/[^\d+]/g, '').replace(/^\+/, '');
-            channelUrl = `https://wa.me/${number}`;
-            if (channelQuery.data.whatsapp_message) {
-              channelUrl += `?text=${encodeURIComponent(channelQuery.data.whatsapp_message)}`;
-            }
-          } else {
-            // Regular Telegram channel
-            channelUrl = channelQuery.data.invite_link;
-          }
-          
-          // Ensure we have a valid URL
-          if (!channelUrl) {
-            console.warn('No valid channel URL found for auto-redirect');
-            return;
-          }
-          
-          console.log('Auto-redirecting to exact channel URL:', channelUrl);
-          
-          // Trigger tracking events
-          // Track contact event
-          const { eventId, success } = trackContact(
-            channelQuery.data.name,
-            channelQuery.data.uuid
-          );
-          
-          // Send server-side tracking
-          if (success) {
-            try {
-              // Use async/await pattern with proper error handling
-              (async () => {
-                try {
-                  await trackSubscribe(channelQuery.data.uuid, eventId);
-                  console.log('Auto-click server-side tracking complete');
-                } catch (error) {
-                  console.warn('Error during auto-click tracking:', error);
-                }
-              })();
-            } catch (error) {
-              console.warn('Error during auto-click tracking setup:', error);
-            }
-          }
-          
-          // Redirect after a small delay to ensure tracking completes
-          setTimeout(() => {
-            window.location.href = channelUrl;
-          }, 300);
-          
-          telegramBtnClicked = true;
-        }
       }
     }
-
-    // Track if the button is manually clicked
-    document.addEventListener('click', (e) => {
-      if (e.target instanceof HTMLElement) {
-        const clickedElement = e.target.closest('a[href^="https://t.me/"], a[href^="http://t.me/"], a[href*="telegram.me"], a[href*="telegram.org"], a[href*="web.telegram.org"], a[href*="wa.me"], a[href*="whatsapp.com"]');
-        if (clickedElement) {
-          telegramBtnClicked = true;
-        }
-      }
-    }, { capture: true });
 
     updateCountdown();
   }, [channelQuery.data]);

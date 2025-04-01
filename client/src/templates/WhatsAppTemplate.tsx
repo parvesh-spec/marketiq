@@ -57,42 +57,37 @@ export function WhatsAppTemplate({
         </div>
 
         {/* Main Content */}
-        <div className="max-w-4xl mx-auto px-4 py-6 sm:py-8">
-          <div className="bg-white rounded-2xl shadow-xl p-4 sm:p-6">
+        <div className="max-w-4xl mx-auto px-4 py-12">
+          <div className="bg-white rounded-2xl shadow-xl p-8">
             <div className="flex flex-col items-center text-center">
               <img
                 src={channel.logo}
                 alt={channel.name}
-                className="w-24 h-24 sm:w-32 sm:h-32 rounded-full border-4 border-white shadow-md"
+                className="w-32 h-32 rounded-full border-4 border-white shadow-md"
                 loading="eager"
                 decoding="async"
               />
 
-              <h1 className="mt-3 sm:mt-6 text-2xl sm:text-3xl font-bold text-gray-900">
+              <h1 className="mt-6 text-3xl font-bold text-gray-900">
                 {channel.name}
               </h1>
 
-              <p className="mt-3 sm:mt-6 text-sm sm:text-base text-gray-600 leading-relaxed max-w-2xl">
+              <p className="mt-6 text-gray-600 leading-relaxed max-w-2xl">
                 {channel.description}
               </p>
 
-              {/* Add countdown timer for WhatsApp template */}
-              <div className="text-xl sm:text-2xl my-3 text-red-500" id="countdown">
-                Invitation closes in 5s
-              </div>
-
-              <div className="mt-4 sm:mt-6">
+              <div className="mt-8">
                 <a
                   href={whatsappLink()}
                   onClick={onTelegramClick}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center px-6 py-2 sm:px-8 sm:py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#128C7E] transition-colors shadow-md"
+                  className="inline-flex items-center px-8 py-3 bg-[#25D366] text-white rounded-lg hover:bg-[#128C7E] transition-colors shadow-md"
                 >
                   Chat on WhatsApp
                   <svg
                     xmlns="http://www.w3.org/2000/svg"
-                    className="ml-2 w-4 h-4 sm:w-5 sm:h-5"
+                    className="ml-2 w-5 h-5"
                     viewBox="0 0 24 24"
                     fill="currentColor"
                   >
