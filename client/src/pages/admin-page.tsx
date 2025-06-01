@@ -117,7 +117,7 @@ export default function AdminPage() {
                   Back to Dashboard
                 </Button>
               </Link>
-              <h1 className="text-xl font-bold">MarketIQ Team Management</h1>
+              <h1 className="text-xl font-bold">Cribonix Team Management</h1>
             </div>
             <Dialog>
               <DialogTrigger asChild>
