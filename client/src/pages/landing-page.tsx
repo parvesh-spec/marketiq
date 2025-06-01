@@ -195,8 +195,8 @@ export default function ChannelPage() {
     url: agencyInfoQuery.data.agencyUrl,
     footerPrefix: agencyInfoQuery.data.agencyFooterPrefix
   } : {
-    name: 'MarketIQ',
-    url: 'https://marketiq.agency/contact',
+    name: 'Cribonix',
+    url: 'https://cribonix.agency/contact',
     footerPrefix: 'Managed By'
   };
 

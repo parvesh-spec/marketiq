@@ -371,8 +371,8 @@ function AgencySettingsDialog({
       
       if (response.ok) {
         const data = await response.json();
-        setAgencyName(data.agencyName || "MarketIQ");
-        setAgencyUrl(data.agencyUrl || "https://marketiq.agency/contact");
+        setAgencyName(data.agencyName || "Cribonix");
+        setAgencyUrl(data.agencyUrl || "https://cribonix.agency/contact");
         setAgencyFooterPrefix(data.agencyFooterPrefix || "Managed By");
       } else {
         console.error("Failed to fetch agency settings");
@@ -642,7 +642,7 @@ export default function Dashboard() {
         <div className="container mx-auto px-4 py-6">
           <div className="flex justify-between items-center">
             <div>
-              <h1 className="text-2xl font-bold text-white">MarketIQ</h1>
+              <h1 className="text-2xl font-bold text-white">Cribonix</h1>
             </div>
             <div className="flex items-center gap-4">
               <span className="text-white/90">Welcome, {user?.username}</span>
