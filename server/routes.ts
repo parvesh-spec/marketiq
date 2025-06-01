@@ -408,8 +408,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.set('ETag', etag);
       
       res.json({
-        agencyName: hasAgencyFields ? user.agencyName || 'Cribonix' : 'Cribonix',
-        agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://cribonix.agency/contact' : 'https://cribonix.agency/contact',
+        agencyName: hasAgencyFields ? user.agencyName || 'MarketIQ' : 'MarketIQ',
+        agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://marketiq.agency/contact' : 'https://marketiq.agency/contact',
         agencyFooterPrefix: user.agencyFooterPrefix || 'Managed By'
       });
     } catch (error) {
@@ -451,8 +451,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const hasAgencyFields = typeof user.agencyName !== 'undefined' || typeof user.agencyUrl !== 'undefined';
       
       const agencyInfo = {
-        agencyName: hasAgencyFields ? user.agencyName || 'Cribonix' : 'Cribonix',
-        agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://cribonix.agency/contact' : 'https://cribonix.agency/contact',
+        agencyName: hasAgencyFields ? user.agencyName || 'MarketIQ' : 'MarketIQ',
+        agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://marketiq.agency/contact' : 'https://marketiq.agency/contact',
         agencyFooterPrefix: user.agencyFooterPrefix || 'Managed By'
       };
       
