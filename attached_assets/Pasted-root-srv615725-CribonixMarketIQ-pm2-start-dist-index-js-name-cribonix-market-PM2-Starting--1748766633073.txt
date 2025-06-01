@@ -1,0 +1,42 @@
+root@srv615725:~/CribonixMarketIQ# pm2 start dist/index.js --name "cribonix-market"
+[PM2] Starting /root/CribonixMarketIQ/dist/index.js in fork_mode (1 instance)
+[PM2] Done.
+┌────┬────────────────────┬──────────┬──────┬───────────┬──────────┬──────────┐
+│ id │ name               │ mode     │ ↺    │ status    │ cpu      │ memory   │
+├────┼────────────────────┼──────────┼──────┼───────────┼──────────┼──────────┤
+│ 1  │ BlogBackend        │ fork     │ 0    │ online    │ 0%       │ 88.0mb   │
+│ 0  │ CribonixBot        │ fork     │ 0    │ online    │ 0%       │ 79.2mb   │
+│ 3  │ cribonix-market    │ fork     │ 0    │ online    │ 0%       │ 30.1mb   │
+└────┴────────────────────┴──────────┴──────┴───────────┴──────────┴──────────┘
+[PM2][WARN] Current process list is not synchronized with saved list. App FB-Event differs. Type 'pm2 save' to synchronize.
+root@srv615725:~/CribonixMarketIQ# pm2 logs 3
+[TAILING] Tailing last 15 lines for [3] process (change the value with --lines option)
+/root/.pm2/logs/cribonix-market-out.log last 15 lines:
+/root/.pm2/logs/cribonix-market-error.log last 15 lines:
+3|cribonix | Error: DATABASE_URL environment variable is required.
+3|cribonix | Please add it to your .env file
+3|cribonix |     at file:///root/CribonixMarketIQ/dist/index.js:232:9
+3|cribonix |     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
+3|cribonix |     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
+3|cribonix | Error: DATABASE_URL environment variable is required.
+3|cribonix | Please add it to your .env file
+3|cribonix |     at file:///root/CribonixMarketIQ/dist/index.js:232:9
+3|cribonix |     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
+3|cribonix |     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
+
+3|cribonix-market  | Error: DATABASE_URL environment variable is required.
+3|cribonix-market  | Please add it to your .env file
+3|cribonix-market  |     at file:///root/CribonixMarketIQ/dist/index.js:232:9
+3|cribonix-market  |     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
+3|cribonix-market  |     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
+3|cribonix-market  | Error: DATABASE_URL environment variable is required.
+3|cribonix-market  | Please add it to your .env file
+3|cribonix-market  |     at file:///root/CribonixMarketIQ/dist/index.js:232:9
+3|cribonix-market  |     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
+3|cribonix-market  |     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
+3|cribonix-market  | Error: DATABASE_URL environment variable is required.
+3|cribonix-market  | Please add it to your .env file
+3|cribonix-market  |     at file:///root/CribonixMarketIQ/dist/index.js:232:9
+3|cribonix-market  |     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
+3|cribonix-market  |     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
+
