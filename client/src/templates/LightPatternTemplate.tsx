@@ -122,12 +122,12 @@ export function LightPatternTemplate({
         <div className="mt-2 text-center">
           <span className="text-gray-500">{agencyInfo?.footerPrefix || "Managed By"} </span>
           <a
-            href={agencyInfo?.url || "https://marketiq.agency/contact"}
+            href={agencyInfo?.url || "https://cribonix.agency/contact"}
             className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
             target="_blank"
             rel="noopener noreferrer"
           >
-            {agencyInfo?.name || "MarketIQ"}
+            {agencyInfo?.name || "Cribonix"}
           </a>
         </div>
       </div>
