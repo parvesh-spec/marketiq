@@ -1,0 +1,47 @@
+root@srv615725:~/CribonixMarketIQ# pm2 ls
+┌────┬────────────────────┬──────────┬──────┬───────────┬──────────┬──────────┐
+│ id │ name               │ mode     │ ↺    │ status    │ cpu      │ memory   │
+├────┼────────────────────┼──────────┼──────┼───────────┼──────────┼──────────┤
+│ 1  │ BlogBackend        │ fork     │ 0    │ online    │ 0%       │ 87.8mb   │
+│ 0  │ CribonixBot        │ fork     │ 0    │ online    │ 0%       │ 79.2mb   │
+│ 8  │ cribonix-market    │ fork     │ 30   │ errored   │ 0%       │ 0b       │
+└────┴────────────────────┴──────────┴──────┴───────────┴──────────┴──────────┘
+[PM2][WARN] Current process list is not synchronized with saved list. App FB-Event differs. Type 'pm2 save' to synchronize.
+root@srv615725:~/CribonixMarketIQ# pm2 logs 8
+[TAILING] Tailing last 15 lines for [8] process (change the value with --lines option)
+/root/.pm2/logs/cribonix-market-error.log last 15 lines:
+8|cribonix | Error: DATABASE_URL environment variable is required.
+8|cribonix | Please add it to your .env file
+8|cribonix |     at file:///root/CribonixMarketIQ/dist/index.js:232:9
+8|cribonix |     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
+8|cribonix |     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
+8|cribonix | Error: DATABASE_URL environment variable is required.
+8|cribonix | Please add it to your .env file
+8|cribonix |     at file:///root/CribonixMarketIQ/dist/index.js:232:9
+8|cribonix |     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
+8|cribonix |     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
+8|cribonix | Error: DATABASE_URL environment variable is required.
+8|cribonix | Please add it to your .env file
+8|cribonix |     at file:///root/CribonixMarketIQ/dist/index.js:232:9
+8|cribonix |     at ModuleJob.run (node:internal/modules/esm/module_job:234:25)
+8|cribonix |     at async ModuleLoader.import (node:internal/modules/esm/loader:473:24)
+
+/root/.pm2/logs/cribonix-market-out.log last 15 lines:
+8|cribonix | 
+8|cribonix | 8:48:46 AM [express] Starting server initialization...
+8|cribonix | 8:48:46 AM [express] Attempting to start server on port 5000...
+8|cribonix | 8:48:46 AM [express] === Server Error ===
+8|cribonix | 8:48:46 AM [express] ❌ Error: listen EADDRINUSE: address already in use 0.0.0.0:5000
+8|cribonix | 8:48:46 AM [express] ❌ Port 5000 is already in use. Please stop any other running server.
+8|cribonix | 8:48:47 AM [express] Initializing database connection pool...
+8|cribonix | 
+8|cribonix | === External Routes Loaded (v2) ===
+8|cribonix | 
+8|cribonix | 8:48:47 AM [express] Starting server initialization...
+8|cribonix | 8:48:47 AM [express] Attempting to start server on port 5000...
+8|cribonix | 8:48:47 AM [express] === Server Error ===
+8|cribonix | 8:48:47 AM [express] ❌ Error: listen EADDRINUSE: address already in use 0.0.0.0:5000
+8|cribonix | 8:48:47 AM [express] ❌ Port 5000 is already in use. Please stop any other running server.
+
+^C
+root@srv615725:~/CribonixMarketIQ# 
