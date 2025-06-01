@@ -223,7 +223,7 @@ export default function AuthPage() {
           <div className="container mx-auto px-4 py-4">
             <div className="flex justify-between items-center">
               <div className="flex items-center">
-                <h1 className="text-2xl font-bold text-blue-600">Cribonix</h1>
+                <h1 className="text-2xl font-bold text-blue-600">MarketIQ</h1>
               </div>
               <div className="flex gap-4">
                 <Button
@@ -290,7 +290,7 @@ export default function AuthPage() {
           {/* Benefits Section */}
           <section className="py-20">
             <div className="container mx-auto px-4">
-              <h2 className="text-3xl font-bold text-center mb-12">Why Choose Cribonix?</h2>
+              <h2 className="text-3xl font-bold text-center mb-12">Why Choose MarketIQ?</h2>
               <div className="grid md:grid-cols-3 gap-8">
                 <div className="text-center p-6">
                   <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4">

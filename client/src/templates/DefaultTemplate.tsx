@@ -65,14 +65,14 @@ export function DefaultTemplate({
         <div className="mt-1 mb-1 text-center">
           <span className="text-gray-500 text-sm">{agencyInfo?.footerPrefix || "Managed By"} </span>
           <a
-            href={agencyInfo?.url || "https://cribonix.agency/contact"}
+            href={agencyInfo?.url || "https://marketiq.agency/contact"}
             className="text-[#0088cc] hover:text-[#006699] font-semibold"
             target="_blank"
             rel="noopener noreferrer"
             onClick={onTelegramClick}
             data-agency="true"
           >
-            {agencyInfo?.name || "Cribonix"}
+            {agencyInfo?.name || "MarketIQ"}
           </a>
         </div>
       </div>

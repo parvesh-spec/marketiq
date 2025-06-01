@@ -122,14 +122,14 @@ export function DarkTemplate({
         <div className="mt-2 text-center">
           <span className="text-gray-500">{agencyInfo?.footerPrefix || "Managed By"} </span>
           <a
-            href={agencyInfo?.url || "https://cribonix.agency/contact"}
+            href={agencyInfo?.url || "https://marketiq.agency/contact"}
             className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
             target="_blank"
             rel="noopener noreferrer"
             onClick={onTelegramClick}
             data-agency="true"
           >
-            {agencyInfo?.name || "Cribonix"}
+            {agencyInfo?.name || "MarketIQ"}
           </a>
         </div>
       </div>
