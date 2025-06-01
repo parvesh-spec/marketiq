@@ -147,8 +147,8 @@ export default function TemplatesPage() {
                         e.preventDefault();
                       }}
                       agencyInfo={{
-                        name: "MarketIQ",
-                        url: "https://marketiq.agency/contact",
+                        name: "Cribonix",
+                        url: "https://cribonix.agency/contact",
                         footerPrefix: "Managed By"
                       }}
                     />
