@@ -10,8 +10,8 @@ export const users = pgTable("users", {
   role: text("role").notNull().default("employee"),
   isActive: boolean("is_active").notNull().default(true),
   apiKey: text("api_key").unique(), // Added API key field
-  agencyName: text("agency_name").default("MarketIQ"),
-  agencyUrl: text("agency_url").default("https://marketiq.agency/contact"),
+  agencyName: text("agency_name").default("Cribonix"),
+  agencyUrl: text("agency_url").default("https://cribonix.agency/contact"),
   agencyFooterPrefix: text("agency_footer_prefix").default("Managed By")
 });
 
