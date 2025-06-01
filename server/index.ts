@@ -111,7 +111,7 @@ async function startServer(): Promise<void> {
       serveStatic(app);
     }
 
-    const PORT = 5000;
+    const PORT = parseInt(process.env.PORT || "5000");
     log(`Attempting to start server on port ${PORT}...`);
 
     server.listen(PORT, "0.0.0.0", () => {
