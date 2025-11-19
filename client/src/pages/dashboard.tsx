@@ -29,7 +29,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatIndianNumber } from "@/lib/utils";
 import { TemplateDropdown } from "@/components/template-dropdown";
-import { useLocation } from "wouter";
 
 
 // Channel Info Dialog Component
@@ -418,18 +417,10 @@ function CreateChannelDialog({
 // Main Dashboard Component
 export default function Dashboard() {
   const { toast } = useToast();
-  const [, setLocation] = useLocation();
   const { user, isLoading, logoutMutation } = useAuth();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<Channel | null>(null);
   const [isInfoDialogOpen, setIsInfoDialogOpen] = useState(false);
-  
-  // Handle logout redirect
-  useEffect(() => {
-    if (logoutMutation.isSuccess) {
-      setLocation("/");
-    }
-  }, [logoutMutation.isSuccess, setLocation]);
   const [searchQuery, setSearchQuery] = useState("");
 
   const channelsQuery = useQuery<Channel[]>({

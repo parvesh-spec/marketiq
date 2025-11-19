@@ -1,6 +1,7 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
-import { Route, Redirect } from "wouter";
+import { Route, useLocation } from "wouter";
+import { useEffect } from "react";
 
 export function ProtectedRoute({
   path,
@@ -18,6 +19,13 @@ export function ProtectedRoute({
 
 function ProtectedContent({ Component }: { Component: () => React.JSX.Element }) {
   const { user, isLoading } = useAuth();
+  const [location, setLocation] = useLocation();
+
+  useEffect(() => {
+    if (!isLoading && !user && location !== "/") {
+      setLocation("/");
+    }
+  }, [user, isLoading, location, setLocation]);
 
   if (isLoading) {
     return (
@@ -28,7 +36,7 @@ function ProtectedContent({ Component }: { Component: () => React.JSX.Element })
   }
 
   if (!user) {
-    return <Redirect to="/" />;
+    return null;
   }
 
   return <Component />;
