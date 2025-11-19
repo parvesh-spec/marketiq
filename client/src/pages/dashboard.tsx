@@ -29,6 +29,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatIndianNumber } from "@/lib/utils";
 import { TemplateDropdown } from "@/components/template-dropdown";
+import { DashboardSidebar } from "@/components/dashboard-sidebar";
 
 
 // Channel Info Dialog Component
@@ -480,41 +481,9 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
-      <div className="bg-gradient-to-r from-blue-600 to-blue-500 shadow-lg">
-        <div className="container mx-auto px-4 py-6">
-          <div className="flex justify-between items-center">
-            <div>
-              <h1 className="text-2xl font-bold text-white">MarketIQ</h1>
-            </div>
-            <div className="flex items-center gap-4">
-              <span className="text-white/90">Welcome, {user?.username}</span>
-              {user?.role === "admin" && (
-                <Button variant="secondary" className="hover:bg-blue-100" asChild>
-                  <a href="/admin">
-                    <Users className="h-4 w-4 mr-2" />
-                    Manage Team
-                  </a>
-                </Button>
-              )}
-              <Button
-                variant="secondary"
-                className="hover:bg-blue-100"
-                onClick={() => logoutMutation.mutate()}
-                disabled={logoutMutation.isPending}
-              >
-                {logoutMutation.isPending ? (
-                  <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                ) : (
-                  <LogOut className="h-4 w-4 mr-2" />
-                )}
-                Logout
-              </Button>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="container mx-auto px-4 py-8">
+      <DashboardSidebar />
+      
+      <div className="ml-64 px-8 py-8">
         <div className="space-y-8">
           <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
             <div>
