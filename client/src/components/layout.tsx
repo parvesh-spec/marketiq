@@ -179,8 +179,16 @@ export function Layout({ children }: LayoutProps) {
             <div>
               <h4 className="font-bold mb-4">Connect</h4>
               <ul className="space-y-2 text-gray-400">
-                <li>Email: contact@marketiq.agency</li>
-                <li>WhatsApp: +91 XXXXX XXXXX</li>
+                <li>
+                  <a href="mailto:support@marketiq.click" className="hover:text-white transition-colors">
+                    Email: support@marketiq.click
+                  </a>
+                </li>
+                <li>
+                  <a href="https://wa.me/917056636354" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
+                    WhatsApp: +91 70566 36354
+                  </a>
+                </li>
                 <li className="pt-2 flex gap-3">
                   <a href="#" className="hover:text-white transition-colors">Facebook</a>
                   <a href="#" className="hover:text-white transition-colors">Twitter</a>

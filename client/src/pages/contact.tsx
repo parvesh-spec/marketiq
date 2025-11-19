@@ -2,7 +2,7 @@ import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Mail, Phone, MessageSquare, MapPin, Send } from "lucide-react";
-import { SiWhatsapp, SiTelegram } from "react-icons/si";
+import { SiWhatsapp } from "react-icons/si";
 
 export default function ContactPage() {
   return (
@@ -21,7 +21,7 @@ export default function ContactPage() {
             </div>
 
             {/* Contact Cards */}
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6 mb-12">
+            <div className="grid md:grid-cols-2 gap-6 mb-12 max-w-3xl mx-auto">
               {/* Email */}
               <Card className="border-2 border-blue-200 hover:shadow-xl transition-all hover:-translate-y-1">
                 <CardContent className="p-8 text-center">
@@ -31,11 +31,11 @@ export default function ContactPage() {
                   <h3 className="text-xl font-bold mb-2">Email Us</h3>
                   <p className="text-gray-600 mb-4">Quick response within 24 hours</p>
                   <a 
-                    href="mailto:contact@marketiq.agency" 
+                    href="mailto:support@marketiq.click" 
                     className="text-blue-600 hover:text-blue-700 font-semibold"
                     data-testid="link-email"
                   >
-                    contact@marketiq.agency
+                    support@marketiq.click
                   </a>
                 </CardContent>
               </Card>
@@ -49,33 +49,13 @@ export default function ContactPage() {
                   <h3 className="text-xl font-bold mb-2">WhatsApp</h3>
                   <p className="text-gray-600 mb-4">Instant chat support</p>
                   <a 
-                    href="https://wa.me/919876543210" 
+                    href="https://wa.me/917056636354" 
                     target="_blank"
                     rel="noopener noreferrer"
                     className="text-green-600 hover:text-green-700 font-semibold"
                     data-testid="link-whatsapp"
                   >
-                    +91 98765 43210
-                  </a>
-                </CardContent>
-              </Card>
-
-              {/* Telegram */}
-              <Card className="border-2 border-cyan-200 hover:shadow-xl transition-all hover:-translate-y-1">
-                <CardContent className="p-8 text-center">
-                  <div className="w-16 h-16 bg-cyan-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <SiTelegram className="h-8 w-8 text-cyan-600" />
-                  </div>
-                  <h3 className="text-xl font-bold mb-2">Telegram</h3>
-                  <p className="text-gray-600 mb-4">Direct messaging</p>
-                  <a 
-                    href="https://t.me/marketiq_support" 
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-cyan-600 hover:text-cyan-700 font-semibold"
-                    data-testid="link-telegram"
-                  >
-                    @marketiq_support
+                    +91 70566 36354
                   </a>
                 </CardContent>
               </Card>
@@ -197,7 +177,7 @@ export default function ContactPage() {
               <h3 className="text-xl font-bold mb-2">Quick Response Guaranteed</h3>
               <p className="text-gray-700 max-w-2xl mx-auto">
                 We typically respond to all inquiries within 24 hours. For urgent matters, 
-                please contact us via WhatsApp or Telegram for immediate assistance.
+                please contact us via WhatsApp for immediate assistance.
               </p>
             </div>
           </div>
