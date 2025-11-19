@@ -78,11 +78,9 @@ export function TemplateDropdown() {
                     Create Template
                   </button>
                 )}
-                <Link href="/templates">
-                  <a className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-accent hover:text-accent-foreground">
-                    <View className="w-4 h-4" />
-                    View Templates
-                  </a>
+                <Link href="/templates" className="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-accent hover:text-accent-foreground">
+                  <View className="w-4 h-4" />
+                  View Templates
                 </Link>
               </div>
             </NavigationMenuContent>

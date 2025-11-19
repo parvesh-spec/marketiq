@@ -120,19 +120,18 @@ export default function TemplatesPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
-      <div className="container mx-auto px-4 py-8">
-        <div className="flex items-center gap-4 mb-8">
-          <Button variant="ghost" onClick={() => setLocation("/")} className="p-2">
-            <ArrowLeft className="h-5 w-5" />
-          </Button>
-          <div>
-            <h1 className="text-2xl font-bold">Landing Page Templates</h1>
-            <p className="text-gray-600">Choose a template for your channel landing page</p>
-          </div>
+    <div>
+      <div className="flex items-center gap-4 mb-8">
+        <Button variant="ghost" onClick={() => setLocation("/dashboard")} className="p-2">
+          <ArrowLeft className="h-5 w-5" />
+        </Button>
+        <div>
+          <h1 className="text-2xl font-bold">Landing Page Templates</h1>
+          <p className="text-gray-600">Choose a template for your channel landing page</p>
         </div>
+      </div>
 
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {(Object.entries(TEMPLATE_COMPONENTS) as [TemplateType, React.ComponentType<LandingPageTemplateProps>][]).map(([id, Template]) => (
             <Card key={id} className="overflow-hidden">
               <CardHeader>
@@ -165,7 +164,6 @@ export default function TemplatesPage() {
               </CardContent>
             </Card>
           ))}
-        </div>
       </div>
 
       <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>

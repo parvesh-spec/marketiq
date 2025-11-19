@@ -14,14 +14,14 @@ export function ProtectedRoute({
 }) {
   return (
     <Route path={path}>
-      <ProtectedContent Component={Component} Layout={Layout} />
+      <ProtectedContent Component={Component} layout={Layout} />
     </Route>
   );
 }
 
 function ProtectedContent({ 
   Component, 
-  Layout 
+  layout: Layout 
 }: { 
   Component: () => React.JSX.Element;
   layout?: (props: { children: React.ReactNode }) => React.JSX.Element;
