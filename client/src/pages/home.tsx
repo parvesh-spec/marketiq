@@ -3,8 +3,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ArrowRight, CheckCircle, Facebook, Globe, MessageSquare, Bot, Sparkles, TrendingUp, Shield, Zap } from "lucide-react";
 import { Link } from "wouter";
 import { Layout } from "@/components/layout";
+import { AuthDialog } from "@/components/auth-dialog";
+import { useState } from "react";
 
 export default function HomePage() {
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+
   return (
     <Layout>
       <div className="bg-gradient-to-b from-blue-50 via-white to-purple-50">
@@ -36,11 +40,14 @@ export default function HomePage() {
                       <ArrowRight className="ml-2 h-5 w-5" />
                     </Button>
                   </Link>
-                  <Link href="/dashboard">
-                    <Button size="lg" variant="outline" data-testid="button-hero-free-landing">
-                      Generate Free Landing Page
-                    </Button>
-                  </Link>
+                  <Button 
+                    size="lg" 
+                    variant="outline" 
+                    onClick={() => setAuthDialogOpen(true)}
+                    data-testid="button-hero-free-landing"
+                  >
+                    Generate Free Landing Page
+                  </Button>
                 </div>
                 <div className="flex items-center gap-8 pt-4">
                   <div>
@@ -279,19 +286,15 @@ export default function HomePage() {
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Link href="/contact">
                 <Button size="lg" variant="secondary" className="bg-white text-blue-600 hover:bg-gray-100" data-testid="button-cta-consultation">
-                  Book Free Consultation
+                  Contact Us
                   <ArrowRight className="ml-2 h-5 w-5" />
-                </Button>
-              </Link>
-              <Link href="/dashboard">
-                <Button size="lg" variant="outline" className="border-white text-white hover:bg-white/10" data-testid="button-cta-free-tool">
-                  Try Free Landing Page Tool
                 </Button>
               </Link>
             </div>
           </div>
         </section>
       </div>
+      <AuthDialog open={authDialogOpen} onOpenChange={setAuthDialogOpen} />
     </Layout>
   );
 }
