@@ -4,6 +4,7 @@ import { setupAuth, hashPassword } from "./auth";
 import { storage } from "./storage";
 import { insertChannelSchema, insertPixelSettingsSchema, updateUserSettingsSchema } from "@shared/schema";
 import multer from "multer";
+import { z } from "zod";
 import { join } from "path";
 import express from 'express';
 import { mkdir } from 'fs/promises';
@@ -117,10 +118,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     
     try {
-      const { currentPassword, newPassword } = req.body;
-      if (!currentPassword || !newPassword) {
-        return res.status(400).json({ error: "Current and new password are required" });
-      }
+      const passwordSchema = z.object({
+        currentPassword: z.string().min(1, "Current password is required"),
+        newPassword: z.string().min(8, "New password must be at least 8 characters")
+      });
+
+      const validatedData = passwordSchema.parse(req.body);
+      const { currentPassword, newPassword } = validatedData;
 
       const user = await storage.getUser(req.user.id);
       if (!user) return res.status(404).json({ error: "User not found" });
@@ -137,6 +141,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({ message: "Password updated successfully" });
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors[0].message });
+      }
       console.error('Update password error:', error);
       res.status(500).json({ error: String(error) });
     }
@@ -282,92 +289,15 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Track subscribe events with channel-specific or user's default pixel settings
-  app.post("/api/channels/:uuid/track-subscribe", async (req, res) => {
+  // Helper function to fire Facebook Conversion API for a single pixel
+  async function fireConversionEvent(pixelId: string, accessToken: string, eventData: any, level: string) {
+    if (!pixelId || !accessToken) {
+      console.log(`⚠️ Skipping ${level} - Missing pixel ID or access token`);
+      return null;
+    }
+
     try {
-      console.log('\n=== Server-Side Event Tracking ===');
-      console.log('Tracking channel contact event for:', req.params.uuid);
-
-      const channel = await storage.getChannel(req.params.uuid);
-      if (!channel) {
-        console.error('❌ Channel not found:', req.params.uuid);
-        return res.status(404).json({ error: 'Channel not found' });
-      }
-
-      console.log('✅ Found channel:', {
-        name: channel.name,
-        user_id: channel.user_id,
-        uuid: channel.uuid
-      });
-
-      // Default pixel ID and access token
-      const defaultPixelId = '520700944254644';
-      const defaultAccessToken = process.env.FACEBOOK_ACCESS_TOKEN;
-
-      // Use channel-specific pixel settings if available, otherwise use default
-      const pixelId = channel.custom_pixel_id || defaultPixelId;
-      let accessToken = channel.custom_access_token;
-
-      console.log('Using pixel ID:', pixelId);
-
-      // If no custom access token, try user's default settings
-      if (!accessToken) {
-        console.log('No custom access token, checking user settings...');
-        const pixelSettings = await storage.getPixelSettings(channel.user_id);
-        if (pixelSettings) {
-          console.log('Using pixel settings from user');
-          accessToken = pixelSettings.accessToken;
-        } else {
-          console.log('Using default access token');
-          accessToken = defaultAccessToken;
-        }
-      }
-
-      if (!accessToken) {
-        console.error('❌ No access token available');
-        return res.status(500).json({ error: 'Pixel settings not configured' });
-      }
-
-      // Safe cookie access with fallbacks
-      const cookies = req.cookies || {};
-      const userAgent = req.headers['user-agent'] || '';
-      const clientIp = req.ip || req.connection.remoteAddress || '';
-      const referer = req.headers.referer || '';
-
-      // Prepare event data with optional cookie values
-      const userData = {
-        client_ip_address: clientIp,
-        client_user_agent: userAgent,
-      };
-
-      // Only add cookie values if they exist
-      if (cookies._fbp) {
-        userData.fbp = cookies._fbp;
-      }
-      if (cookies._fbc) {
-        userData.fbc = cookies._fbc;
-      }
-
-      const eventData = {
-        data: [{
-          event_name: 'Contact',
-          event_time: Math.floor(Date.now() / 1000),
-          action_source: 'website',
-          event_source_url: referer,
-          user_data: userData,
-          custom_data: {
-            content_name: channel.name,
-            content_type: 'channel',
-            content_ids: [channel.uuid]
-          }
-        }]
-      };
-
-      console.log('📤 Sending event to Facebook:', {
-        pixelId,
-        eventData
-      });
-
+      console.log(`📤 Firing ${level} Conversion API:`, pixelId);
       const response = await fetch(`https://graph.facebook.com/v18.0/${pixelId}/events`, {
         method: 'POST',
         headers: {
@@ -377,31 +307,119 @@ export async function registerRoutes(app: Express): Promise<Server> {
         body: JSON.stringify(eventData)
       });
 
+      const result = await response.json();
       if (!response.ok) {
-        const errorText = await response.text();
-        console.error('❌ Facebook API Error:', {
-          status: response.status,
-          statusText: response.statusText,
-          error: errorText
-        });
-        return res.status(500).json({
-          error: 'Failed to track event',
-          details: errorText
-        });
+        console.error(`❌ ${level} API Error:`, result);
+        return { success: false, error: result };
       }
 
-      const responseData = await response.json();
-      console.log('✅ Facebook API Response:', responseData);
+      console.log(`✅ ${level} event tracked successfully`);
+      return { success: true, result };
+    } catch (error) {
+      console.error(`❌ ${level} tracking failed:`, error);
+      return { success: false, error: String(error) };
+    }
+  }
 
-      // Add debug information to response
+  // Track subscribe events with 3-level tracking (Environment + User + Channel)
+  app.post("/api/channels/:uuid/track-subscribe", async (req, res) => {
+    try {
+      console.log('\n=== Server-Side 3-Level Event Tracking ===');
+      console.log('Tracking channel contact event for:', req.params.uuid);
+
+      const channel = await storage.getChannel(req.params.uuid);
+      if (!channel) {
+        console.error('❌ Channel not found:', req.params.uuid);
+        return res.status(404).json({ error: 'Channel not found' });
+      }
+
+      const user = await storage.getUser(channel.user_id);
+      if (!user) {
+        console.error('❌ User not found:', channel.user_id);
+        return res.status(404).json({ error: 'User not found' });
+      }
+
+      console.log('✅ Found channel and user:', {
+        channel: channel.name,
+        user_id: channel.user_id,
+        uuid: channel.uuid
+      });
+
+      // Prepare common event data
+      const cookies = req.cookies || {};
+      const userAgent = req.headers['user-agent'] || '';
+      const clientIp = req.ip || req.connection.remoteAddress || '';
+      const referer = req.headers.referer || '';
+      const { eventId } = req.body;
+
+      const userData: any = {
+        client_ip_address: clientIp,
+        client_user_agent: userAgent,
+      };
+
+      if (cookies._fbp) userData.fbp = cookies._fbp;
+      if (cookies._fbc) userData.fbc = cookies._fbc;
+
+      const baseEventData = {
+        data: [{
+          event_name: 'Contact',
+          event_time: Math.floor(Date.now() / 1000),
+          action_source: 'website',
+          event_source_url: referer,
+          event_id: eventId,
+          user_data: userData,
+          custom_data: {
+            content_name: channel.name,
+            content_type: 'channel',
+            content_ids: [channel.uuid]
+          }
+        }]
+      };
+
+      const results: any[] = [];
+
+      // LEVEL 1: Environment/Company pixel
+      const environmentPixelId = '520700944644';
+      const environmentAccessToken = process.env.FACEBOOK_ACCESS_TOKEN;
+      if (environmentPixelId && environmentAccessToken) {
+        const result = await fireConversionEvent(
+          environmentPixelId,
+          environmentAccessToken,
+          baseEventData,
+          'Level 1 (Environment)'
+        );
+        if (result) results.push({ level: 'environment', ...result });
+      }
+
+      // LEVEL 2: User-level pixel
+      if (user.userPixelId && user.userAccessToken) {
+        const result = await fireConversionEvent(
+          user.userPixelId,
+          user.userAccessToken,
+          baseEventData,
+          'Level 2 (User)'
+        );
+        if (result) results.push({ level: 'user', ...result });
+      }
+
+      // LEVEL 3: Channel-level pixel (override)
+      if (channel.custom_pixel_id && channel.custom_access_token) {
+        const result = await fireConversionEvent(
+          channel.custom_pixel_id,
+          channel.custom_access_token,
+          baseEventData,
+          'Level 3 (Channel)'
+        );
+        if (result) results.push({ level: 'channel', ...result });
+      }
+
+      console.log('=== 3-Level Server-Side Tracking Complete ===\n');
+      console.log('Results:', results);
+
       res.json({
         success: true,
-        debug: {
-          pixelId,
-          eventName: 'Contact',
-          channelName: channel.name,
-          timestamp: new Date().toISOString()
-        }
+        levels_fired: results.length,
+        results
       });
     } catch (error) {
       console.error('❌ Error tracking event:', error);
@@ -531,6 +549,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(agencyInfo);
     } catch (error) {
       console.error('Error fetching channel agency info:', error);
+      res.status(500).json({ error: String(error) });
+    }
+  });
+
+  // User tracking settings endpoint for landing pages (3-level tracking)
+  app.get("/api/channels/:uuid/tracking-settings", async (req, res) => {
+    try {
+      const channel = await storage.getChannel(req.params.uuid);
+      if (!channel) {
+        return res.status(404).json({ error: "Channel not found" });
+      }
+
+      const user = await storage.getUser(channel.user_id);
+      if (!user) {
+        return res.status(404).json({ error: "User not found" });
+      }
+
+      // SECURITY: Never expose access tokens to client side
+      res.json({
+        // Environment/Company level (hardcoded)
+        environmentPixelId: '520700944644',
+        environmentGtmId: process.env.GTM_CONTAINER_ID || '',
+        
+        // User level (from user settings)
+        userPixelId: user.userPixelId,
+        userGtmId: user.gtmContainerId,
+        
+        // Channel level (from channel settings - overrides)
+        channelPixelId: channel.custom_pixel_id,
+        channelGtmId: channel.custom_gtm_id
+      });
+    } catch (error) {
+      console.error('Error fetching tracking settings:', error);
       res.status(500).json({ error: String(error) });
     }
   });

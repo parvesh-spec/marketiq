@@ -4,6 +4,7 @@ import { type Channel } from "@shared/schema";
 import { Loader2 } from "lucide-react";
 import { useEffect, useCallback } from "react";
 import { initFacebookPixel, trackContact, trackSubscribe } from "@/lib/facebook-pixel";
+import { initGTM, gtmTrackPageView, gtmTrackContact } from "@/lib/gtm";
 import { DefaultTemplate } from "@/templates/DefaultTemplate";
 import { ModernTemplate } from "@/templates/ModernTemplate";
 import { MinimalTemplate } from "@/templates/MinimalTemplate";
@@ -11,6 +12,15 @@ import { DarkTemplate } from "@/templates/DarkTemplate";
 import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
 import { WhatsAppTemplate } from "@/templates/WhatsAppTemplate";
 import { TemplateName } from "@/templates/types";
+
+interface TrackingSettings {
+  environmentPixelId?: string;
+  environmentGtmId?: string;
+  userPixelId?: string;
+  userGtmId?: string;
+  channelPixelId?: string;
+  channelGtmId?: string;
+}
 
 const templates: Record<TemplateName, React.ComponentType<any>> = {
   default: DefaultTemplate,
@@ -39,32 +49,93 @@ export default function ChannelPage() {
     enabled: !!uuid, // Only run query if uuid is available
   });
 
+  // Fetch 3-level tracking settings
+  const trackingSettingsQuery = useQuery<TrackingSettings>({
+    queryKey: [`/api/channels/${uuid}/tracking-settings`],
+    staleTime: 300000, // 5 minutes
+    gcTime: 3600000, // 1 hour
+    enabled: !!uuid,
+  });
+
   useEffect(() => {
-    if (!channelQuery.data) return;
+    if (!channelQuery.data || !trackingSettingsQuery.data) return;
 
     const setupTracking = async () => {
-      const noscript = document.createElement('noscript');
-      const img = document.createElement('img');
-      img.height = 1;
-      img.width = 1;
-      img.style.display = 'none';
-      img.src = `https://www.facebook.com/tr?id=${channelQuery.data.custom_pixel_id || '520700944644'}&ev=PageView&noscript=1`;
-      noscript.appendChild(img);
-      document.body.appendChild(noscript);
+      const settings = trackingSettingsQuery.data;
+      
+      console.log('\n=== 3-Level Tracking Setup ===');
+      console.log('Tracking Settings:', settings);
 
-      try {
-        console.log('\n=== Facebook Pixel Setup ===');
-        await initFacebookPixel('520700944644');
-        console.log('✅ Default pixel initialized');
-
-        if (channelQuery.data.custom_pixel_id) {
-          console.log('🔄 Setting up custom pixel:', channelQuery.data.custom_pixel_id);
-          await initFacebookPixel(channelQuery.data.custom_pixel_id);
-          console.log('✅ Custom pixel initialized');
-        }
-      } catch (pixelError) {
-        console.warn('⚠️ Some pixel features may be limited:', pixelError);
+      // LEVEL 1: Environment/Company Level Tracking
+      if (settings.environmentPixelId) {
+        console.log('🔄 Level 1 (Environment): Initializing company pixel:', settings.environmentPixelId);
+        await initFacebookPixel(settings.environmentPixelId);
+        
+        const noscript1 = document.createElement('noscript');
+        const img1 = document.createElement('img');
+        img1.height = 1;
+        img1.width = 1;
+        img1.style.display = 'none';
+        img1.src = `https://www.facebook.com/tr?id=${settings.environmentPixelId}&ev=PageView&noscript=1`;
+        noscript1.appendChild(img1);
+        document.body.appendChild(noscript1);
+        console.log('✅ Level 1 (Environment) pixel initialized');
       }
+
+      if (settings.environmentGtmId) {
+        console.log('🔄 Level 1 (Environment): Initializing company GTM:', settings.environmentGtmId);
+        await initGTM(settings.environmentGtmId);
+        gtmTrackPageView();
+        console.log('✅ Level 1 (Environment) GTM initialized');
+      }
+
+      // LEVEL 2: User Level Tracking
+      if (settings.userPixelId) {
+        console.log('🔄 Level 2 (User): Initializing user pixel:', settings.userPixelId);
+        await initFacebookPixel(settings.userPixelId);
+        
+        const noscript2 = document.createElement('noscript');
+        const img2 = document.createElement('img');
+        img2.height = 1;
+        img2.width = 1;
+        img2.style.display = 'none';
+        img2.src = `https://www.facebook.com/tr?id=${settings.userPixelId}&ev=PageView&noscript=1`;
+        noscript2.appendChild(img2);
+        document.body.appendChild(noscript2);
+        console.log('✅ Level 2 (User) pixel initialized');
+      }
+
+      if (settings.userGtmId) {
+        console.log('🔄 Level 2 (User): Initializing user GTM:', settings.userGtmId);
+        await initGTM(settings.userGtmId);
+        gtmTrackPageView();
+        console.log('✅ Level 2 (User) GTM initialized');
+      }
+
+      // LEVEL 3: Channel Level Tracking (Override)
+      if (settings.channelPixelId) {
+        console.log('🔄 Level 3 (Channel): Initializing channel pixel:', settings.channelPixelId);
+        await initFacebookPixel(settings.channelPixelId);
+        
+        const noscript3 = document.createElement('noscript');
+        const img3 = document.createElement('img');
+        img3.height = 1;
+        img3.width = 1;
+        img3.style.display = 'none';
+        img3.src = `https://www.facebook.com/tr?id=${settings.channelPixelId}&ev=PageView&noscript=1`;
+        noscript3.appendChild(img3);
+        document.body.appendChild(noscript3);
+        console.log('✅ Level 3 (Channel) pixel initialized');
+      }
+
+      if (settings.channelGtmId) {
+        console.log('🔄 Level 3 (Channel): Initializing channel GTM:', settings.channelGtmId);
+        await initGTM(settings.channelGtmId);
+        gtmTrackPageView();
+        console.log('✅ Level 3 (Channel) GTM initialized');
+      }
+
+      console.log('=== 3-Level Tracking Setup Complete ===\n');
     };
     setupTracking();
 
@@ -81,7 +152,7 @@ export default function ChannelPage() {
     }
 
     updateCountdown();
-  }, [channelQuery.data]);
+  }, [channelQuery.data, trackingSettingsQuery.data]);
 
   const handleTelegramClick = useCallback(async (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -131,6 +202,9 @@ export default function ChannelPage() {
             channelQuery.data.uuid
           );
           console.log('✅ Client-side tracking complete');
+
+          // Track GTM contact event
+          gtmTrackContact(channelQuery.data.name, channelQuery.data.uuid);
 
           // Only proceed with server-side tracking if client-side was successful
           if (success) {

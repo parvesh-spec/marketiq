@@ -2,7 +2,14 @@
 
 ## Overview
 
-A specialized web application for creating and managing high-conversion landing pages for Telegram channels with advanced tracking capabilities. The platform enables users to create customizable landing pages with multiple templates, Facebook Pixel integration for conversion tracking, and WhatsApp contact options. Built as a multi-tenant system with role-based access control supporting admin and employee roles.
+A specialized web application for creating and managing high-conversion landing pages for Telegram channels with advanced tracking capabilities. The platform enables users to create customizable landing pages with multiple templates, **3-level tracking system** (Facebook Pixel + Google Tag Manager), and WhatsApp contact options. Built as a multi-tenant system with role-based access control supporting admin and employee roles.
+
+**Key Features:**
+- 3-Level Tracking Architecture: Environment/Company → User → Channel-specific (all levels fire simultaneously)
+- Meta Pixel integration with Conversion API for server-side events
+- Google Tag Manager (GTM) support at all 3 levels
+- Settings page for managing user-level tracking configurations
+- Secure access token handling (tokens never exposed client-side)
 
 ## User Preferences
 
@@ -25,6 +32,8 @@ Preferred communication style: Simple, everyday language.
 - **Client-side caching**: React Query configured with aggressive caching (5-minute stale time, 1-hour garbage collection) to minimize server requests and improve performance.
 - **Protected routes**: Custom `ProtectedRoute` component handles authentication checks and redirects before rendering protected pages.
 - **Template variety**: Six distinct templates (default, modern, minimal, professional, dark, whatsapp) provide visual options for different marketing needs.
+- **3-Level Tracking Integration**: Landing pages fetch tracking settings via `/api/channels/:uuid/tracking-settings` and initialize all 3 levels of Facebook Pixel and GTM containers on page load.
+- **Settings Page**: New `/settings` route provides Profile and Meta Pixel/GTM tabs for managing user-level tracking configurations.
 
 ### Backend Architecture
 
@@ -47,13 +56,16 @@ Preferred communication style: Simple, everyday language.
 ### Data Storage
 
 **Database: PostgreSQL with Neon Serverless**
-- **Users table**: Stores credentials, roles, API keys for external access, and agency branding information
-- **Channels table**: Stores channel metadata, template selection, custom pixel settings, WhatsApp integration, and soft-delete flags
-- **Pixel settings table**: User-level Facebook Pixel configurations separate from per-channel settings
+- **Users table**: Stores credentials, roles, API keys for external access, agency branding, and **user-level tracking settings** (user_pixel_id, user_access_token, gtm_container_id)
+- **Channels table**: Stores channel metadata, template selection, custom pixel settings, custom GTM ID, WhatsApp integration, and soft-delete flags
+- **Pixel settings table**: Legacy pixel configurations (being migrated to user-level settings)
 - **Session store**: Express sessions managed via connect-pg-simple for persistence
 
 **Schema Design Rationale:**
-- Separate pixel settings at user and channel levels allows global defaults with per-channel overrides
+- **3-level tracking fields** enable sophisticated analytics hierarchy:
+  - Environment level: Hardcoded company pixels/GTM (520700944644)
+  - User level: `user_pixel_id`, `user_access_token`, `gtm_container_id` in users table
+  - Channel level: `custom_pixel_id`, `custom_access_token`, `custom_gtm_id` in channels table (overrides)
 - UUID-based channel URLs provide non-enumerable, secure public access
 - Soft delete flag on channels enables recovery without data loss
 - Agency branding fields allow white-labeling of landing pages
@@ -83,10 +95,19 @@ Preferred communication style: Simple, everyday language.
   - Requires: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` or `CLOUDINARY_URL`
   - Purpose: Offload image storage and delivery, improve performance
   
-- **Facebook Pixel**: Client and server-side event tracking
-  - Optional: `FACEBOOK_PIXEL_ID`, `FACEBOOK_ACCESS_TOKEN`
-  - Default pixel ID: `520700944254644` hardcoded for fallback
-  - Tracks: PageView, ViewContent, Contact events for conversion optimization
+- **Facebook Pixel & Conversion API**: 3-level tracking system
+  - Environment level: `520700944254644` (hardcoded company pixel)
+  - User level: Configured via Settings page (userPixelId, userAccessToken)
+  - Channel level: Per-channel overrides (customPixelId, customAccessToken)
+  - Events tracked: PageView (all levels), Contact (all levels via Conversion API)
+  - **Security**: Access tokens NEVER exposed client-side, only used server-side for Conversion API
+  - Event deduplication via `event_id` parameter ensures same event tracked once across client/server
+
+- **Google Tag Manager (GTM)**: 3-level container system
+  - Environment level: `GTM_CONTAINER_ID` (optional env var)
+  - User level: Configured via Settings page (gtmContainerId)
+  - Channel level: Per-channel GTM container (customGtmId)
+  - Events: page_view, contact with channel metadata
 
 - **Neon Database**: PostgreSQL serverless database
   - Required: `DATABASE_URL`
@@ -108,4 +129,11 @@ Preferred communication style: Simple, everyday language.
 - RESTful endpoints under `/api/*`
 - External API router (`/api/external/*`) for programmatic channel creation
 - Template management endpoints for admin template uploads
-- Server-side Facebook Pixel event tracking via `/api/channels/:uuid/track-subscribe`
+- **Settings API**: 
+  - `GET /api/settings` - Fetch user pixel/GTM settings (access tokens excluded)
+  - `PATCH /api/settings/password` - Update user password with current password verification
+  - `PATCH /api/settings/tracking` - Update user-level pixel and GTM settings
+- **3-Level Tracking API**:
+  - `GET /api/channels/:uuid/tracking-settings` - Returns all 3 levels of tracking config for landing page
+  - `POST /api/channels/:uuid/track-subscribe` - Fires Conversion API Contact event to all 3 levels simultaneously
+- Server-side event deduplication via `event_id` matching client-side events
