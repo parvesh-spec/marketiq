@@ -412,6 +412,52 @@ export class DatabaseStorage implements IStorage {
       throw new Error('Failed to update agency information');
     }
   }
+
+  async verifyPassword(username: string, password: string): Promise<boolean> {
+    const user = await this.getUserByUsername(username);
+    if (!user) return false;
+
+    try {
+      const scrypt = await import('crypto').then(m => m.scrypt);
+      const timingSafeEqual = await import('crypto').then(m => m.timingSafeEqual);
+
+      return new Promise((resolve, reject) => {
+        const [salt, key] = user.password.split(':');
+        const keyBuffer = Buffer.from(key, 'hex');
+
+        scrypt(password, salt, 64, (err, derivedKey) => {
+          if (err) reject(err);
+          resolve(timingSafeEqual(keyBuffer, derivedKey));
+        });
+      });
+    } catch (error) {
+      console.error('❌ Password verification error:', error);
+      return false;
+    }
+  }
+
+  async updateUserSettings(userId: number, settings: { userPixelId?: string; userAccessToken?: string; gtmContainerId?: string }): Promise<User> {
+    console.log('\n=== Update User Settings Debug ===');
+    console.log('Updating tracking settings for user:', userId);
+
+    try {
+      const [updatedUser] = await db
+        .update(users)
+        .set({
+          userPixelId: settings.userPixelId,
+          userAccessToken: settings.userAccessToken,
+          gtmContainerId: settings.gtmContainerId
+        })
+        .where(eq(users.id, userId))
+        .returning();
+
+      console.log('✅ User settings updated successfully');
+      return updatedUser;
+    } catch (error) {
+      console.error('❌ Failed to update user settings:', error);
+      throw new Error('Failed to update user settings');
+    }
+  }
 }
 
 export const storage = new DatabaseStorage();
