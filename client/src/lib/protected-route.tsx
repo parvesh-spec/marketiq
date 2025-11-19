@@ -1,7 +1,6 @@
 import { useAuth } from "@/hooks/use-auth";
 import { Loader2 } from "lucide-react";
-import { Route } from "wouter";
-import { useEffect } from "react";
+import { Route, Redirect } from "wouter";
 
 export function ProtectedRoute({
   path,
@@ -20,12 +19,6 @@ export function ProtectedRoute({
 function ProtectedContent({ Component }: { Component: () => React.JSX.Element }) {
   const { user, isLoading } = useAuth();
 
-  useEffect(() => {
-    if (!isLoading && !user) {
-      window.location.href = "/";
-    }
-  }, [user, isLoading]);
-
   if (isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -35,11 +28,7 @@ function ProtectedContent({ Component }: { Component: () => React.JSX.Element })
   }
 
   if (!user) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-border" />
-      </div>
-    );
+    return <Redirect to="/" />;
   }
 
   return <Component />;
