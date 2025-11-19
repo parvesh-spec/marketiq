@@ -34,8 +34,13 @@ export default function ContactPage() {
       });
 
       if (!response.ok) {
-        throw new Error('Failed to send message');
+        const errorData = await response.json().catch(() => ({}));
+        console.error('Contact form error:', errorData);
+        throw new Error(errorData.error || 'Failed to send message');
       }
+
+      const result = await response.json();
+      console.log('Contact form success:', result);
 
       toast({
         title: "Message sent!",
@@ -45,9 +50,10 @@ export default function ContactPage() {
       // Reset form
       e.currentTarget.reset();
     } catch (error) {
+      console.error('Contact form catch error:', error);
       toast({
         title: "Error",
-        description: "Failed to send message. Please try again.",
+        description: error instanceof Error ? error.message : "Failed to send message. Please try again.",
         variant: "destructive",
       });
     } finally {
