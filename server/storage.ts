@@ -20,6 +20,7 @@ const PostgresSessionStore = connectPg(session);
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
   getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByIdentifier(identifier: string): Promise<User | undefined>;
   getUserByApiKey(apiKey: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
   getUsers(): Promise<User[]>;
@@ -117,6 +118,20 @@ export class DatabaseStorage implements IStorage {
   async getUserByUsername(username: string): Promise<User | undefined> {
     const [user] = await db.select().from(users).where(eq(users.username, username));
     return user;
+  }
+
+  async getUserByIdentifier(identifier: string): Promise<User | undefined> {
+    // Try to find user by username, email, or phone
+    const result = await db.select().from(users).where(eq(users.username, identifier));
+    if (result.length > 0) return result[0];
+    
+    const emailResult = await db.select().from(users).where(eq(users.email, identifier));
+    if (emailResult.length > 0) return emailResult[0];
+    
+    const phoneResult = await db.select().from(users).where(eq(users.phone, identifier));
+    if (phoneResult.length > 0) return phoneResult[0];
+    
+    return undefined;
   }
 
   async getUsers(): Promise<User[]> {

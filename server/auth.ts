@@ -97,12 +97,12 @@ export function setupAuth(app: Express) {
     new LocalStrategy(async (username, password, done) => {
       try {
         console.log('\n=== Login Attempt Debug ===');
-        console.log('👤 Username:', username);
+        console.log('👤 Identifier (username/email/phone):', username);
 
-        const user = await storage.getUserByUsername(username);
+        const user = await storage.getUserByIdentifier(username);
         if (!user) {
           console.log('❌ User not found');
-          return done(null, false, { message: 'Invalid username or password' });
+          return done(null, false, { message: 'Invalid credentials' });
         }
 
         // Check if user has legacy password
@@ -168,7 +168,7 @@ export function setupAuth(app: Express) {
   app.post("/api/register", async (req, res) => {
     try {
       console.log('\n=== Registration Request Debug ===');
-      const { username, password } = req.body;
+      const { username, password, name, email, phone } = req.body;
 
       // Validate request body
       let userData: InsertUser;
@@ -176,6 +176,9 @@ export function setupAuth(app: Express) {
         userData = insertUserSchema.parse({
           username,
           password,
+          name,
+          email,
+          phone,
           role: "employee"
         });
       } catch (error) {
@@ -196,6 +199,9 @@ export function setupAuth(app: Express) {
       const user = await storage.createUser({
         username: userData.username,
         password: hashedPassword,
+        name: userData.name,
+        email: userData.email,
+        phone: userData.phone,
         role: userData.role
       });
 

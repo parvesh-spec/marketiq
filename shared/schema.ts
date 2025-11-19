@@ -6,6 +6,9 @@ import { TEMPLATE_TYPES } from "./templates";
 export const users = pgTable("users", {
   id: serial("id").primaryKey(),
   username: text("username").notNull().unique(),
+  email: text("email"),
+  phone: text("phone"),
+  name: text("name"),
   password: text("password").notNull(),
   role: text("role").notNull().default("employee"),
   isActive: boolean("is_active").notNull().default(true),
@@ -71,6 +74,9 @@ export const insertChannelSchema = createInsertSchema(channels, {
 
 export const insertUserSchema = z.object({
   username: z.string().min(1,"Username is required"),
+  email: z.string().optional(),
+  phone: z.string().optional(),
+  name: z.string().optional(),
   password: z.string().min(8, "Password must be at least 8 characters"),
   role: z.string().optional(),
   apiKey: z.string().optional(),
