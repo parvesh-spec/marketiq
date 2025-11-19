@@ -77,7 +77,8 @@ export default function ServicesPage() {
                 <div className="space-y-2">
                   <div>
                     <div className="text-3xl font-bold text-blue-600">₹10,000</div>
-                    <p className="text-gray-600">One-time setup cost</p>
+                    <p className="text-gray-600">One-time setup</p>
+                    <p className="text-xs text-gray-500">+ 7 days optimization</p>
                   </div>
                   <div className="border-t pt-2">
                     <div className="text-3xl font-bold text-green-600">15%</div>
@@ -102,7 +103,8 @@ export default function ServicesPage() {
                   <div className="space-y-2">
                     <div>
                       <div className="text-3xl font-bold text-purple-600">₹20,000</div>
-                      <p className="text-gray-600">One-time setup cost</p>
+                      <p className="text-gray-600">One-time setup</p>
+                      <p className="text-xs text-gray-500">+ 7 days optimization</p>
                     </div>
                     <div className="border-t pt-2">
                       <div className="text-3xl font-bold text-green-600">15%</div>
@@ -209,7 +211,8 @@ export default function ServicesPage() {
                 <div className="space-y-2">
                   <div>
                     <div className="text-3xl font-bold text-cyan-600">$50 USDT</div>
-                    <p className="text-gray-600">One-time setup cost</p>
+                    <p className="text-gray-600">One-time setup</p>
+                    <p className="text-xs text-gray-500">+ 7 days optimization</p>
                   </div>
                   <div className="border-t pt-2">
                     <div className="text-3xl font-bold text-green-600">15%</div>
