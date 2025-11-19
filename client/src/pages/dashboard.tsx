@@ -29,7 +29,6 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatIndianNumber } from "@/lib/utils";
 import { TemplateDropdown } from "@/components/template-dropdown";
-import { DashboardSidebar } from "@/components/dashboard-sidebar";
 
 
 // Channel Info Dialog Component
@@ -480,12 +479,9 @@ export default function Dashboard() {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
-      <DashboardSidebar />
-      
-      <div className="ml-64 px-8 py-8">
-        <div className="space-y-8">
-          <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
+    <>
+      <div className="space-y-8">
+        <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
             <div>
               <h2 className="text-2xl font-bold text-gray-800">Landing Pages</h2>
               <p className="text-gray-600">Manage your Telegram channel landing pages</p>
@@ -593,7 +589,6 @@ export default function Dashboard() {
               ))}
             </div>
           )}
-        </div>
       </div>
 
       <CreateChannelDialog
@@ -606,6 +601,6 @@ export default function Dashboard() {
         isOpen={isInfoDialogOpen}
         onOpenChange={setIsInfoDialogOpen}
       />
-    </div>
+    </>
   );
 }

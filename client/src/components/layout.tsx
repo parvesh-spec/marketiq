@@ -2,6 +2,8 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { useState } from "react";
 import { AuthDialog } from "@/components/auth-dialog";
+import { useAuth } from "@/hooks/use-auth";
+import { User } from "lucide-react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -9,6 +11,7 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const { user } = useAuth();
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -40,13 +43,25 @@ export function Layout({ children }: LayoutProps) {
                 About
               </Link>
             </nav>
-            <Button 
-              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-              onClick={() => setAuthDialogOpen(true)}
-              data-testid="button-get-started"
-            >
-              Get Started
-            </Button>
+            {user ? (
+              <Link href="/dashboard">
+                <Button 
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 flex items-center gap-2"
+                  data-testid="button-dashboard"
+                >
+                  <User className="h-4 w-4" />
+                  <span>{user.username}</span>
+                </Button>
+              </Link>
+            ) : (
+              <Button 
+                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                onClick={() => setAuthDialogOpen(true)}
+                data-testid="button-get-started"
+              >
+                Get Started
+              </Button>
+            )}
           </div>
         </div>
       </header>

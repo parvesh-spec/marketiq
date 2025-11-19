@@ -4,6 +4,7 @@ import { QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { AuthProvider } from "@/hooks/use-auth";
 import { ProtectedRoute } from "./lib/protected-route";
+import { AuthenticatedLayout } from "@/components/authenticated-layout";
 import NotFound from "@/pages/not-found";
 import Dashboard from "@/pages/dashboard";
 import LandingPage from "@/pages/landing-page";
@@ -29,9 +30,9 @@ function Router() {
       <Route path="/services/bot-solutions" component={BotSolutionsPage} />
       <Route path="/about" component={AboutPage} />
       <Route path="/pricing" component={PricingPage} />
-      <ProtectedRoute path="/dashboard" component={Dashboard} />
-      <ProtectedRoute path="/admin" component={AdminPage} />
-      <ProtectedRoute path="/templates" component={TemplatesPage} />
+      <ProtectedRoute path="/dashboard" component={Dashboard} layout={AuthenticatedLayout} />
+      <ProtectedRoute path="/admin" component={AdminPage} layout={AuthenticatedLayout} />
+      <ProtectedRoute path="/templates" component={TemplatesPage} layout={AuthenticatedLayout} />
       <Route path="/channels/:uuid" component={LandingPage} />
       <Route component={NotFound} />
     </Switch>
