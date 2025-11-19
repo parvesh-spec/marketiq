@@ -182,7 +182,7 @@ export default function ServicesPage() {
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-500" />
-                  <span>No setup cost - just commission</span>
+                  <span>Crypto payments accepted (USDT/TON)</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-500" />
@@ -204,18 +204,21 @@ export default function ServicesPage() {
               <CardHeader>
                 <div className="flex items-center gap-2 mb-2">
                   <DollarSign className="h-6 w-6 text-cyan-600" />
-                  <CardTitle>Simple Pricing</CardTitle>
+                  <CardTitle>Crypto-Friendly Pricing</CardTitle>
                 </div>
                 <div className="space-y-2">
                   <div>
+                    <div className="text-3xl font-bold text-cyan-600">$50 USDT</div>
+                    <p className="text-gray-600">One-time setup cost</p>
+                  </div>
+                  <div className="border-t pt-2">
                     <div className="text-3xl font-bold text-green-600">15%</div>
                     <p className="text-gray-600">Commission on ad spend</p>
                   </div>
-                  <div className="border-t pt-2">
-                    <div className="text-2xl font-bold text-cyan-600">₹0</div>
-                    <p className="text-gray-600">Setup cost</p>
+                  <div className="border-t pt-2 bg-blue-50 -mx-6 px-6 py-2 rounded">
+                    <p className="text-sm text-gray-700"><strong>Payment:</strong> USDT or TON only</p>
                   </div>
-                  <div className="border-t pt-2 bg-yellow-50 -mx-6 -mb-6 px-6 py-3 rounded-b-lg">
+                  <div className="bg-yellow-50 -mx-6 -mb-6 px-6 py-3 rounded-b-lg">
                     <div className="font-bold text-yellow-800">Minimum Budget</div>
                     <div className="text-xl font-bold text-yellow-700">₹5,000/day</div>
                     <p className="text-sm text-gray-700">Required for effective campaigns</p>

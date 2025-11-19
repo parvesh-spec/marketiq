@@ -14,7 +14,7 @@ export default function TelegramAdsPage() {
         <div className="container mx-auto max-w-4xl text-center">
           <div className="flex gap-2 justify-center mb-4">
             <Badge className="bg-white/20">All Channel Types</Badge>
-            <Badge className="bg-white/20">No Setup Cost</Badge>
+            <Badge className="bg-white/20">USDT & TON Accepted</Badge>
           </div>
           <div className="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
             <MessageSquare className="h-10 w-10" />
@@ -37,26 +37,52 @@ export default function TelegramAdsPage() {
         <div className="container mx-auto max-w-4xl">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4">Simple, Transparent Pricing</h2>
-            <p className="text-xl text-gray-600">No setup fees - just commission on ad spend</p>
+            <p className="text-xl text-gray-600">Crypto-friendly payment options</p>
           </div>
 
-          <Card className="border-2 border-cyan-200">
+          <div className="grid md:grid-cols-2 gap-6 mb-8">
+            <Card className="border-2 border-cyan-200">
+              <CardHeader className="bg-gradient-to-r from-cyan-50 to-cyan-100">
+                <DollarSign className="h-10 w-10 text-cyan-600 mb-2" />
+                <CardTitle className="text-2xl">Setup Cost</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="text-4xl font-bold text-cyan-600 mb-2">$50 USDT</div>
+                <p className="text-gray-600 mb-4">One-time setup fee</p>
+                <div className="bg-blue-50 p-3 rounded-lg">
+                  <p className="text-sm font-semibold text-blue-800 mb-1">Payment Methods:</p>
+                  <p className="text-sm text-gray-700">USDT or TON only</p>
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-2 border-green-200">
+              <CardHeader className="bg-gradient-to-r from-green-50 to-green-100">
+                <DollarSign className="h-10 w-10 text-green-600 mb-2" />
+                <CardTitle className="text-2xl">Commission</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="text-4xl font-bold text-green-600 mb-2">15%</div>
+                <p className="text-gray-600 mb-4">Of your monthly ad spend</p>
+                <div className="bg-green-50 p-3 rounded-lg">
+                  <p className="text-sm font-semibold text-green-800 mb-1">Ongoing Management:</p>
+                  <p className="text-sm text-gray-700">Optimization & reporting included</p>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="border-2 border-cyan-200 bg-gradient-to-br from-cyan-50 to-blue-50">
             <CardContent className="p-8 text-center">
-              <DollarSign className="h-16 w-16 text-cyan-600 mx-auto mb-4" />
-              <div className="text-5xl font-bold text-cyan-600 mb-4">15%</div>
-              <p className="text-2xl font-semibold text-gray-800 mb-2">Commission on Ad Spend</p>
-              <p className="text-lg text-gray-600 mb-8">No setup cost. No hidden fees. Just results.</p>
               
-              <div className="bg-gradient-to-r from-cyan-50 to-blue-50 p-6 rounded-lg mb-8">
-                <div className="flex items-start gap-3 justify-center">
-                  <AlertCircle className="h-6 w-6 text-cyan-600 flex-shrink-0 mt-1" />
-                  <div className="text-left">
-                    <h3 className="font-bold text-lg mb-2">Minimum Daily Budget Requirement</h3>
-                    <p className="text-gray-700">
-                      To run Telegram Ads effectively, a minimum daily ad spend of <span className="font-bold text-cyan-600">₹5,000/day</span> is required. 
-                      This ensures your ads get enough reach and visibility to deliver meaningful results.
-                    </p>
-                  </div>
+              <div className="flex items-start gap-3 justify-center mb-6">
+                <AlertCircle className="h-6 w-6 text-cyan-600 flex-shrink-0 mt-1" />
+                <div className="text-left">
+                  <h3 className="font-bold text-lg mb-2">Minimum Daily Budget Requirement</h3>
+                  <p className="text-gray-700">
+                    To run effective ad campaigns, a minimum daily ad spend of <span className="font-bold text-cyan-600">₹5,000/day</span> is required. 
+                    This ensures your ads get enough reach and visibility to deliver meaningful results.
+                  </p>
                 </div>
               </div>
 

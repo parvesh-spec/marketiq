@@ -2,7 +2,7 @@ import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Facebook, TrendingUp, Target, BarChart, Shield, DollarSign, FileCheck, ArrowRight } from "lucide-react";
+import { CheckCircle, Facebook, TrendingUp, Target, BarChart, Shield, DollarSign, FileCheck, AlertCircle, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
 export default function FacebookAdsPage() {
@@ -130,21 +130,37 @@ export default function FacebookAdsPage() {
             </Card>
           </div>
 
-          <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200">
-            <CardContent className="p-6">
-              <div className="flex items-start gap-3">
-                <FileCheck className="h-6 w-6 text-blue-600 flex-shrink-0 mt-1" />
-                <div>
-                  <h3 className="font-bold text-lg mb-2">Important Note: Creatives Not Included</h3>
-                  <p className="text-gray-700">
-                    You will need to provide your own ad creatives (images, videos, copy). We focus on strategy, 
-                    setup, optimization, and management. However, we can guide you on what types of creatives 
-                    work best for your campaigns.
-                  </p>
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-200">
+              <CardContent className="p-6">
+                <div className="flex items-start gap-3">
+                  <FileCheck className="h-6 w-6 text-blue-600 flex-shrink-0 mt-1" />
+                  <div>
+                    <h3 className="font-bold text-lg mb-2">Important: Creatives Not Included</h3>
+                    <p className="text-gray-700">
+                      You will need to provide your own ad creatives (images, videos, copy). We focus on strategy, 
+                      setup, optimization, and management.
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </CardContent>
-          </Card>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-300">
+              <CardContent className="p-6">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="h-6 w-6 text-yellow-600 flex-shrink-0 mt-1" />
+                  <div>
+                    <h3 className="font-bold text-lg mb-2">Minimum Budget Required</h3>
+                    <p className="text-gray-700">
+                      Minimum daily ad spend of <span className="font-bold text-yellow-700">₹5,000/day</span> required 
+                      for effective campaign performance and meaningful results.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
         </section>
 
