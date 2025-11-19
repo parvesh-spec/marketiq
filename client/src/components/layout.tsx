@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Link } from "wouter";
 import { useState } from "react";
 import { AuthDialog } from "@/components/auth-dialog";
+import { WhatsAppButton } from "@/components/whatsapp-button";
 import { useAuth } from "@/hooks/use-auth";
 import { User, Menu, X } from "lucide-react";
 
@@ -196,6 +197,9 @@ export function Layout({ children }: LayoutProps) {
 
       {/* Global Auth Dialog */}
       <AuthDialog open={authDialogOpen} onOpenChange={setAuthDialogOpen} />
+      
+      {/* Floating WhatsApp Button */}
+      <WhatsAppButton />
     </div>
   );
 }
