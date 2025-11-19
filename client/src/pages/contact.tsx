@@ -1,11 +1,12 @@
 import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Mail, Phone, MessageSquare, MapPin, Send } from "lucide-react";
-import { SiWhatsapp } from "react-icons/si";
+import { Mail, Phone, MessageSquare, MapPin, Send, Facebook, Globe, Bot, ArrowRight } from "lucide-react";
+import { SiWhatsapp, SiTelegram } from "react-icons/si";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
+import { Link } from "wouter";
 
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -62,6 +63,76 @@ export default function ContactPage() {
               <p className="text-xl text-gray-600 max-w-2xl mx-auto">
                 Ready to scale your Telegram channel? Let's discuss how we can help you achieve your marketing goals.
               </p>
+            </div>
+
+            {/* Services Section */}
+            <div className="mb-16">
+              <h2 className="text-3xl font-bold text-center mb-8">Our Services</h2>
+              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                {/* Meta Ads */}
+                <Card className="border-2 border-blue-200 hover:shadow-xl transition-all hover:-translate-y-1">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                      <Facebook className="h-8 w-8 text-blue-600" />
+                    </div>
+                    <h3 className="text-lg font-bold mb-2">Meta Ads</h3>
+                    <p className="text-sm text-gray-600 mb-4">Facebook & Instagram advertising for SEBI channels</p>
+                    <Link href="/services/facebook-ads">
+                      <Button variant="outline" size="sm" className="w-full" data-testid="button-meta-ads">
+                        Learn More <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+
+                {/* Google Ads */}
+                <Card className="border-2 border-purple-200 hover:shadow-xl transition-all hover:-translate-y-1">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                      <Globe className="h-8 w-8 text-purple-600" />
+                    </div>
+                    <h3 className="text-lg font-bold mb-2">Google Ads</h3>
+                    <p className="text-sm text-gray-600 mb-4">Search & Display campaigns for maximum reach</p>
+                    <Link href="/services/google-ads">
+                      <Button variant="outline" size="sm" className="w-full" data-testid="button-google-ads">
+                        Learn More <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+
+                {/* Telegram Ads */}
+                <Card className="border-2 border-cyan-200 hover:shadow-xl transition-all hover:-translate-y-1">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-16 h-16 bg-cyan-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                      <SiTelegram className="h-8 w-8 text-cyan-600" />
+                    </div>
+                    <h3 className="text-lg font-bold mb-2">Telegram Ads</h3>
+                    <p className="text-sm text-gray-600 mb-4">Native advertising on Telegram platform</p>
+                    <Link href="/services/telegram-ads">
+                      <Button variant="outline" size="sm" className="w-full" data-testid="button-telegram-ads">
+                        Learn More <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+
+                {/* Bot Solutions */}
+                <Card className="border-2 border-green-200 hover:shadow-xl transition-all hover:-translate-y-1">
+                  <CardContent className="p-6 text-center">
+                    <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
+                      <Bot className="h-8 w-8 text-green-600" />
+                    </div>
+                    <h3 className="text-lg font-bold mb-2">Bot & Web Dev</h3>
+                    <p className="text-sm text-gray-600 mb-4">Custom Telegram bots and websites</p>
+                    <Link href="/services/bot-solutions">
+                      <Button variant="outline" size="sm" className="w-full" data-testid="button-bot-solutions">
+                        Learn More <ArrowRight className="ml-2 h-4 w-4" />
+                      </Button>
+                    </Link>
+                  </CardContent>
+                </Card>
+              </div>
             </div>
 
             {/* Contact Cards */}
