@@ -2,7 +2,7 @@ import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Globe, Shield, FileCheck, TrendingUp, BarChart, DollarSign, Zap, ArrowRight } from "lucide-react";
+import { CheckCircle, Globe, Shield, FileCheck, TrendingUp, BarChart, DollarSign, Zap, AlertCircle, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
 export default function GoogleAdsPage() {
@@ -131,19 +131,34 @@ export default function GoogleAdsPage() {
             </Card>
           </div>
 
-          <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-300">
-            <CardContent className="p-8 text-center">
-              <Zap className="h-12 w-12 text-blue-600 mx-auto mb-4" />
-              <h3 className="text-2xl font-bold mb-4">Combined Package: Meta Ads + Google Ads</h3>
-              <div className="text-5xl font-bold text-blue-600 mb-4">₹25,000</div>
-              <p className="text-lg text-gray-700 mb-4">Complete Initial Setup (Save ₹5,000!)</p>
-              <p className="text-gray-600 max-w-2xl mx-auto">
-                Get both Meta Ads and Google Ads setup together. Includes Facebook page, ad accounts, 
-                landing pages, Pixel, GTM, Google Analytics, and all tracking for both platforms. 
-                Plus 15% recurring commission on ad spend for both channels.
-              </p>
-            </CardContent>
-          </Card>
+          <div className="grid md:grid-cols-2 gap-6">
+            <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-300">
+              <CardContent className="p-8 text-center">
+                <Zap className="h-12 w-12 text-blue-600 mx-auto mb-4" />
+                <h3 className="text-2xl font-bold mb-4">Combined Package</h3>
+                <div className="text-4xl font-bold text-blue-600 mb-2">₹25,000</div>
+                <p className="text-lg text-gray-700 mb-4">Meta + Google Ads Setup (Save ₹5,000!)</p>
+                <p className="text-gray-600 text-sm">
+                  Complete setup for both platforms with all tracking and 15% commission on ad spend.
+                </p>
+              </CardContent>
+            </Card>
+
+            <Card className="bg-gradient-to-r from-yellow-50 to-orange-50 border-2 border-yellow-300">
+              <CardContent className="p-8">
+                <div className="flex items-start gap-3">
+                  <AlertCircle className="h-8 w-8 text-yellow-600 flex-shrink-0 mt-1" />
+                  <div>
+                    <h3 className="font-bold text-xl mb-2">Minimum Budget Required</h3>
+                    <p className="text-gray-700">
+                      Minimum daily ad spend of <span className="font-bold text-yellow-700 text-lg">₹5,000/day</span> required 
+                      for effective campaign performance and meaningful results.
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
         </div>
         </section>
 
