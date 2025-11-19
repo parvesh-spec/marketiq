@@ -13,12 +13,18 @@ import TemplatesPage from "@/pages/templates-page";
 import HomePage from "@/pages/home";
 import ServicesPage from "@/pages/services";
 import ContactPage from "@/pages/contact";
+import AboutPage from "@/pages/about";
+import PortfolioPage from "@/pages/portfolio";
+import PricingPage from "@/pages/pricing";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
       <Route path="/services" component={ServicesPage} />
+      <Route path="/about" component={AboutPage} />
+      <Route path="/portfolio" component={PortfolioPage} />
+      <Route path="/pricing" component={PricingPage} />
       <Route path="/contact" component={ContactPage} />
       <ProtectedRoute path="/dashboard" component={Dashboard} />
       <ProtectedRoute path="/admin" component={AdminPage} />
