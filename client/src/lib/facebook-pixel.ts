@@ -121,18 +121,19 @@ export function trackContact(name: string, uuid: string): { success: boolean, ev
 
 // Track server-side events with event_id
 export async function trackServerSide(uuid: string, eventId: string): Promise<Response> {
-  console.log('🔄 Sending server-side tracking request for:', uuid);
+  console.log('🔄 Sending server-side tracking request for:', uuid, 'with event_id:', eventId);
 
   try {
     const response = await fetch(`/api/channels/${uuid}/track-subscribe`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
-      body: JSON.stringify({ eventId }) // Pass event_id to server
+      body: JSON.stringify({ eventId }) // Pass event_id to server for deduplication
     });
 
     if (!response.ok) {
       const error = await response.text();
+      console.error('❌ Server tracking failed:', error);
       throw new Error(`Server tracking failed: ${error}`);
     }
 
