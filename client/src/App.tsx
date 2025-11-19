@@ -16,12 +16,20 @@ import ContactPage from "@/pages/contact";
 import AboutPage from "@/pages/about";
 import PortfolioPage from "@/pages/portfolio";
 import PricingPage from "@/pages/pricing";
+import FacebookAdsPage from "@/pages/service-facebook-ads";
+import GoogleAdsPage from "@/pages/service-google-ads";
+import TelegramAdsPage from "@/pages/service-telegram-ads";
+import BotSolutionsPage from "@/pages/service-bot-solutions";
 
 function Router() {
   return (
     <Switch>
       <Route path="/" component={HomePage} />
       <Route path="/services" component={ServicesPage} />
+      <Route path="/services/facebook-ads" component={FacebookAdsPage} />
+      <Route path="/services/google-ads" component={GoogleAdsPage} />
+      <Route path="/services/telegram-ads" component={TelegramAdsPage} />
+      <Route path="/services/bot-solutions" component={BotSolutionsPage} />
       <Route path="/about" component={AboutPage} />
       <Route path="/portfolio" component={PortfolioPage} />
       <Route path="/pricing" component={PricingPage} />
