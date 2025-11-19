@@ -119,15 +119,14 @@ export function LightPatternTemplate({
         </div>
 
         {/* Footer */}
-        <div className="mt-2 text-center">
-          <span className="text-gray-500">{agencyInfo?.footerPrefix || "Managed By"} </span>
+        <div className="mt-6 mb-4 text-center">
+          <span className="text-gray-600 text-lg">Grow your Telegram Channel with </span>
           <a
-            href={agencyInfo?.url || "https://marketiq.agency/contact"}
+            href="/contact"
             className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
-            target="_blank"
             rel="noopener noreferrer"
           >
-            {agencyInfo?.name || "MarketIQ"}
+            MarketIQ
           </a>
         </div>
       </div>

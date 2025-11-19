@@ -62,17 +62,16 @@ export function DefaultTemplate({
           </p>
         </div>
 
-        <div className="mt-1 mb-1 text-center">
-          <span className="text-gray-500 text-sm">{agencyInfo?.footerPrefix || "Managed By"} </span>
+        <div className="mt-4 mb-3 text-center">
+          <span className="text-gray-600 text-base">Grow your Telegram Channel with </span>
           <a
-            href={agencyInfo?.url || "https://marketiq.agency/contact"}
-            className="text-[#0088cc] hover:text-[#006699] font-semibold"
-            target="_blank"
+            href="/contact"
+            className="text-[#0088cc] hover:text-[#006699] font-semibold text-base"
             rel="noopener noreferrer"
             onClick={onTelegramClick}
             data-agency="true"
           >
-            {agencyInfo?.name || "MarketIQ"}
+            MarketIQ
           </a>
         </div>
       </div>
