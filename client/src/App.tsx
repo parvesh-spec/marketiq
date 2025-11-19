@@ -9,14 +9,20 @@ import AuthPage from "@/pages/auth-page";
 import Dashboard from "@/pages/dashboard";
 import LandingPage from "@/pages/landing-page";
 import AdminPage from "@/pages/admin-page";
-import TemplatesPage from "@/pages/templates-page"; // Added import
+import TemplatesPage from "@/pages/templates-page";
+import HomePage from "@/pages/home";
+import ServicesPage from "@/pages/services";
+import ContactPage from "@/pages/contact";
 
 function Router() {
   return (
     <Switch>
-      <ProtectedRoute path="/" component={Dashboard} />
+      <Route path="/" component={HomePage} />
+      <Route path="/services" component={ServicesPage} />
+      <Route path="/contact" component={ContactPage} />
+      <ProtectedRoute path="/dashboard" component={Dashboard} />
       <ProtectedRoute path="/admin" component={AdminPage} />
-      <ProtectedRoute path="/templates" component={TemplatesPage} /> {/* Added route */}
+      <ProtectedRoute path="/templates" component={TemplatesPage} />
       <Route path="/auth" component={AuthPage} />
       <Route path="/channels/:uuid" component={LandingPage} />
       <Route component={NotFound} />
