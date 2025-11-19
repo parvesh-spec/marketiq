@@ -39,11 +39,8 @@ export function Layout({ children }: LayoutProps) {
               <Link href="/services" className="text-gray-700 hover:text-blue-600 transition-colors">
                 Services
               </Link>
-              <Link href="/pricing" className="text-gray-700 hover:text-blue-600 transition-colors">
-                Pricing
-              </Link>
-              <Link href="/about" className="text-gray-700 hover:text-blue-600 transition-colors">
-                About
+              <Link href="/contact" className="text-gray-700 hover:text-blue-600 transition-colors">
+                Contact
               </Link>
             </nav>
 
@@ -99,18 +96,11 @@ export function Layout({ children }: LayoutProps) {
                   Services
                 </Link>
                 <Link 
-                  href="/pricing" 
+                  href="/contact" 
                   className="text-gray-700 hover:text-blue-600 transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  Pricing
-                </Link>
-                <Link 
-                  href="/about" 
-                  className="text-gray-700 hover:text-blue-600 transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  About
+                  Contact
                 </Link>
                 <div className="pt-2">
                   {user ? (
@@ -174,9 +164,9 @@ export function Layout({ children }: LayoutProps) {
             <div>
               <h4 className="font-bold mb-4">Company</h4>
               <ul className="space-y-2 text-gray-400">
-                <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
-                <li><Link href="/pricing" className="hover:text-white transition-colors">Pricing</Link></li>
-                <li><Link href="/about#contact" className="hover:text-white transition-colors">Contact</Link></li>
+                <li><Link href="/services" className="hover:text-white transition-colors">All Services</Link></li>
+                <li><Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
+                <li><Link href="/dashboard" className="hover:text-white transition-colors">Dashboard</Link></li>
               </ul>
             </div>
             <div>
