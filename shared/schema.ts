@@ -12,7 +12,11 @@ export const users = pgTable("users", {
   apiKey: text("api_key").unique(), // Added API key field
   agencyName: text("agency_name").default("MarketIQ"),
   agencyUrl: text("agency_url"),
-  agencyFooterPrefix: text("agency_footer_prefix").default("Managed By")
+  agencyFooterPrefix: text("agency_footer_prefix").default("Managed By"),
+  // User-level tracking settings
+  userPixelId: text("user_pixel_id"),
+  userAccessToken: text("user_access_token"),
+  gtmContainerId: text("gtm_container_id")
 });
 
 export const pixelSettings = pgTable("pixels_settings", {
@@ -36,6 +40,7 @@ export const channels = pgTable("channels", {
   user_id: integer("user_id").notNull(),
   custom_pixel_id: text("custom_pixel_id"),
   custom_access_token: text("custom_access_token"),
+  custom_gtm_id: text("custom_gtm_id"),
   deleted: boolean("deleted").notNull().default(false),
   template: text("template").notNull(),
   whatsapp_number: text("whatsapp_number"),
@@ -51,6 +56,7 @@ export const insertChannelSchema = createInsertSchema(channels, {
   description: z.string().optional(),
   custom_pixel_id: z.string().optional(),
   custom_access_token: z.string().optional(),
+  custom_gtm_id: z.string().optional(),
   template: z.enum(TEMPLATE_TYPES),
   whatsapp_number: z.string().optional(),
   whatsapp_message: z.string().optional()
@@ -73,6 +79,12 @@ export const insertUserSchema = z.object({
   agencyFooterPrefix: z.string().optional()
 });
 
+export const updateUserSettingsSchema = z.object({
+  userPixelId: z.string().optional(),
+  userAccessToken: z.string().optional(),
+  gtmContainerId: z.string().optional()
+});
+
 export const loginUserSchema = z.object({
   username: z.string().min(1,"Username is required"),
   password: z.string().min(8, "Password must be at least 8 characters")
@@ -88,5 +100,6 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type LoginUser = z.infer<typeof loginUserSchema>;
 export type User = typeof users.$inferSelect;
 export type InsertPixelSettings = z.infer<typeof insertPixelSettingsSchema>;
+export type UpdateUserSettings = z.infer<typeof updateUserSettingsSchema>;
 export type InsertChannel = z.infer<typeof insertChannelSchema>;
 export type Channel = typeof channels.$inferSelect;
