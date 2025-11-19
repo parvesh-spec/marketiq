@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { useAuth } from "@/hooks/use-auth";
 
 interface AuthDialogProps {
   open: boolean;
@@ -35,6 +36,7 @@ type RegisterForm = z.infer<typeof registerSchema>;
 export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
+  const { loginMutation, registerMutation } = useAuth();
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
 
   const loginForm = useForm<LoginForm>({
@@ -54,73 +56,22 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
     },
   });
 
-  const handleLogin = async (data: LoginForm) => {
-    try {
-      const response = await fetch("/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(data),
-        credentials: "include",
-      });
-
-      if (response.ok) {
-        toast({
-          title: "Success!",
-          description: "Logged in successfully",
-        });
-        onOpenChange(false);
-        setLocation("/dashboard");
-      } else {
-        const error = await response.text();
-        toast({
-          title: "Login Failed",
-          description: error || "Invalid credentials",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Something went wrong",
-        variant: "destructive",
-      });
+  useEffect(() => {
+    if (loginMutation.isSuccess || registerMutation.isSuccess) {
+      onOpenChange(false);
+      setLocation("/dashboard");
     }
+  }, [loginMutation.isSuccess, registerMutation.isSuccess, onOpenChange, setLocation]);
+
+  const handleLogin = async (data: LoginForm) => {
+    loginMutation.mutate(data);
   };
 
   const handleRegister = async (data: RegisterForm) => {
-    try {
-      const response = await fetch("/api/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          username: data.username,
-          password: data.password,
-        }),
-        credentials: "include",
-      });
-
-      if (response.ok) {
-        toast({
-          title: "Success!",
-          description: "Account created successfully",
-        });
-        onOpenChange(false);
-        setLocation("/dashboard");
-      } else {
-        const error = await response.text();
-        toast({
-          title: "Registration Failed",
-          description: error || "Could not create account",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      toast({
-        title: "Error",
-        description: "Something went wrong",
-        variant: "destructive",
-      });
-    }
+    registerMutation.mutate({
+      username: data.username,
+      password: data.password,
+    });
   };
 
   return (
@@ -170,8 +121,9 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
                 type="submit" 
                 className="w-full bg-gradient-to-r from-blue-600 to-purple-600"
                 data-testid="button-login-submit"
+                disabled={loginMutation.isPending}
               >
-                Login
+                {loginMutation.isPending ? "Logging in..." : "Login"}
               </Button>
             </form>
           </TabsContent>
@@ -222,8 +174,9 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
                 type="submit" 
                 className="w-full bg-gradient-to-r from-blue-600 to-purple-600"
                 data-testid="button-register-submit"
+                disabled={registerMutation.isPending}
               >
-                Create Account
+                {registerMutation.isPending ? "Creating..." : "Create Account"}
               </Button>
             </form>
           </TabsContent>
