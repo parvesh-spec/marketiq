@@ -90,6 +90,16 @@ async function initializeDatabase() {
           deleted BOOLEAN NOT NULL DEFAULT false,
           template TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS contact_submissions (
+          id SERIAL PRIMARY KEY,
+          name TEXT NOT NULL,
+          email TEXT NOT NULL,
+          phone TEXT,
+          service TEXT,
+          message TEXT NOT NULL,
+          created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
       `);
       log("✅ Tables created successfully");
 

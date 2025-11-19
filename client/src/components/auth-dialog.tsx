@@ -177,6 +177,18 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
                   </p>
                 )}
               </div>
+              <div className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  checked
+                  disabled
+                  className="mt-1 h-4 w-4 rounded border-gray-300 bg-gray-100 cursor-not-allowed"
+                  data-testid="checkbox-terms-login"
+                />
+                <label className="text-sm text-gray-600">
+                  I accept the Terms & Conditions and Privacy Policy
+                </label>
+              </div>
               <Button 
                 type="submit" 
                 className="w-full bg-gradient-to-r from-blue-600 to-purple-600"
@@ -303,6 +315,18 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
                     {registerForm.formState.errors.confirmPassword.message}
                   </p>
                 )}
+              </div>
+              <div className="flex items-start gap-2">
+                <input
+                  type="checkbox"
+                  checked
+                  disabled
+                  className="mt-1 h-4 w-4 rounded border-gray-300 bg-gray-100 cursor-not-allowed"
+                  data-testid="checkbox-terms"
+                />
+                <label className="text-sm text-gray-600">
+                  I accept the Terms & Conditions and Privacy Policy
+                </label>
               </div>
               <Button 
                 type="submit" 
