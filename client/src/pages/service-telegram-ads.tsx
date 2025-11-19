@@ -1,7 +1,8 @@
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, MessageSquare, Zap, Target, ArrowRight } from "lucide-react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { CheckCircle, MessageSquare, Zap, Target, DollarSign, AlertCircle, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
 export default function TelegramAdsPage() {
@@ -11,12 +12,16 @@ export default function TelegramAdsPage() {
         {/* Hero */}
         <section className="py-20 px-4 bg-gradient-to-r from-cyan-600 to-cyan-700 text-white">
         <div className="container mx-auto max-w-4xl text-center">
+          <div className="flex gap-2 justify-center mb-4">
+            <Badge className="bg-white/20">All Channel Types</Badge>
+            <Badge className="bg-white/20">No Setup Cost</Badge>
+          </div>
           <div className="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
             <MessageSquare className="h-10 w-10" />
           </div>
-          <h1 className="text-5xl font-bold mb-4">Telegram Native Advertising</h1>
+          <h1 className="text-5xl font-bold mb-4">Telegram Ads Management</h1>
           <p className="text-xl opacity-90 mb-8">
-            Promote your channel using Telegram's official advertising platform - quick, affordable, and effective
+            Native Telegram advertising for channels, bots, and search - perfect for finance, crypto, and all channel types
           </p>
           <Link href="/contact">
             <Button size="lg" variant="secondary" className="bg-white text-cyan-600 hover:bg-gray-100" data-testid="button-hero-cta">
@@ -27,14 +32,69 @@ export default function TelegramAdsPage() {
         </div>
         </section>
 
-        {/* Perfect For */}
+        {/* Pricing */}
         <section className="py-20 px-4">
+        <div className="container mx-auto max-w-4xl">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4">Simple, Transparent Pricing</h2>
+            <p className="text-xl text-gray-600">No setup fees - just commission on ad spend</p>
+          </div>
+
+          <Card className="border-2 border-cyan-200">
+            <CardContent className="p-8 text-center">
+              <DollarSign className="h-16 w-16 text-cyan-600 mx-auto mb-4" />
+              <div className="text-5xl font-bold text-cyan-600 mb-4">15%</div>
+              <p className="text-2xl font-semibold text-gray-800 mb-2">Commission on Ad Spend</p>
+              <p className="text-lg text-gray-600 mb-8">No setup cost. No hidden fees. Just results.</p>
+              
+              <div className="bg-gradient-to-r from-cyan-50 to-blue-50 p-6 rounded-lg mb-8">
+                <div className="flex items-start gap-3 justify-center">
+                  <AlertCircle className="h-6 w-6 text-cyan-600 flex-shrink-0 mt-1" />
+                  <div className="text-left">
+                    <h3 className="font-bold text-lg mb-2">Minimum Daily Budget Requirement</h3>
+                    <p className="text-gray-700">
+                      To run Telegram Ads effectively, a minimum daily ad spend of <span className="font-bold text-cyan-600">₹5,000/day</span> is required. 
+                      This ensures your ads get enough reach and visibility to deliver meaningful results.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <ul className="text-left max-w-md mx-auto space-y-3">
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  Campaign setup and configuration
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  Targeted channel selection
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  Ad creative optimization
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  Daily performance monitoring
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  Weekly performance reports
+                </li>
+              </ul>
+            </CardContent>
+          </Card>
+        </div>
+        </section>
+
+        {/* Perfect For */}
+        <section className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4">Perfect For All Channel Types</h2>
             <p className="text-xl text-gray-600">Native advertising works great for any Telegram channel</p>
           </div>
-          <div className="grid md:grid-cols-4 gap-6">
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
             <Card>
               <CardContent className="pt-6 text-center">
                 <div className="text-3xl mb-2">📈</div>
@@ -52,8 +112,8 @@ export default function TelegramAdsPage() {
             <Card>
               <CardContent className="pt-6 text-center">
                 <div className="text-3xl mb-2">💱</div>
-                <h3 className="font-bold mb-2">Forex Trading</h3>
-                <p className="text-sm text-gray-600">Forex analysis and trading signals</p>
+                <h3 className="font-bold mb-2">Forex & Finance</h3>
+                <p className="text-sm text-gray-600">Forex analysis and financial education</p>
               </CardContent>
             </Card>
             <Card>
@@ -67,8 +127,56 @@ export default function TelegramAdsPage() {
         </div>
         </section>
 
+        {/* Ad Types */}
+        <section className="py-20 px-4">
+        <div className="container mx-auto max-w-6xl">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4">Where Your Ads Appear</h2>
+            <p className="text-xl text-gray-600">Multiple placement options for maximum reach</p>
+          </div>
+          <div className="grid md:grid-cols-3 gap-8">
+            <Card className="border-2 border-cyan-200">
+              <CardHeader>
+                <MessageSquare className="h-10 w-10 text-cyan-600 mb-2" />
+                <CardTitle>Channel Ads</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4">
+                  Your ads appear in similar channels, reaching users already interested in your niche
+                </p>
+                <Badge variant="outline" className="bg-cyan-50">Most Popular</Badge>
+              </CardContent>
+            </Card>
+            <Card className="border-2 border-blue-200">
+              <CardHeader>
+                <Target className="h-10 w-10 text-blue-600 mb-2" />
+                <CardTitle>Bot Promotions</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4">
+                  Promote your bot directly to users who engage with similar bots
+                </p>
+                <Badge variant="outline" className="bg-blue-50">High Engagement</Badge>
+              </CardContent>
+            </Card>
+            <Card className="border-2 border-purple-200">
+              <CardHeader>
+                <Zap className="h-10 w-10 text-purple-600 mb-2" />
+                <CardTitle>Search Results</CardTitle>
+              </CardHeader>
+              <CardContent>
+                <p className="text-gray-600 mb-4">
+                  Appear in Telegram search results when users look for relevant content
+                </p>
+                <Badge variant="outline" className="bg-purple-50">High Intent</Badge>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+        </section>
+
         {/* Why Telegram Ads */}
-        <section className="py-20 px-4 bg-gray-50">
+        <section className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto max-w-6xl">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
@@ -78,28 +186,35 @@ export default function TelegramAdsPage() {
                   <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
                   <div>
                     <div className="font-semibold mb-1">Quick Setup</div>
-                    <div className="text-gray-600">Get your campaign running in 24-48 hours</div>
-                  </div>
-                </li>
-                <li className="flex items-start gap-3">
-                  <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
-                  <div>
-                    <div className="font-semibold mb-1">Budget-Friendly</div>
-                    <div className="text-gray-600">Start with as little as ₹5,000 per campaign</div>
+                    <div className="text-gray-600">Get your campaign running in 24-48 hours with no setup fees</div>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
                   <div>
                     <div className="font-semibold mb-1">Targeted Reach</div>
-                    <div className="text-gray-600">Show ads to users of similar channels</div>
+                    <div className="text-gray-600">Show ads to users of similar channels in your niche</div>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
                   <div>
                     <div className="font-semibold mb-1">Native Format</div>
-                    <div className="text-gray-600">Ads appear naturally in user feeds</div>
+                    <div className="text-gray-600">Ads appear naturally in user feeds for better engagement</div>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
+                  <div>
+                    <div className="font-semibold mb-1">All Channel Types</div>
+                    <div className="text-gray-600">Works for finance, crypto, education, news, and any niche</div>
+                  </div>
+                </li>
+                <li className="flex items-start gap-3">
+                  <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
+                  <div>
+                    <div className="font-semibold mb-1">Fast Results</div>
+                    <div className="text-gray-600">See subscriber growth within the first 24-48 hours</div>
                   </div>
                 </li>
               </ul>
@@ -108,12 +223,12 @@ export default function TelegramAdsPage() {
               <Card className="bg-gradient-to-br from-cyan-50 to-blue-50 border-2 border-cyan-200">
                 <CardHeader>
                   <Zap className="h-8 w-8 text-cyan-600 mb-2" />
-                  <CardTitle>Fast Results</CardTitle>
+                  <CardTitle>Immediate Results</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-gray-600">
-                    Telegram ads deliver immediate results. Most campaigns start showing subscribers 
-                    within the first 24-48 hours of launch.
+                    Telegram ads deliver fast results. Most campaigns start showing subscribers 
+                    within the first 24-48 hours of launch. Perfect for rapid channel growth.
                   </p>
                 </CardContent>
               </Card>
@@ -125,7 +240,7 @@ export default function TelegramAdsPage() {
                 <CardContent>
                   <p className="text-gray-600">
                     Advertise to users of channels in your niche. Perfect for reaching highly 
-                    relevant audiences interested in your content.
+                    relevant audiences interested in your content - whether it's finance, crypto, or any other topic.
                   </p>
                 </CardContent>
               </Card>
@@ -135,21 +250,21 @@ export default function TelegramAdsPage() {
         </section>
 
         {/* How It Works */}
-        <section className="py-20 px-4">
+        <section className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4">How It Works</h2>
             <p className="text-xl text-gray-600">Simple process to get your campaign running</p>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-4 gap-6">
             <Card>
               <CardContent className="pt-6">
                 <div className="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center mb-4">
                   <span className="text-xl font-bold text-cyan-600">1</span>
                 </div>
-                <h3 className="font-bold mb-2">Share Channel Details</h3>
+                <h3 className="font-bold mb-2">Share Details</h3>
                 <p className="text-gray-600">
-                  Tell us about your channel and target audience
+                  Tell us about your channel, niche, and target audience
                 </p>
               </CardContent>
             </Card>
@@ -158,9 +273,9 @@ export default function TelegramAdsPage() {
                 <div className="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center mb-4">
                   <span className="text-xl font-bold text-cyan-600">2</span>
                 </div>
-                <h3 className="font-bold mb-2">We Setup Campaign</h3>
+                <h3 className="font-bold mb-2">Campaign Setup</h3>
                 <p className="text-gray-600">
-                  Create and launch your ad campaign on Telegram's platform
+                  We create and configure your Telegram ad campaign
                 </p>
               </CardContent>
             </Card>
@@ -169,9 +284,20 @@ export default function TelegramAdsPage() {
                 <div className="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center mb-4">
                   <span className="text-xl font-bold text-cyan-600">3</span>
                 </div>
-                <h3 className="font-bold mb-2">Get Subscribers</h3>
+                <h3 className="font-bold mb-2">Go Live</h3>
                 <p className="text-gray-600">
-                  Watch your subscriber count grow with targeted exposure
+                  Launch your ads and start reaching targeted users
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-6">
+                <div className="w-12 h-12 bg-cyan-100 rounded-full flex items-center justify-center mb-4">
+                  <span className="text-xl font-bold text-cyan-600">4</span>
+                </div>
+                <h3 className="font-bold mb-2">Grow & Optimize</h3>
+                <p className="text-gray-600">
+                  Watch your subscribers grow while we optimize
                 </p>
               </CardContent>
             </Card>
@@ -179,51 +305,19 @@ export default function TelegramAdsPage() {
         </div>
         </section>
 
-        {/* Pricing */}
-        <section className="py-20 px-4 bg-gray-50">
-        <div className="container mx-auto max-w-4xl">
-          <Card className="p-8 text-center">
-            <h2 className="text-3xl font-bold mb-4">Affordable Pricing</h2>
-            <div className="text-5xl font-bold text-cyan-600 mb-4">Starting at ₹5,000</div>
-            <p className="text-xl text-gray-600 mb-8">per campaign</p>
-            <ul className="text-left max-w-md mx-auto space-y-3 mb-8">
-              <li className="flex items-center gap-2">
-                <CheckCircle className="h-5 w-5 text-green-500" />
-                Campaign setup and management
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle className="h-5 w-5 text-green-500" />
-                Targeted channel selection
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle className="h-5 w-5 text-green-500" />
-                Performance tracking
-              </li>
-              <li className="flex items-center gap-2">
-                <CheckCircle className="h-5 w-5 text-green-500" />
-                Campaign report
-              </li>
-            </ul>
-            <Link href="/contact">
-              <Button size="lg" className="bg-gradient-to-r from-cyan-600 to-blue-600" data-testid="button-get-started">
-                Get Started Now
-                <ArrowRight className="ml-2 h-5 w-5" />
-              </Button>
-            </Link>
-          </Card>
-        </div>
-        </section>
-
         {/* CTA */}
-        <section className="py-20 px-4">
+        <section className="py-20 px-4 bg-gradient-to-r from-cyan-600 to-blue-600 text-white">
         <div className="container mx-auto text-center">
           <h2 className="text-4xl font-bold mb-4">Ready to Grow Your Channel?</h2>
-          <p className="text-xl text-gray-600 mb-8">
+          <p className="text-xl opacity-90 mb-2">
             Start your Telegram ad campaign today
           </p>
+          <p className="text-lg opacity-80 mb-8">
+            15% commission, no setup fees, ₹5,000/day minimum budget
+          </p>
           <Link href="/contact">
-            <Button size="lg" className="bg-gradient-to-r from-cyan-600 to-blue-600" data-testid="button-cta">
-              Contact Us
+            <Button size="lg" variant="secondary" className="bg-white text-cyan-600 hover:bg-gray-100" data-testid="button-cta">
+              Get Started Now
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </Link>

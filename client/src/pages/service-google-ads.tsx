@@ -1,8 +1,8 @@
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { CheckCircle, Globe, Shield, FileCheck, TrendingUp, ArrowRight } from "lucide-react";
+import { CheckCircle, Globe, Shield, FileCheck, TrendingUp, BarChart, DollarSign, Zap, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
 export default function GoogleAdsPage() {
@@ -13,15 +13,15 @@ export default function GoogleAdsPage() {
         <section className="py-20 px-4 bg-gradient-to-r from-purple-600 to-purple-700 text-white">
         <div className="container mx-auto max-w-4xl text-center">
           <div className="flex gap-2 justify-center mb-4">
-            <Badge className="bg-white/20">SEBI Compliant</Badge>
-            <Badge className="bg-white/20">E2 Verified</Badge>
+            <Badge className="bg-white/20">SEBI Registered Only</Badge>
+            <Badge className="bg-white/20">Course Sellers</Badge>
           </div>
           <div className="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
             <Globe className="h-10 w-10" />
           </div>
-          <h1 className="text-5xl font-bold mb-4">Google Ads for SEBI Registered Analysts</h1>
+          <h1 className="text-5xl font-bold mb-4">Google Ads Management</h1>
           <p className="text-xl opacity-90 mb-8">
-            Compliant Google advertising campaigns with E2 verification support for research analysts
+            Professional Google Ads campaigns exclusively for SEBI registered channels and course sellers with complete setup and analytics
           </p>
           <Link href="/contact">
             <Button size="lg" variant="secondary" className="bg-white text-purple-600 hover:bg-gray-100" data-testid="button-hero-cta">
@@ -32,56 +32,159 @@ export default function GoogleAdsPage() {
         </div>
         </section>
 
-        {/* SEBI Compliance Section */}
+        {/* Eligibility Section */}
         <section className="py-20 px-4 bg-yellow-50 border-y border-yellow-200">
         <div className="container mx-auto max-w-4xl text-center">
           <Shield className="h-16 w-16 text-yellow-600 mx-auto mb-4" />
-          <h2 className="text-3xl font-bold mb-4">SEBI Compliance Specialists</h2>
-          <p className="text-lg text-gray-700">
-            We understand the unique requirements for SEBI registered research analysts advertising on Google. 
-            Our team ensures your campaigns are fully compliant with all SEBI guidelines and Google's policies.
-          </p>
+          <h2 className="text-3xl font-bold mb-4">Who Can Apply?</h2>
+          <div className="grid md:grid-cols-2 gap-6 max-w-2xl mx-auto">
+            <div className="bg-white p-6 rounded-lg">
+              <CheckCircle className="h-8 w-8 text-green-500 mx-auto mb-3" />
+              <h3 className="font-bold mb-2">SEBI Registered Channels</h3>
+              <p className="text-gray-600">Telegram channels with valid SEBI registration for stock market research and analysis</p>
+            </div>
+            <div className="bg-white p-6 rounded-lg">
+              <CheckCircle className="h-8 w-8 text-green-500 mx-auto mb-3" />
+              <h3 className="font-bold mb-2">Course Sellers</h3>
+              <p className="text-gray-600">Educational course creators selling trading, finance, or skill development courses</p>
+            </div>
+          </div>
         </div>
         </section>
 
-        {/* What We Offer */}
+        {/* Pricing */}
         <section className="py-20 px-4">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4">Transparent Pricing</h2>
+            <p className="text-xl text-gray-600">Complete setup with advanced tracking and analytics</p>
+          </div>
+          
+          <div className="grid md:grid-cols-2 gap-8 mb-8">
+            <Card className="border-2 border-purple-200">
+              <CardHeader className="bg-gradient-to-r from-purple-50 to-purple-100">
+                <DollarSign className="h-10 w-10 text-purple-600 mb-2" />
+                <CardTitle className="text-2xl">One-Time Setup</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="text-4xl font-bold text-purple-600 mb-4">₹20,000</div>
+                <ul className="space-y-3">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Landing Pages Creation</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Google Ads Account Setup</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Google Tag Manager (GTM) Integration</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Google Analytics 4 Setup</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Conversion Tracking Setup</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Campaign Strategy & Structure</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="border-2 border-green-200">
+              <CardHeader className="bg-gradient-to-r from-green-50 to-green-100">
+                <TrendingUp className="h-10 w-10 text-green-600 mb-2" />
+                <CardTitle className="text-2xl">Recurring Commission</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <div className="text-4xl font-bold text-green-600 mb-4">15%</div>
+                <p className="text-gray-600 mb-4">of your monthly ad spend</p>
+                <ul className="space-y-3">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Professional Campaign Management</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Keyword Research & Optimization</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Ad Copy Testing & Refinement</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Bid Strategy Optimization</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Weekly Performance Reports</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+
+          <Card className="bg-gradient-to-r from-blue-50 to-purple-50 border-2 border-blue-300">
+            <CardContent className="p-8 text-center">
+              <Zap className="h-12 w-12 text-blue-600 mx-auto mb-4" />
+              <h3 className="text-2xl font-bold mb-4">Combined Package: Meta Ads + Google Ads</h3>
+              <div className="text-5xl font-bold text-blue-600 mb-4">₹25,000</div>
+              <p className="text-lg text-gray-700 mb-4">Complete Initial Setup (Save ₹5,000!)</p>
+              <p className="text-gray-600 max-w-2xl mx-auto">
+                Get both Meta Ads and Google Ads setup together. Includes Facebook page, ad accounts, 
+                landing pages, Pixel, GTM, Google Analytics, and all tracking for both platforms. 
+                Plus 15% recurring commission on ad spend for both channels.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+        </section>
+
+        {/* What We Do */}
+        <section className="py-20 px-4 bg-gray-50">
+        <div className="container mx-auto max-w-6xl">
+          <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4">Comprehensive Google Ads Management</h2>
-            <p className="text-xl text-gray-600">Everything you need for compliant, effective Google advertising</p>
+            <p className="text-xl text-gray-600">Everything you need for successful Google advertising</p>
           </div>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
             <Card>
               <CardHeader>
                 <FileCheck className="h-8 w-8 text-purple-600 mb-2" />
-                <CardTitle>E2 Verification</CardTitle>
+                <CardTitle>Complete Setup</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600">
-                  Complete assistance with Google's E2 advertiser verification process
+                  Full Google Ads account configuration with GTM and Google Analytics integration
                 </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader>
-                <Shield className="h-8 w-8 text-green-600 mb-2" />
-                <CardTitle>SEBI Compliance</CardTitle>
+                <BarChart className="h-8 w-8 text-blue-600 mb-2" />
+                <CardTitle>Advanced Tracking</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600">
-                  Ensure all ads meet SEBI requirements for research analyst advertising
+                  Google Tag Manager and GA4 setup for detailed conversion tracking and analytics
                 </p>
               </CardContent>
             </Card>
             <Card>
               <CardHeader>
-                <TrendingUp className="h-8 w-8 text-blue-600 mb-2" />
-                <CardTitle>Campaign Setup</CardTitle>
+                <TrendingUp className="h-8 w-8 text-green-600 mb-2" />
+                <CardTitle>Campaign Management</CardTitle>
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600">
-                  Professional Search and Display campaign creation and optimization
+                  Professional Search and Display campaign creation and ongoing optimization
                 </p>
               </CardContent>
             </Card>
@@ -89,22 +192,22 @@ export default function GoogleAdsPage() {
         </div>
         </section>
 
-        {/* E2 Verification Process */}
-        <section className="py-20 px-4 bg-gray-50">
+        {/* Process */}
+        <section className="py-20 px-4">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">E2 Verification Process</h2>
-            <p className="text-xl text-gray-600">We handle the complex verification process for you</p>
+            <h2 className="text-4xl font-bold mb-4">Our Process</h2>
+            <p className="text-xl text-gray-600">Complete Google Ads setup in 5 steps</p>
           </div>
-          <div className="grid md:grid-cols-3 gap-6">
+          <div className="grid md:grid-cols-5 gap-6">
             <Card>
               <CardContent className="pt-6">
                 <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-4">
                   <span className="text-xl font-bold text-purple-600">1</span>
                 </div>
-                <h3 className="font-bold mb-2">Document Preparation</h3>
+                <h3 className="font-bold mb-2">Strategy Session</h3>
                 <p className="text-gray-600">
-                  We help you prepare all required documents including SEBI registration certificate
+                  Understand your goals and target audience
                 </p>
               </CardContent>
             </Card>
@@ -113,9 +216,9 @@ export default function GoogleAdsPage() {
                 <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-4">
                   <span className="text-xl font-bold text-purple-600">2</span>
                 </div>
-                <h3 className="font-bold mb-2">Application Submission</h3>
+                <h3 className="font-bold mb-2">Technical Setup</h3>
                 <p className="text-gray-600">
-                  Submit verification application with proper documentation to Google
+                  Configure GTM, GA4, and ad account
                 </p>
               </CardContent>
             </Card>
@@ -124,9 +227,31 @@ export default function GoogleAdsPage() {
                 <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-4">
                   <span className="text-xl font-bold text-purple-600">3</span>
                 </div>
-                <h3 className="font-bold mb-2">Approval & Launch</h3>
+                <h3 className="font-bold mb-2">Landing Pages</h3>
                 <p className="text-gray-600">
-                  Get verified and launch compliant ad campaigns (typically 7-14 days)
+                  Create optimized landing pages
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-6">
+                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-4">
+                  <span className="text-xl font-bold text-purple-600">4</span>
+                </div>
+                <h3 className="font-bold mb-2">Campaign Launch</h3>
+                <p className="text-gray-600">
+                  Launch targeted campaigns
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+              <CardContent className="pt-6">
+                <div className="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center mb-4">
+                  <span className="text-xl font-bold text-purple-600">5</span>
+                </div>
+                <h3 className="font-bold mb-2">Optimize & Scale</h3>
+                <p className="text-gray-600">
+                  Continuous optimization
                 </p>
               </CardContent>
             </Card>
@@ -135,79 +260,87 @@ export default function GoogleAdsPage() {
         </section>
 
         {/* Why Google Ads */}
-        <section className="py-20 px-4">
+        <section className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto max-w-6xl">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-4xl font-bold mb-6">Why Google Ads for Research Analysts?</h2>
+              <h2 className="text-4xl font-bold mb-6">Why Google Ads for Your Business?</h2>
               <ul className="space-y-4">
                 <li className="flex items-start gap-3">
                   <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
                   <div>
                     <div className="font-semibold mb-1">High Intent Traffic</div>
-                    <div className="text-gray-600">Reach investors actively searching for research and analysis</div>
+                    <div className="text-gray-600">Reach users actively searching for your services</div>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
                   <div>
                     <div className="font-semibold mb-1">Keyword Targeting</div>
-                    <div className="text-gray-600">Target specific stock names, sectors, and investment terms</div>
+                    <div className="text-gray-600">Target specific terms and topics relevant to your niche</div>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
                   <div>
                     <div className="font-semibold mb-1">Quality Subscribers</div>
-                    <div className="text-gray-600">Get subscribers who are genuinely interested in your research</div>
+                    <div className="text-gray-600">Get subscribers genuinely interested in your content</div>
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
                   <CheckCircle className="h-6 w-6 text-green-500 flex-shrink-0 mt-1" />
                   <div>
-                    <div className="font-semibold mb-1">Measurable ROI</div>
-                    <div className="text-gray-600">Track every conversion and optimize for best performance</div>
+                    <div className="font-semibold mb-1">Advanced Analytics</div>
+                    <div className="text-gray-600">Track every conversion with GTM and Google Analytics 4</div>
                   </div>
                 </li>
               </ul>
             </div>
             <Card className="p-8 bg-gradient-to-br from-purple-50 to-blue-50">
-              <h3 className="text-2xl font-bold mb-4">Package Includes:</h3>
+              <h3 className="text-2xl font-bold mb-6">Complete Package Includes:</h3>
               <ul className="space-y-3">
                 <li className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-500" />
-                  E2 verification assistance
+                  Custom Landing Pages
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-500" />
-                  SEBI compliance review
+                  Google Ads Account Setup
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-500" />
-                  Keyword research & selection
+                  Google Tag Manager Integration
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-500" />
-                  Ad copy creation
+                  Google Analytics 4 Configuration
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-500" />
-                  Landing page optimization
+                  Conversion Tracking Setup
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-500" />
-                  Continuous optimization
+                  Campaign Strategy & Launch
                 </li>
                 <li className="flex items-center gap-2">
                   <CheckCircle className="h-5 w-5 text-green-500" />
-                  Monthly performance reports
+                  Ongoing Management & Optimization
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  Weekly Performance Reports
+                </li>
+                <li className="flex items-center gap-2">
+                  <CheckCircle className="h-5 w-5 text-green-500" />
+                  Your Own Ad Account - Full Transparency
                 </li>
               </ul>
               <div className="mt-6 pt-6 border-t">
-                <div className="text-3xl font-bold text-purple-600 mb-2">Starting at ₹20,000/month</div>
+                <div className="text-3xl font-bold text-purple-600 mb-2">₹20,000 Setup + 15% Commission</div>
                 <Link href="/contact">
                   <Button className="w-full bg-gradient-to-r from-purple-600 to-blue-600" data-testid="button-get-quote">
-                    Get a Custom Quote
+                    Get Started Now
                   </Button>
                 </Link>
               </div>
@@ -219,9 +352,9 @@ export default function GoogleAdsPage() {
         {/* CTA */}
         <section className="py-20 px-4 bg-gradient-to-r from-purple-600 to-blue-600 text-white">
         <div className="container mx-auto text-center">
-          <h2 className="text-4xl font-bold mb-4">Ready to Get E2 Verified?</h2>
+          <h2 className="text-4xl font-bold mb-4">Ready to Scale with Google Ads?</h2>
           <p className="text-xl opacity-90 mb-8">
-            Let's set up compliant Google Ads campaigns for your research channel
+            Let's set up Google Ads with complete tracking for your SEBI registered channel or course
           </p>
           <Link href="/contact">
             <Button size="lg" variant="secondary" className="bg-white text-purple-600 hover:bg-gray-100" data-testid="button-cta">

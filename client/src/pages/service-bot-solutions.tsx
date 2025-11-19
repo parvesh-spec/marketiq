@@ -1,11 +1,11 @@
 import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { CheckCircle, Bot, Code, Zap, CreditCard, BarChart, ArrowRight } from "lucide-react";
+import { CheckCircle, Bot, Code, Zap, Globe, BarChart, MessageSquare, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
 
 export default function BotSolutionsPage() {
-  const botTypes = [
+  const solutions = [
     {
       icon: "📊",
       name: "Trading Signal Bots",
@@ -32,6 +32,16 @@ export default function BotSolutionsPage() {
       description: "Automated responses and FAQ handling"
     },
     {
+      icon: "🌐",
+      name: "Landing Pages & Websites",
+      description: "Professional websites and landing pages for your business"
+    },
+    {
+      icon: "🎯",
+      name: "E-commerce Websites",
+      description: "Complete online stores with payment integration"
+    },
+    {
       icon: "⚡",
       name: "Custom Automation",
       description: "Any workflow automation you can imagine"
@@ -47,33 +57,33 @@ export default function BotSolutionsPage() {
           <div className="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
             <Bot className="h-10 w-10" />
           </div>
-          <h1 className="text-5xl font-bold mb-4">Custom Telegram Bot Development</h1>
+          <h1 className="text-5xl font-bold mb-4">Telegram Bot & Website Development</h1>
           <p className="text-xl opacity-90 mb-8">
-            Automate your Telegram channel with custom-built bots tailored to your exact needs
+            Custom Telegram bots and professional websites tailored to your exact needs
           </p>
           <Link href="/contact">
             <Button size="lg" variant="secondary" className="bg-white text-green-600 hover:bg-gray-100" data-testid="button-hero-cta">
-              Get Your Bot Built
+              Get Your Solution Built
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </Link>
         </div>
         </section>
 
-        {/* Bot Types */}
+        {/* What We Build */}
         <section className="py-20 px-4">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">Bot Solutions We Build</h2>
-            <p className="text-xl text-gray-600">From simple automation to complex workflows</p>
+            <h2 className="text-4xl font-bold mb-4">Solutions We Build</h2>
+            <p className="text-xl text-gray-600">From Telegram bots to full websites and everything in between</p>
           </div>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {botTypes.map((bot, index) => (
-              <Card key={index} className="hover:shadow-lg transition-shadow" data-testid={`card-bot-${index}`}>
+          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+            {solutions.map((solution, index) => (
+              <Card key={index} className="hover:shadow-lg transition-shadow" data-testid={`card-solution-${index}`}>
                 <CardHeader>
-                  <div className="text-4xl mb-2">{bot.icon}</div>
-                  <CardTitle>{bot.name}</CardTitle>
-                  <CardDescription>{bot.description}</CardDescription>
+                  <div className="text-4xl mb-2">{solution.icon}</div>
+                  <CardTitle className="text-lg">{solution.name}</CardTitle>
+                  <CardDescription>{solution.description}</CardDescription>
                 </CardHeader>
               </Card>
             ))}
@@ -81,11 +91,90 @@ export default function BotSolutionsPage() {
         </div>
         </section>
 
-        {/* Features */}
+        {/* Services Split */}
         <section className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-6xl">
+          <div className="grid md:grid-cols-2 gap-8">
+            <Card className="border-2 border-green-200">
+              <CardHeader className="bg-gradient-to-r from-green-50 to-green-100">
+                <MessageSquare className="h-12 w-12 text-green-600 mb-4" />
+                <CardTitle className="text-2xl">Telegram Bot Development</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <p className="text-gray-700 mb-6">
+                  Automate your Telegram channel with custom-built bots that handle everything from payments 
+                  to customer support.
+                </p>
+                <h4 className="font-bold mb-3">Perfect For:</h4>
+                <ul className="space-y-2 mb-6">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Trading signal automation</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Subscription & payment management</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Customer support automation</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Content delivery systems</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Analytics and reporting</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+
+            <Card className="border-2 border-blue-200">
+              <CardHeader className="bg-gradient-to-r from-blue-50 to-blue-100">
+                <Globe className="h-12 w-12 text-blue-600 mb-4" />
+                <CardTitle className="text-2xl">Website Development</CardTitle>
+              </CardHeader>
+              <CardContent className="pt-6">
+                <p className="text-gray-700 mb-6">
+                  Professional websites and landing pages that convert visitors into customers. Built with 
+                  modern technology and best practices.
+                </p>
+                <h4 className="font-bold mb-3">Perfect For:</h4>
+                <ul className="space-y-2 mb-6">
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+                    <span>Landing pages for ads</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+                    <span>Business websites</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+                    <span>E-commerce stores</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+                    <span>Course selling platforms</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+                    <span>Portfolio and showcase sites</span>
+                  </li>
+                </ul>
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+        </section>
+
+        {/* Features */}
+        <section className="py-20 px-4">
+        <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">Why Choose Our Bots?</h2>
+            <h2 className="text-4xl font-bold mb-4">Why Choose Our Development Services?</h2>
           </div>
           <div className="grid md:grid-cols-3 gap-8">
             <Card>
@@ -95,7 +184,7 @@ export default function BotSolutionsPage() {
               </CardHeader>
               <CardContent>
                 <p className="text-gray-600">
-                  Every bot is built from scratch to match your exact requirements and workflows
+                  Every solution is built from scratch to match your exact requirements and workflows
                 </p>
               </CardContent>
             </Card>
@@ -126,51 +215,59 @@ export default function BotSolutionsPage() {
         </section>
 
         {/* Popular Use Cases */}
-        <section className="py-20 px-4">
+        <section className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4">Popular Use Cases</h2>
-            <p className="text-xl text-gray-600">Real-world applications of our custom bots</p>
+            <p className="text-xl text-gray-600">Real-world applications of our custom solutions</p>
           </div>
           <div className="grid md:grid-cols-2 gap-8">
             <Card>
               <CardHeader>
-                <CardTitle>Trading Channel Automation</CardTitle>
+                <CardTitle>Trading Channel with Website</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>Automated signal delivery with entry/exit alerts</span>
+                    <span>Telegram bot for automated signal delivery</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>Premium member verification and access control</span>
+                    <span>Landing page for subscriber acquisition</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>Performance tracking and reporting</span>
+                    <span>Payment integration for subscriptions</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Performance tracking dashboard</span>
                   </li>
                 </ul>
               </CardContent>
             </Card>
             <Card>
               <CardHeader>
-                <CardTitle>Subscription Management</CardTitle>
+                <CardTitle>Course Selling Platform</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="space-y-2">
                   <li className="flex items-start gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>Automated payment collection via Razorpay/Stripe</span>
+                    <span>Website with course catalog and checkout</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>Renewal reminders and expired user handling</span>
+                    <span>Telegram bot for content delivery</span>
                   </li>
                   <li className="flex items-start gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
-                    <span>Invoice generation and receipt delivery</span>
+                    <span>Automated enrollment and access control</span>
+                  </li>
+                  <li className="flex items-start gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />
+                    <span>Student support automation</span>
                   </li>
                 </ul>
               </CardContent>
@@ -180,7 +277,7 @@ export default function BotSolutionsPage() {
         </section>
 
         {/* Process */}
-        <section className="py-20 px-4 bg-gray-50">
+        <section className="py-20 px-4">
         <div className="container mx-auto max-w-6xl">
           <div className="text-center mb-12">
             <h2 className="text-4xl font-bold mb-4">Development Process</h2>
@@ -194,7 +291,7 @@ export default function BotSolutionsPage() {
                 </div>
                 <h3 className="font-bold mb-2">Requirements</h3>
                 <p className="text-gray-600">
-                  Discuss your needs and plan the bot features
+                  Discuss your needs and plan the solution features
                 </p>
               </CardContent>
             </Card>
@@ -205,7 +302,7 @@ export default function BotSolutionsPage() {
                 </div>
                 <h3 className="font-bold mb-2">Development</h3>
                 <p className="text-gray-600">
-                  Build and test the bot with regular updates
+                  Build and test with regular updates
                 </p>
               </CardContent>
             </Card>
@@ -216,7 +313,7 @@ export default function BotSolutionsPage() {
                 </div>
                 <h3 className="font-bold mb-2">Testing</h3>
                 <p className="text-gray-600">
-                  Thorough testing in your channel environment
+                  Thorough testing in your environment
                 </p>
               </CardContent>
             </Card>
@@ -236,14 +333,19 @@ export default function BotSolutionsPage() {
         </section>
 
         {/* Pricing */}
-        <section className="py-20 px-4">
+        <section className="py-20 px-4 bg-gradient-to-b from-gray-50 to-white">
         <div className="container mx-auto max-w-4xl">
-          <Card className="p-8">
+          <div className="text-center mb-12">
+            <h2 className="text-4xl font-bold mb-4">Custom Pricing</h2>
+            <p className="text-xl text-gray-600">Every project is unique - pricing tailored to your specific requirements</p>
+          </div>
+          <Card className="p-8 bg-gradient-to-br from-green-50 to-blue-50 border-2 border-green-200">
             <div className="grid md:grid-cols-2 gap-8 items-center">
               <div>
-                <h2 className="text-3xl font-bold mb-4">Flexible Pricing</h2>
+                <h3 className="text-2xl font-bold mb-4">Quote-Based Pricing</h3>
                 <p className="text-gray-600 mb-6">
-                  Pricing depends on bot complexity and features. Most bots range from ₹10,000 to ₹50,000.
+                  <strong>All projects are custom-priced</strong> based on your specific needs, complexity, features, 
+                  and integrations. We'll provide a detailed quote after understanding your requirements.
                 </p>
                 <div className="space-y-3">
                   <div className="flex items-center gap-2">
@@ -252,25 +354,29 @@ export default function BotSolutionsPage() {
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500" />
+                    <span>Landing pages from ₹15,000</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle className="h-5 w-5 text-green-500" />
                     <span>Advanced bots from ₹25,000</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500" />
-                    <span>Enterprise solutions from ₹50,000</span>
+                    <span>Full websites from ₹30,000</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500" />
-                    <span>Free hosting for first year</span>
+                    <span>Enterprise solutions from ₹50,000+</span>
                   </div>
                   <div className="flex items-center gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500" />
-                    <span>3 months free support included</span>
+                    <span>3 months support included</span>
                   </div>
                 </div>
               </div>
-              <div className="bg-gradient-to-br from-green-50 to-blue-50 p-6 rounded-lg">
-                <div className="text-4xl font-bold text-green-600 mb-2">Starting at ₹10,000</div>
-                <p className="text-gray-600 mb-6">Custom quote based on your requirements</p>
+              <div className="bg-white p-6 rounded-lg shadow-lg">
+                <div className="text-4xl font-bold text-green-600 mb-2">Custom Quote</div>
+                <p className="text-gray-600 mb-6">Based on your specific requirements</p>
                 <Link href="/contact">
                   <Button className="w-full bg-gradient-to-r from-green-600 to-blue-600" size="lg" data-testid="button-get-quote">
                     Get Custom Quote
@@ -286,13 +392,13 @@ export default function BotSolutionsPage() {
         {/* CTA */}
         <section className="py-20 px-4 bg-gradient-to-r from-green-600 to-blue-600 text-white">
         <div className="container mx-auto text-center">
-          <h2 className="text-4xl font-bold mb-4">Ready to Automate Your Channel?</h2>
+          <h2 className="text-4xl font-bold mb-4">Ready to Build Your Solution?</h2>
           <p className="text-xl opacity-90 mb-8">
-            Let's discuss your bot requirements and bring your ideas to life
+            Let's discuss your requirements and bring your ideas to life
           </p>
           <Link href="/contact">
             <Button size="lg" variant="secondary" className="bg-white text-green-600 hover:bg-gray-100" data-testid="button-cta">
-              Start Your Bot Project
+              Start Your Project
               <ArrowRight className="ml-2 h-5 w-5" />
             </Button>
           </Link>
