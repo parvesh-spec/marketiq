@@ -33,9 +33,6 @@ export function Layout({ children }: LayoutProps) {
             
             {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-6">
-              <Link href="/" className="text-gray-700 hover:text-blue-600 transition-colors">
-                Home
-              </Link>
               <Link href="/services" className="text-gray-700 hover:text-blue-600 transition-colors">
                 Services
               </Link>
@@ -44,8 +41,8 @@ export function Layout({ children }: LayoutProps) {
               </Link>
             </nav>
 
-            {/* Desktop Auth Button */}
-            <div className="hidden md:block">
+            {/* Desktop Auth Buttons */}
+            <div className="hidden md:flex items-center gap-3">
               {user ? (
                 <Link href="/dashboard">
                   <Button 
@@ -57,13 +54,24 @@ export function Layout({ children }: LayoutProps) {
                   </Button>
                 </Link>
               ) : (
-                <Button 
-                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                  onClick={() => setAuthDialogOpen(true)}
-                  data-testid="button-get-started"
-                >
-                  Get Started
-                </Button>
+                <>
+                  <Link href="/contact">
+                    <Button 
+                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                      data-testid="button-get-started"
+                    >
+                      Get Started
+                    </Button>
+                  </Link>
+                  <Button 
+                    variant="outline"
+                    className="border-blue-600 text-blue-600 hover:bg-blue-50"
+                    onClick={() => setAuthDialogOpen(true)}
+                    data-testid="button-login"
+                  >
+                    Login
+                  </Button>
+                </>
               )}
             </div>
 
@@ -82,13 +90,6 @@ export function Layout({ children }: LayoutProps) {
             <div className="md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
               <nav className="flex flex-col gap-4">
                 <Link 
-                  href="/" 
-                  className="text-gray-700 hover:text-blue-600 transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Home
-                </Link>
-                <Link 
                   href="/services" 
                   className="text-gray-700 hover:text-blue-600 transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
@@ -102,7 +103,7 @@ export function Layout({ children }: LayoutProps) {
                 >
                   Contact
                 </Link>
-                <div className="pt-2">
+                <div className="pt-2 space-y-2">
                   {user ? (
                     <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
                       <Button 
@@ -114,16 +115,27 @@ export function Layout({ children }: LayoutProps) {
                       </Button>
                     </Link>
                   ) : (
-                    <Button 
-                      className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        setAuthDialogOpen(true);
-                      }}
-                      data-testid="button-get-started-mobile"
-                    >
-                      Get Started
-                    </Button>
+                    <>
+                      <Link href="/contact" onClick={() => setMobileMenuOpen(false)}>
+                        <Button 
+                          className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                          data-testid="button-get-started-mobile"
+                        >
+                          Get Started
+                        </Button>
+                      </Link>
+                      <Button 
+                        variant="outline"
+                        className="w-full border-blue-600 text-blue-600 hover:bg-blue-50"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          setAuthDialogOpen(true);
+                        }}
+                        data-testid="button-login-mobile"
+                      >
+                        Login
+                      </Button>
+                    </>
                   )}
                 </div>
               </nav>
