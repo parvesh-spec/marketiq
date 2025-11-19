@@ -6,7 +6,7 @@ import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, User as UserIcon, BarChart3, Save } from "lucide-react";
+import { Loader2, User as UserIcon, BarChart3, Save, Building2 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { queryClient } from "@/lib/queryClient";
 
@@ -16,6 +16,12 @@ interface UserSettings {
   gtmContainerId?: string;
 }
 
+interface AgencySettings {
+  agencyName: string;
+  agencyUrl: string;
+  agencyFooterPrefix: string;
+}
+
 export default function SettingsPage() {
   const { user } = useAuth();
   const { toast } = useToast();
@@ -23,6 +29,11 @@ export default function SettingsPage() {
   // Fetch user settings
   const { data: settings, isLoading } = useQuery<UserSettings>({
     queryKey: ["/api/settings"],
+  });
+
+  // Fetch agency settings
+  const { data: agencySettings, isLoading: isLoadingAgency } = useQuery<AgencySettings>({
+    queryKey: ["/api/agency-settings"],
   });
 
   // Profile form state
@@ -37,6 +48,13 @@ export default function SettingsPage() {
     userPixelId: "",
     userAccessToken: "",
     gtmContainerId: ""
+  });
+
+  // Agency settings form state
+  const [agencyData, setAgencyData] = useState<AgencySettings>({
+    agencyName: "",
+    agencyUrl: "",
+    agencyFooterPrefix: ""
   });
 
   // Update tracking settings when data loads
