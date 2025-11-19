@@ -26,11 +26,16 @@ export default function ContactPage() {
     };
 
     try {
-      await apiRequest('/api/contact', {
+      const response = await fetch('/api/contact', {
         method: 'POST',
         body: JSON.stringify(data),
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'include'
       });
+
+      if (!response.ok) {
+        throw new Error('Failed to send message');
+      }
 
       toast({
         title: "Message sent!",
@@ -68,7 +73,7 @@ export default function ContactPage() {
             {/* Services Section */}
             <div className="mb-16">
               <h2 className="text-3xl font-bold text-center mb-8">Our Services</h2>
-              <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
                 {/* Meta Ads */}
                 <Card className="border-2 border-blue-200 hover:shadow-xl transition-all hover:-translate-y-1">
                   <CardContent className="p-6 text-center">
