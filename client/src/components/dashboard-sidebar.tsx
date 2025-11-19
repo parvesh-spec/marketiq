@@ -1,6 +1,7 @@
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, LogOut, Menu, X } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, X, Settings } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
+import { Link, useLocation } from "wouter";
 
 interface DashboardSidebarProps {
   isOpen: boolean;
@@ -9,6 +10,7 @@ interface DashboardSidebarProps {
 
 export function DashboardSidebar({ isOpen, onToggle }: DashboardSidebarProps) {
   const { user, logoutMutation } = useAuth();
+  const [location] = useLocation();
 
   return (
     <>
@@ -47,14 +49,27 @@ export function DashboardSidebar({ isOpen, onToggle }: DashboardSidebarProps) {
       {/* Navigation */}
       <div className="flex-1 p-4">
         <nav className="space-y-2">
-          <Button
-            variant="default"
-            className="w-full justify-start bg-gradient-to-r from-blue-600 to-purple-600 text-white"
-            data-testid="sidebar-landing-pages"
-          >
-            <LayoutDashboard className="h-5 w-5 mr-3" />
-            Landing Pages
-          </Button>
+          <Link href="/dashboard" onClick={() => onToggle()}>
+            <Button
+              variant={location === "/dashboard" ? "default" : "ghost"}
+              className={`w-full justify-start ${location === "/dashboard" ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white" : "text-gray-700 hover:bg-gray-100"}`}
+              data-testid="sidebar-landing-pages"
+            >
+              <LayoutDashboard className="h-5 w-5 mr-3" />
+              Landing Pages
+            </Button>
+          </Link>
+          
+          <Link href="/settings" onClick={() => onToggle()}>
+            <Button
+              variant={location === "/settings" ? "default" : "ghost"}
+              className={`w-full justify-start ${location === "/settings" ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white" : "text-gray-700 hover:bg-gray-100"}`}
+              data-testid="sidebar-settings"
+            >
+              <Settings className="h-5 w-5 mr-3" />
+              Settings
+            </Button>
+          </Link>
         </nav>
       </div>
 

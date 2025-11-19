@@ -10,6 +10,7 @@ import Dashboard from "@/pages/dashboard";
 import LandingPage from "@/pages/landing-page";
 import AdminPage from "@/pages/admin-page";
 import TemplatesPage from "@/pages/templates-page";
+import SettingsPage from "@/pages/settings";
 import HomePage from "@/pages/home";
 import ServicesPage from "@/pages/services";
 import AboutPage from "@/pages/about";
@@ -31,6 +32,7 @@ function Router() {
       <Route path="/about" component={AboutPage} />
       <Route path="/pricing" component={PricingPage} />
       <ProtectedRoute path="/dashboard" component={Dashboard} layout={AuthenticatedLayout} />
+      <ProtectedRoute path="/settings" component={SettingsPage} layout={AuthenticatedLayout} />
       <ProtectedRoute path="/admin" component={AdminPage} layout={AuthenticatedLayout} />
       <ProtectedRoute path="/templates" component={TemplatesPage} layout={AuthenticatedLayout} />
       <Route path="/channels/:uuid" component={LandingPage} />

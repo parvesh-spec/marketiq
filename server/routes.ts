@@ -1,8 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
-import { setupAuth } from "./auth";
+import { setupAuth, hashPassword } from "./auth";
 import { storage } from "./storage";
-import { insertChannelSchema, insertPixelSettingsSchema } from "@shared/schema";
+import { insertChannelSchema, insertPixelSettingsSchema, updateUserSettingsSchema } from "@shared/schema";
 import multer from "multer";
 import { join } from "path";
 import express from 'express';
@@ -89,6 +89,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.json(settings);
     } catch (error) {
       console.error('Pixel settings error:', error);
+      res.status(400).json({ error: String(error) });
+    }
+  });
+
+  // User settings routes
+  app.get("/api/settings", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const user = await storage.getUser(req.user.id);
+      if (!user) return res.status(404).json({ error: "User not found" });
+      
+      // SECURITY: Never send access tokens to client
+      res.json({
+        userPixelId: user.userPixelId,
+        gtmContainerId: user.gtmContainerId
+        // Note: userAccessToken is intentionally excluded for security
+      });
+    } catch (error) {
+      console.error('Get settings error:', error);
+      res.status(500).json({ error: String(error) });
+    }
+  });
+
+  app.patch("/api/settings/password", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const { currentPassword, newPassword } = req.body;
+      if (!currentPassword || !newPassword) {
+        return res.status(400).json({ error: "Current and new password are required" });
+      }
+
+      const user = await storage.getUser(req.user.id);
+      if (!user) return res.status(404).json({ error: "User not found" });
+
+      // Verify current password
+      const isValid = await storage.verifyPassword(user.username, currentPassword);
+      if (!isValid) {
+        return res.status(401).json({ error: "Current password is incorrect" });
+      }
+
+      // Hash and update new password
+      const hashedPassword = await hashPassword(newPassword);
+      await storage.updateUserPassword(req.user.id, hashedPassword);
+
+      res.json({ message: "Password updated successfully" });
+    } catch (error) {
+      console.error('Update password error:', error);
+      res.status(500).json({ error: String(error) });
+    }
+  });
+
+  app.patch("/api/settings/tracking", async (req, res) => {
+    if (!req.isAuthenticated()) return res.sendStatus(401);
+    
+    try {
+      const settingsData = updateUserSettingsSchema.parse(req.body);
+      const user = await storage.updateUserSettings(req.user.id, settingsData);
+      
+      // SECURITY: Never send access tokens to client
+      res.json({
+        userPixelId: user.userPixelId,
+        gtmContainerId: user.gtmContainerId
+        // Note: userAccessToken is intentionally excluded
+      });
+    } catch (error) {
+      console.error('Update tracking settings error:', error);
       res.status(400).json({ error: String(error) });
     }
   });
