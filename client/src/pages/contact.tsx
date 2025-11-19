@@ -16,7 +16,8 @@ export default function ContactPage() {
     e.preventDefault();
     setIsSubmitting(true);
 
-    const formData = new FormData(e.currentTarget);
+    const form = e.currentTarget;
+    const formData = new FormData(form);
     const data = {
       name: formData.get('name') as string,
       email: formData.get('email') as string,
@@ -48,7 +49,7 @@ export default function ContactPage() {
       });
 
       // Reset form
-      e.currentTarget.reset();
+      form.reset();
     } catch (error) {
       console.error('Contact form catch error:', error);
       toast({
