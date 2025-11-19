@@ -32,14 +32,16 @@ export function Layout({ children }: LayoutProps) {
             </Link>
             
             {/* Desktop Navigation */}
-            <nav className="hidden md:flex items-center gap-6">
-              <Link href="/services" className="text-gray-700 hover:text-blue-600 transition-colors">
-                Services
-              </Link>
-            </nav>
-
-            {/* Desktop Auth Buttons */}
             <div className="hidden md:flex items-center gap-3">
+              <Link href="/services">
+                <Button 
+                  variant="ghost"
+                  className="text-gray-700 hover:text-blue-600 hover:bg-blue-50"
+                  data-testid="button-services"
+                >
+                  Services
+                </Button>
+              </Link>
               {user ? (
                 <Link href="/dashboard">
                   <Button 
@@ -85,15 +87,17 @@ export function Layout({ children }: LayoutProps) {
           {/* Mobile Menu */}
           {mobileMenuOpen && (
             <div className="md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
-              <nav className="flex flex-col gap-4">
-                <Link 
-                  href="/services" 
-                  className="text-gray-700 hover:text-blue-600 transition-colors"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  Services
+              <nav className="flex flex-col gap-2">
+                <Link href="/services" onClick={() => setMobileMenuOpen(false)}>
+                  <Button 
+                    variant="ghost"
+                    className="w-full text-gray-700 hover:text-blue-600 hover:bg-blue-50 justify-start"
+                    data-testid="button-services-mobile"
+                  >
+                    Services
+                  </Button>
                 </Link>
-                <div className="pt-2 space-y-2">
+                <div className="space-y-2">
                   {user ? (
                     <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
                       <Button 
