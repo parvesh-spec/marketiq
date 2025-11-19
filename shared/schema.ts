@@ -50,6 +50,16 @@ export const channels = pgTable("channels", {
   whatsapp_message: text("whatsapp_message")
 });
 
+export const contactSubmissions = pgTable("contact_submissions", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  phone: text("phone"),
+  service: text("service"),
+  message: text("message").notNull(),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
 // Create base schema from database table and extend with validations
 export const insertChannelSchema = createInsertSchema(channels, {
   name: z.string().min(1, "Name is required"),
@@ -101,6 +111,14 @@ export const insertPixelSettingsSchema = z.object({
   accessToken: z.string().min(1, "Access token is required")
 });
 
+export const insertContactSubmissionSchema = z.object({
+  name: z.string().min(1, "Name is required"),
+  email: z.string().email("Valid email is required"),
+  phone: z.string().optional(),
+  service: z.string().optional(),
+  message: z.string().min(1, "Message is required")
+});
+
 // Export types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type LoginUser = z.infer<typeof loginUserSchema>;
@@ -109,3 +127,5 @@ export type InsertPixelSettings = z.infer<typeof insertPixelSettingsSchema>;
 export type UpdateUserSettings = z.infer<typeof updateUserSettingsSchema>;
 export type InsertChannel = z.infer<typeof insertChannelSchema>;
 export type Channel = typeof channels.$inferSelect;
+export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
+export type ContactSubmission = typeof contactSubmissions.$inferSelect;

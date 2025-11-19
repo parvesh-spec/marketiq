@@ -1,4 +1,4 @@
-import { users, channels, pixelSettings, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings } from "@shared/schema";
+import { users, channels, pixelSettings, contactSubmissions, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings, type InsertContactSubmission, type ContactSubmission } from "@shared/schema";
 import type { PixelSettings } from "../types"; // Define this if not already defined
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -38,6 +38,8 @@ export interface IStorage {
   getChannel(uuid: string): Promise<Channel | undefined>;
   getUserChannels(userId: number): Promise<Channel[]>;
   deleteChannel(channelId: number): Promise<void>;
+
+  createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
 
   sessionStore: session.Store;
 }
@@ -355,6 +357,14 @@ export class DatabaseStorage implements IStorage {
       console.error('Error in deleteChannel:', error);
       throw error;
     }
+  }
+
+  async createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission> {
+    const [newSubmission] = await db
+      .insert(contactSubmissions)
+      .values(submission)
+      .returning();
+    return newSubmission;
   }
 
   async getUserByApiKey(apiKey: string): Promise<User | undefined> {

@@ -2,7 +2,7 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { setupAuth, hashPassword } from "./auth";
 import { storage } from "./storage";
-import { insertChannelSchema, insertPixelSettingsSchema, updateUserSettingsSchema } from "@shared/schema";
+import { insertChannelSchema, insertPixelSettingsSchema, updateUserSettingsSchema, insertContactSubmissionSchema } from "@shared/schema";
 import multer from "multer";
 import { z } from "zod";
 import { join } from "path";
@@ -165,6 +165,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Update tracking settings error:', error);
       res.status(400).json({ error: String(error) });
+    }
+  });
+
+  // Contact form submission (public route)
+  app.post("/api/contact", async (req, res) => {
+    try {
+      const submissionData = insertContactSubmissionSchema.parse(req.body);
+      const submission = await storage.createContactSubmission(submissionData);
+      res.status(201).json({ message: "Message sent successfully", id: submission.id });
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: error.errors[0].message });
+      }
+      console.error('Contact submission error:', error);
+      res.status(500).json({ error: "Failed to submit message" });
     }
   });
 
