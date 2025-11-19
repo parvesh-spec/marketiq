@@ -480,33 +480,37 @@ export default function Dashboard() {
 
   return (
     <>
-      <div className="space-y-8">
-        <div className="flex flex-col sm:flex-row gap-4 justify-between items-start sm:items-center">
-            <div>
-              <h2 className="text-2xl font-bold text-gray-800">Landing Pages</h2>
-              <p className="text-gray-600">Manage your Telegram channel landing pages</p>
+      <div className="space-y-6">
+        <div className="flex flex-col gap-4">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-800">Landing Pages</h2>
+            <p className="text-sm sm:text-base text-gray-600">Manage your Telegram channel landing pages</p>
+          </div>
+          
+          <div className="flex flex-col sm:flex-row gap-3">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
+              <Input
+                type="text"
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 bg-white border-gray-200 focus-visible:ring-blue-500"
+              />
             </div>
-            <div className="flex gap-4 w-full sm:w-auto">
+            <div className="flex gap-2">
               <TemplateDropdown />
-              <div className="relative flex-1 sm:flex-initial">
-                <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
-                <Input
-                  type="text"
-                  placeholder="Search landing pages..."
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  className="pl-9 bg-white border-gray-200 focus-visible:ring-blue-500"
-                />
-              </div>
               <Button
                 onClick={() => setIsCreateDialogOpen(true)}
-                className="bg-blue-500 hover:bg-blue-600 text-white shadow-md"
+                className="bg-blue-500 hover:bg-blue-600 text-white shadow-md flex-1 sm:flex-none"
               >
-                <Plus className="h-4 w-4 mr-2" />
-                New Landing Page
+                <Plus className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">New Landing Page</span>
+                <span className="sm:hidden">New</span>
               </Button>
             </div>
           </div>
+        </div>
 
           {filteredChannels.length === 0 ? (
             <div className="text-center py-16 px-4">
@@ -528,7 +532,7 @@ export default function Dashboard() {
               </div>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
               {filteredChannels.map((channel) => (
                 <Card
                   key={channel.id}
