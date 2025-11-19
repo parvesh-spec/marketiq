@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { CheckCircle, Bot, Code, Zap, Globe, BarChart, MessageSquare, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
+import botDevImage from "../assets/images/Bot_and_website_development_8fdcd2c4.png";
 
 export default function BotSolutionsPage() {
   const solutions = [
@@ -53,20 +54,30 @@ export default function BotSolutionsPage() {
       <div className="min-h-screen bg-gradient-to-b from-green-50 to-white">
         {/* Hero */}
         <section className="py-20 px-4 bg-gradient-to-r from-green-600 to-green-700 text-white">
-        <div className="container mx-auto max-w-4xl text-center">
-          <div className="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <Bot className="h-10 w-10" />
+        <div className="container mx-auto max-w-6xl">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div className="text-center md:text-left">
+              <h1 className="text-5xl font-bold mb-4">Telegram Bot & Website Development</h1>
+              <p className="text-xl opacity-90 mb-8">
+                Custom Telegram bots and professional websites tailored to your exact needs
+              </p>
+              <Link href="/contact">
+                <Button size="lg" variant="secondary" className="bg-white text-green-600 hover:bg-gray-100" data-testid="button-hero-cta">
+                  Get Your Solution Built
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+            </div>
+            <div className="flex justify-center">
+              <div className="w-full max-w-md aspect-square rounded-3xl overflow-hidden shadow-2xl">
+                <img 
+                  src={botDevImage} 
+                  alt="Bot and Website Development" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
-          <h1 className="text-5xl font-bold mb-4">Telegram Bot & Website Development</h1>
-          <p className="text-xl opacity-90 mb-8">
-            Custom Telegram bots and professional websites tailored to your exact needs
-          </p>
-          <Link href="/contact">
-            <Button size="lg" variant="secondary" className="bg-white text-green-600 hover:bg-gray-100" data-testid="button-hero-cta">
-              Get Your Solution Built
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
         </div>
         </section>
 

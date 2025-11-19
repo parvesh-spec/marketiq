@@ -189,11 +189,6 @@ export function Layout({ children }: LayoutProps) {
                     WhatsApp: +91 70566 36354
                   </a>
                 </li>
-                <li className="pt-2 flex gap-3">
-                  <a href="#" className="hover:text-white transition-colors">Facebook</a>
-                  <a href="#" className="hover:text-white transition-colors">Twitter</a>
-                  <a href="#" className="hover:text-white transition-colors">LinkedIn</a>
-                </li>
               </ul>
             </div>
           </div>

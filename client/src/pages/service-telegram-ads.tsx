@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, MessageSquare, Zap, Target, DollarSign, AlertCircle, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
+import telegramAdsImage from "../assets/images/Telegram_Ads_platform_illustration_53b44064.png";
 
 export default function TelegramAdsPage() {
   return (
@@ -11,24 +12,34 @@ export default function TelegramAdsPage() {
       <div className="min-h-screen bg-gradient-to-b from-cyan-50 to-white">
         {/* Hero */}
         <section className="py-20 px-4 bg-gradient-to-r from-cyan-600 to-cyan-700 text-white">
-        <div className="container mx-auto max-w-4xl text-center">
-          <div className="flex gap-2 justify-center mb-4">
-            <Badge className="bg-white/20">All Channel Types</Badge>
-            <Badge className="bg-white/20">USDT & TON Accepted</Badge>
+        <div className="container mx-auto max-w-6xl">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div className="text-center md:text-left">
+              <div className="flex gap-2 justify-center md:justify-start mb-4">
+                <Badge className="bg-white/20">All Channel Types</Badge>
+                <Badge className="bg-white/20">USDT & TON Accepted</Badge>
+              </div>
+              <h1 className="text-5xl font-bold mb-4">Telegram Ads Management</h1>
+              <p className="text-xl opacity-90 mb-8">
+                Native Telegram advertising for channels, bots, and search - perfect for finance, crypto, and all channel types
+              </p>
+              <Link href="/contact">
+                <Button size="lg" variant="secondary" className="bg-white text-cyan-600 hover:bg-gray-100" data-testid="button-hero-cta">
+                  Get Started Today
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+            </div>
+            <div className="flex justify-center">
+              <div className="w-full max-w-md aspect-square rounded-3xl overflow-hidden shadow-2xl">
+                <img 
+                  src={telegramAdsImage} 
+                  alt="Telegram Ads Platform" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
-          <div className="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <MessageSquare className="h-10 w-10" />
-          </div>
-          <h1 className="text-5xl font-bold mb-4">Telegram Ads Management</h1>
-          <p className="text-xl opacity-90 mb-8">
-            Native Telegram advertising for channels, bots, and search - perfect for finance, crypto, and all channel types
-          </p>
-          <Link href="/contact">
-            <Button size="lg" variant="secondary" className="bg-white text-cyan-600 hover:bg-gray-100" data-testid="button-hero-cta">
-              Get Started Today
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
         </div>
         </section>
 

@@ -5,6 +5,9 @@ import { Link } from "wouter";
 import { Layout } from "@/components/layout";
 import { AuthDialog } from "@/components/auth-dialog";
 import { useState } from "react";
+import heroImage from "../assets/images/Telegram_marketing_growth_illustration_0fddadf4.png";
+import analyticsImage from "../assets/images/Analytics_and_data_dashboard_6da14309.png";
+import growthImage from "../assets/images/Business_growth_and_scaling_c4166122.png";
 
 export default function HomePage() {
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
@@ -65,13 +68,12 @@ export default function HomePage() {
                 </div>
               </div>
               <div className="relative">
-                <div className="aspect-square bg-gradient-to-br from-blue-200 to-purple-200 rounded-3xl relative overflow-hidden">
-                  <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="text-center text-gray-400">
-                      <TrendingUp className="h-32 w-32 mx-auto mb-4" />
-                      <p className="text-lg">3D Illustration Coming Soon</p>
-                    </div>
-                  </div>
+                <div className="aspect-square rounded-3xl relative overflow-hidden shadow-2xl">
+                  <img 
+                    src={heroImage} 
+                    alt="Telegram Marketing Growth" 
+                    className="w-full h-full object-cover"
+                  />
                 </div>
               </div>
             </div>
