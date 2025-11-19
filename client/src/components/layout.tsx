@@ -3,7 +3,7 @@ import { Link } from "wouter";
 import { useState } from "react";
 import { AuthDialog } from "@/components/auth-dialog";
 import { useAuth } from "@/hooks/use-auth";
-import { User } from "lucide-react";
+import { User, Menu, X } from "lucide-react";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -11,6 +11,7 @@ interface LayoutProps {
 
 export function Layout({ children }: LayoutProps) {
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user } = useAuth();
 
   return (
@@ -29,6 +30,8 @@ export function Layout({ children }: LayoutProps) {
                 </span>
               </div>
             </Link>
+            
+            {/* Desktop Navigation */}
             <nav className="hidden md:flex items-center gap-6">
               <Link href="/" className="text-gray-700 hover:text-blue-600 transition-colors">
                 Home
@@ -43,26 +46,99 @@ export function Layout({ children }: LayoutProps) {
                 About
               </Link>
             </nav>
-            {user ? (
-              <Link href="/dashboard">
+
+            {/* Desktop Auth Button */}
+            <div className="hidden md:block">
+              {user ? (
+                <Link href="/dashboard">
+                  <Button 
+                    className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 flex items-center gap-2"
+                    data-testid="button-dashboard"
+                  >
+                    <User className="h-4 w-4" />
+                    <span>{user.username}</span>
+                  </Button>
+                </Link>
+              ) : (
                 <Button 
-                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 flex items-center gap-2"
-                  data-testid="button-dashboard"
+                  className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                  onClick={() => setAuthDialogOpen(true)}
+                  data-testid="button-get-started"
                 >
-                  <User className="h-4 w-4" />
-                  <span>{user.username}</span>
+                  Get Started
                 </Button>
-              </Link>
-            ) : (
-              <Button 
-                className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
-                onClick={() => setAuthDialogOpen(true)}
-                data-testid="button-get-started"
-              >
-                Get Started
-              </Button>
-            )}
+              )}
+            </div>
+
+            {/* Mobile Menu Button */}
+            <button
+              className="md:hidden p-2 text-gray-700 hover:text-blue-600"
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+              data-testid="button-mobile-menu"
+            >
+              {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
+            </button>
           </div>
+
+          {/* Mobile Menu */}
+          {mobileMenuOpen && (
+            <div className="md:hidden mt-4 pb-4 border-t border-gray-200 pt-4">
+              <nav className="flex flex-col gap-4">
+                <Link 
+                  href="/" 
+                  className="text-gray-700 hover:text-blue-600 transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Home
+                </Link>
+                <Link 
+                  href="/services" 
+                  className="text-gray-700 hover:text-blue-600 transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Services
+                </Link>
+                <Link 
+                  href="/pricing" 
+                  className="text-gray-700 hover:text-blue-600 transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  Pricing
+                </Link>
+                <Link 
+                  href="/about" 
+                  className="text-gray-700 hover:text-blue-600 transition-colors"
+                  onClick={() => setMobileMenuOpen(false)}
+                >
+                  About
+                </Link>
+                <div className="pt-2">
+                  {user ? (
+                    <Link href="/dashboard" onClick={() => setMobileMenuOpen(false)}>
+                      <Button 
+                        className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 flex items-center justify-center gap-2"
+                        data-testid="button-dashboard-mobile"
+                      >
+                        <User className="h-4 w-4" />
+                        <span>{user.username}</span>
+                      </Button>
+                    </Link>
+                  ) : (
+                    <Button 
+                      className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                      onClick={() => {
+                        setMobileMenuOpen(false);
+                        setAuthDialogOpen(true);
+                      }}
+                      data-testid="button-get-started-mobile"
+                    >
+                      Get Started
+                    </Button>
+                  )}
+                </div>
+              </nav>
+            </div>
+          )}
         </div>
       </header>
 
