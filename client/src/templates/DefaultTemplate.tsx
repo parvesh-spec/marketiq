@@ -63,6 +63,7 @@ export function DefaultTemplate({
         </div>
 
         <div className="mt-4 mb-3 text-center">
+          <span className="text-gray-600 text-base">{agencyInfo?.footerPrefix || "Contact for Ads"} </span>
           <a
             href="/contact"
             className="text-[#0088cc] hover:text-[#006699] font-semibold text-base underline"
@@ -70,7 +71,7 @@ export function DefaultTemplate({
             onClick={onTelegramClick}
             data-agency="true"
           >
-            Contact for Ads
+            {agencyInfo?.name || "MarketIQ"}
           </a>
         </div>
       </div>

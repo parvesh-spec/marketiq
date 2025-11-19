@@ -129,6 +129,7 @@ export function ModernTemplate({
 
         {/* Footer CTA */}
         <div className="mt-6 mb-4 text-center">
+          <span className="text-gray-600 text-lg">{agencyInfo?.footerPrefix || "Contact for Ads"} </span>
           <a
             href="/contact"
             className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg underline"
@@ -136,7 +137,7 @@ export function ModernTemplate({
             onClick={onTelegramClick}
             data-agency="true"
           >
-            Contact for Ads
+            {agencyInfo?.name || "MarketIQ"}
           </a>
         </div>
       </div>
