@@ -99,8 +99,8 @@ export default function ChannelPage() {
       // Get the agency URL from either the link or the query data
       let agencyUrl = agencyInfoQuery.data?.agencyUrl || event.currentTarget.getAttribute('href') || '';
       
-      // Don't try to be clever with URL handling - just prepend https:// if needed
-      if (agencyUrl && !agencyUrl.startsWith('http://') && !agencyUrl.startsWith('https://')) {
+      // Handle relative URLs (starting with /) vs absolute URLs
+      if (agencyUrl && !agencyUrl.startsWith('http://') && !agencyUrl.startsWith('https://') && !agencyUrl.startsWith('/')) {
         agencyUrl = 'https://' + agencyUrl;
       }
       
@@ -196,7 +196,7 @@ export default function ChannelPage() {
     footerPrefix: agencyInfoQuery.data.agencyFooterPrefix
   } : {
     name: 'MarketIQ',
-    url: 'https://marketiq.agency/contact',
+    url: '/',
     footerPrefix: 'Managed By'
   };
 

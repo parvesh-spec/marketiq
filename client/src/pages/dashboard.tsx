@@ -19,8 +19,7 @@ import {
   Search,
   Copy,
   Check,
-  LogOut,
-  Settings
+  LogOut
 } from "lucide-react";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
@@ -349,162 +348,6 @@ function ChannelInfoDialog({
   );
 }
 
-// Agency Settings Dialog Component
-function AgencySettingsDialog({
-  isOpen,
-  onOpenChange
-}: {
-  isOpen: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const { toast } = useToast();
-  const [agencyName, setAgencyName] = useState("");
-  const [agencyUrl, setAgencyUrl] = useState("");
-  const [agencyFooterPrefix, setAgencyFooterPrefix] = useState("Managed By");
-  const [isLoading, setIsLoading] = useState(false);
-
-  const fetchAgencySettings = async () => {
-    try {
-      const response = await fetch("/api/agency-settings", {
-        credentials: "include"
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        setAgencyName(data.agencyName || "MarketIQ");
-        setAgencyUrl(data.agencyUrl || "https://marketiq.agency/contact");
-        setAgencyFooterPrefix(data.agencyFooterPrefix || "Managed By");
-      } else {
-        console.error("Failed to fetch agency settings");
-        toast({
-          title: "Error",
-          description: "Failed to load agency settings",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      console.error("Error fetching agency settings:", error);
-      toast({
-        title: "Error",
-        description: "An error occurred while loading agency settings",
-        variant: "destructive",
-      });
-    }
-  };
-
-  const saveAgencySettings = async () => {
-    setIsLoading(true);
-    try {
-      const response = await fetch("/api/agency-settings", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        credentials: "include",
-        body: JSON.stringify({
-          agencyName,
-          agencyUrl,
-          agencyFooterPrefix
-        }),
-      });
-      
-      if (response.ok) {
-        // Invalidate all channel queries to ensure new footer info is displayed
-        queryClient.invalidateQueries({ queryKey: ["/api/channels"] });
-        // Also invalidate any individual channel pages
-        queryClient.invalidateQueries({ queryKey: ["/api/channels/"] });
-        
-        toast({
-          title: "Settings saved",
-          description: "Your agency information has been updated successfully",
-        });
-        onOpenChange(false);
-      } else {
-        const errorData = await response.json();
-        toast({
-          title: "Error",
-          description: errorData.error || "Failed to save agency settings",
-          variant: "destructive",
-        });
-      }
-    } catch (error) {
-      console.error("Error saving agency settings:", error);
-      toast({
-        title: "Error",
-        description: "An error occurred while saving agency settings",
-        variant: "destructive",
-      });
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (isOpen) {
-      fetchAgencySettings();
-    }
-  }, [isOpen]);
-
-  return (
-    <Dialog open={isOpen} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
-        <DialogHeader>
-          <DialogTitle>Agency Settings</DialogTitle>
-          <DialogDescription>
-            Customize the agency information displayed in landing page footers
-          </DialogDescription>
-        </DialogHeader>
-        <div className="grid gap-4 py-4">
-          <div className="grid grid-cols-4 items-center gap-4">
-            <label htmlFor="agencyName" className="text-right text-sm font-medium">
-              Agency Name
-            </label>
-            <Input
-              id="agencyName"
-              value={agencyName}
-              onChange={(e) => setAgencyName(e.target.value)}
-              className="col-span-3"
-              placeholder="Your agency name"
-            />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <label htmlFor="agencyUrl" className="text-right text-sm font-medium">
-              Agency URL
-            </label>
-            <Input
-              id="agencyUrl"
-              value={agencyUrl}
-              onChange={(e) => setAgencyUrl(e.target.value)}
-              className="col-span-3"
-              placeholder="https://youragency.com"
-            />
-          </div>
-          <div className="grid grid-cols-4 items-center gap-4">
-            <label htmlFor="agencyFooterPrefix" className="text-right text-sm font-medium">
-              Footer Prefix
-            </label>
-            <Input
-              id="agencyFooterPrefix"
-              value={agencyFooterPrefix}
-              onChange={(e) => setAgencyFooterPrefix(e.target.value)}
-              className="col-span-3"
-              placeholder="Managed By"
-            />
-          </div>
-        </div>
-        <DialogHeader className="sm:flex-row sm:justify-end sm:space-x-2 pt-2 border-t">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
-          </Button>
-          <Button onClick={saveAgencySettings} disabled={isLoading}>
-            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            Save Changes
-          </Button>
-        </DialogHeader>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 // Create Channel Dialog Component
 function CreateChannelDialog({
@@ -576,7 +419,6 @@ export default function Dashboard() {
   const { toast } = useToast();
   const { user, isLoading, logoutMutation } = useAuth();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
-  const [isAgencySettingsOpen, setIsAgencySettingsOpen] = useState(false);
   const [selectedChannel, setSelectedChannel] = useState<Channel | null>(null);
   const [isInfoDialogOpen, setIsInfoDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -654,14 +496,6 @@ export default function Dashboard() {
                   </a>
                 </Button>
               )}
-              <Button
-                variant="secondary"
-                className="hover:bg-blue-100"
-                onClick={() => setIsAgencySettingsOpen(true)}
-              >
-                <Settings className="h-4 w-4 mr-2" />
-                Agency Settings
-              </Button>
               <Button
                 variant="secondary"
                 className="hover:bg-blue-100"
@@ -802,11 +636,6 @@ export default function Dashboard() {
         channel={selectedChannel}
         isOpen={isInfoDialogOpen}
         onOpenChange={setIsInfoDialogOpen}
-      />
-
-      <AgencySettingsDialog
-        isOpen={isAgencySettingsOpen}
-        onOpenChange={setIsAgencySettingsOpen}
       />
     </div>
   );
