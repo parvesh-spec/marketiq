@@ -13,8 +13,7 @@ import TemplatesPage from "@/pages/templates-page";
 import SettingsPage from "@/pages/settings";
 import HomePage from "@/pages/home";
 import ServicesPage from "@/pages/services";
-import AboutPage from "@/pages/about";
-import PricingPage from "@/pages/pricing";
+import ContactPage from "@/pages/contact";
 import FacebookAdsPage from "@/pages/service-facebook-ads";
 import GoogleAdsPage from "@/pages/service-google-ads";
 import TelegramAdsPage from "@/pages/service-telegram-ads";
@@ -29,8 +28,7 @@ function Router() {
       <Route path="/services/google-ads" component={GoogleAdsPage} />
       <Route path="/services/telegram-ads" component={TelegramAdsPage} />
       <Route path="/services/bot-solutions" component={BotSolutionsPage} />
-      <Route path="/about" component={AboutPage} />
-      <Route path="/pricing" component={PricingPage} />
+      <Route path="/contact" component={ContactPage} />
       <ProtectedRoute path="/dashboard" component={Dashboard} layout={AuthenticatedLayout} />
       <ProtectedRoute path="/settings" component={SettingsPage} layout={AuthenticatedLayout} />
       <ProtectedRoute path="/admin" component={AdminPage} layout={AuthenticatedLayout} />

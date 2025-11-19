@@ -30,7 +30,7 @@ export default function HomePage() {
                   for Telegram channels. Specialized in Stock Market, Crypto, and Forex niches.
                 </p>
                 <div className="flex flex-col sm:flex-row gap-4">
-                  <Link href="/about#contact">
+                  <Link href="/contact">
                     <Button size="lg" className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700" data-testid="button-hero-get-started">
                       Get Free Consultation
                       <ArrowRight className="ml-2 h-5 w-5" />
@@ -277,7 +277,7 @@ export default function HomePage() {
               Get a free consultation and custom marketing strategy for your channel
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <Link href="/about#contact">
+              <Link href="/contact">
                 <Button size="lg" variant="secondary" className="bg-white text-blue-600 hover:bg-gray-100" data-testid="button-cta-consultation">
                   Book Free Consultation
                   <ArrowRight className="ml-2 h-5 w-5" />
