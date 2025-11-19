@@ -51,6 +51,20 @@ async function initializeDatabase() {
           role TEXT NOT NULL DEFAULT 'employee',
           is_active BOOLEAN NOT NULL DEFAULT true
         );
+        
+        -- Add new columns if they don't exist
+        DO $$ 
+        BEGIN
+          IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='email') THEN
+            ALTER TABLE users ADD COLUMN email TEXT;
+          END IF;
+          IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='phone') THEN
+            ALTER TABLE users ADD COLUMN phone TEXT;
+          END IF;
+          IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name='users' AND column_name='name') THEN
+            ALTER TABLE users ADD COLUMN name TEXT;
+          END IF;
+        END $$;
 
         CREATE TABLE IF NOT EXISTS pixels_settings (
           id SERIAL PRIMARY KEY,
