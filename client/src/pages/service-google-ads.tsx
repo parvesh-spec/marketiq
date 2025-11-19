@@ -67,7 +67,8 @@ export default function GoogleAdsPage() {
                 <CardTitle className="text-2xl">One-Time Setup</CardTitle>
               </CardHeader>
               <CardContent className="pt-6">
-                <div className="text-4xl font-bold text-purple-600 mb-4">₹20,000</div>
+                <div className="text-4xl font-bold text-purple-600 mb-2">₹20,000</div>
+                <p className="text-sm text-gray-600 mb-4">Includes 7 days optimization</p>
                 <ul className="space-y-3">
                   <li className="flex items-start gap-2">
                     <CheckCircle className="h-5 w-5 text-green-500 flex-shrink-0 mt-0.5" />

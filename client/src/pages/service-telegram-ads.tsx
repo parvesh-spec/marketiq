@@ -48,7 +48,8 @@ export default function TelegramAdsPage() {
               </CardHeader>
               <CardContent className="pt-6">
                 <div className="text-4xl font-bold text-cyan-600 mb-2">$50 USDT</div>
-                <p className="text-gray-600 mb-4">One-time setup fee</p>
+                <p className="text-gray-600 mb-1">One-time setup fee</p>
+                <p className="text-sm text-gray-500 mb-4">Includes 7 days optimization</p>
                 <div className="bg-blue-50 p-3 rounded-lg">
                   <p className="text-sm font-semibold text-blue-800 mb-1">Payment Methods:</p>
                   <p className="text-sm text-gray-700">USDT or TON only</p>
