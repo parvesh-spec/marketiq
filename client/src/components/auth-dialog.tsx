@@ -57,11 +57,14 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
   });
 
   useEffect(() => {
-    if (loginMutation.isSuccess || registerMutation.isSuccess) {
+    if (open && (loginMutation.isSuccess || registerMutation.isSuccess)) {
       onOpenChange(false);
       setLocation("/dashboard");
+      // Reset mutations after redirect
+      loginMutation.reset();
+      registerMutation.reset();
     }
-  }, [loginMutation.isSuccess, registerMutation.isSuccess, onOpenChange, setLocation]);
+  }, [open, loginMutation.isSuccess, registerMutation.isSuccess]);
 
   const handleLogin = async (data: LoginForm) => {
     loginMutation.mutate(data);
