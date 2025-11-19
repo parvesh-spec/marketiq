@@ -4,6 +4,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { CheckCircle, Facebook, TrendingUp, Target, BarChart, Shield, DollarSign, FileCheck, AlertCircle, ArrowRight } from "lucide-react";
 import { Link } from "wouter";
+import metaAdsImage from "../assets/images/Meta_Ads_management_illustration_a829623d.png";
 
 export default function FacebookAdsPage() {
   return (
@@ -11,24 +12,34 @@ export default function FacebookAdsPage() {
       <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
         {/* Hero */}
         <section className="py-20 px-4 bg-gradient-to-r from-blue-600 to-blue-700 text-white">
-        <div className="container mx-auto max-w-4xl text-center">
-          <div className="flex gap-2 justify-center mb-4">
-            <Badge className="bg-white/20">SEBI Registered Only</Badge>
-            <Badge className="bg-white/20">Course Sellers</Badge>
+        <div className="container mx-auto max-w-6xl">
+          <div className="grid md:grid-cols-2 gap-12 items-center">
+            <div className="text-center md:text-left">
+              <div className="flex gap-2 justify-center md:justify-start mb-4">
+                <Badge className="bg-white/20">SEBI Registered Only</Badge>
+                <Badge className="bg-white/20">Course Sellers</Badge>
+              </div>
+              <h1 className="text-5xl font-bold mb-4">Meta Ads Management</h1>
+              <p className="text-xl opacity-90 mb-8">
+                Professional Facebook & Instagram ad management exclusively for SEBI registered channels and course sellers
+              </p>
+              <Link href="/contact">
+                <Button size="lg" variant="secondary" className="bg-white text-blue-600 hover:bg-gray-100" data-testid="button-hero-cta">
+                  Get Started Today
+                  <ArrowRight className="ml-2 h-5 w-5" />
+                </Button>
+              </Link>
+            </div>
+            <div className="flex justify-center">
+              <div className="w-full max-w-md aspect-square rounded-3xl overflow-hidden shadow-2xl">
+                <img 
+                  src={metaAdsImage} 
+                  alt="Meta Ads Management" 
+                  className="w-full h-full object-cover"
+                />
+              </div>
+            </div>
           </div>
-          <div className="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <Facebook className="h-10 w-10" />
-          </div>
-          <h1 className="text-5xl font-bold mb-4">Meta Ads Management</h1>
-          <p className="text-xl opacity-90 mb-8">
-            Professional Facebook & Instagram ad management exclusively for SEBI registered channels and course sellers
-          </p>
-          <Link href="/contact">
-            <Button size="lg" variant="secondary" className="bg-white text-blue-600 hover:bg-gray-100" data-testid="button-hero-cta">
-              Get Started Today
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
         </div>
         </section>
 
