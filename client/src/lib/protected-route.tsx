@@ -6,18 +6,26 @@ import { useEffect } from "react";
 export function ProtectedRoute({
   path,
   component: Component,
+  layout: Layout,
 }: {
   path: string;
   component: () => React.JSX.Element;
+  layout?: (props: { children: React.ReactNode }) => React.JSX.Element;
 }) {
   return (
     <Route path={path}>
-      <ProtectedContent Component={Component} />
+      <ProtectedContent Component={Component} Layout={Layout} />
     </Route>
   );
 }
 
-function ProtectedContent({ Component }: { Component: () => React.JSX.Element }) {
+function ProtectedContent({ 
+  Component, 
+  Layout 
+}: { 
+  Component: () => React.JSX.Element;
+  layout?: (props: { children: React.ReactNode }) => React.JSX.Element;
+}) {
   const { user, isLoading } = useAuth();
   const [location, setLocation] = useLocation();
 
@@ -37,6 +45,14 @@ function ProtectedContent({ Component }: { Component: () => React.JSX.Element })
 
   if (!user) {
     return null;
+  }
+
+  if (Layout) {
+    return (
+      <Layout>
+        <Component />
+      </Layout>
+    );
   }
 
   return <Component />;
