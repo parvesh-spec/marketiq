@@ -1,0 +1,114 @@
+import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
+import { useState } from "react";
+import { AuthDialog } from "@/components/auth-dialog";
+
+interface LayoutProps {
+  children: React.ReactNode;
+}
+
+export function Layout({ children }: LayoutProps) {
+  const [authDialogOpen, setAuthDialogOpen] = useState(false);
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      {/* Global Header */}
+      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
+        <div className="container mx-auto px-4 py-4">
+          <div className="flex justify-between items-center">
+            <Link href="/">
+              <div className="flex items-center gap-2 cursor-pointer">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-xl">M</span>
+                </div>
+                <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  MarketIQ
+                </span>
+              </div>
+            </Link>
+            <nav className="hidden md:flex items-center gap-6">
+              <Link href="/" className="text-gray-700 hover:text-blue-600 transition-colors">
+                Home
+              </Link>
+              <Link href="/services" className="text-gray-700 hover:text-blue-600 transition-colors">
+                Services
+              </Link>
+              <Link href="/pricing" className="text-gray-700 hover:text-blue-600 transition-colors">
+                Pricing
+              </Link>
+              <Link href="/about" className="text-gray-700 hover:text-blue-600 transition-colors">
+                About
+              </Link>
+            </nav>
+            <Button 
+              className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+              onClick={() => setAuthDialogOpen(true)}
+              data-testid="button-get-started"
+            >
+              Get Started
+            </Button>
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <main className="flex-1">
+        {children}
+      </main>
+
+      {/* Global Footer */}
+      <footer className="bg-gray-900 text-white py-12 px-4">
+        <div className="container mx-auto">
+          <div className="grid md:grid-cols-4 gap-8">
+            <div>
+              <div className="flex items-center gap-2 mb-4">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
+                  <span className="text-white font-bold text-xl">M</span>
+                </div>
+                <span className="text-xl font-bold">MarketIQ</span>
+              </div>
+              <p className="text-gray-400">
+                Premium marketing solutions for Telegram channels
+              </p>
+            </div>
+            <div>
+              <h4 className="font-bold mb-4">Services</h4>
+              <ul className="space-y-2 text-gray-400">
+                <li><Link href="/services/facebook-ads" className="hover:text-white transition-colors">Facebook Ads</Link></li>
+                <li><Link href="/services/google-ads" className="hover:text-white transition-colors">Google Ads</Link></li>
+                <li><Link href="/services/telegram-ads" className="hover:text-white transition-colors">Telegram Ads</Link></li>
+                <li><Link href="/services/bot-solutions" className="hover:text-white transition-colors">Bot Solutions</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-bold mb-4">Company</h4>
+              <ul className="space-y-2 text-gray-400">
+                <li><Link href="/about" className="hover:text-white transition-colors">About Us</Link></li>
+                <li><Link href="/pricing" className="hover:text-white transition-colors">Pricing</Link></li>
+                <li><Link href="/about#contact" className="hover:text-white transition-colors">Contact</Link></li>
+              </ul>
+            </div>
+            <div>
+              <h4 className="font-bold mb-4">Connect</h4>
+              <ul className="space-y-2 text-gray-400">
+                <li>Email: contact@marketiq.agency</li>
+                <li>WhatsApp: +91 XXXXX XXXXX</li>
+                <li className="pt-2 flex gap-3">
+                  <a href="#" className="hover:text-white transition-colors">Facebook</a>
+                  <a href="#" className="hover:text-white transition-colors">Twitter</a>
+                  <a href="#" className="hover:text-white transition-colors">LinkedIn</a>
+                </li>
+              </ul>
+            </div>
+          </div>
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
+            <p>&copy; 2024 MarketIQ. All rights reserved.</p>
+          </div>
+        </div>
+      </footer>
+
+      {/* Global Auth Dialog */}
+      <AuthDialog open={authDialogOpen} onOpenChange={setAuthDialogOpen} />
+    </div>
+  );
+}

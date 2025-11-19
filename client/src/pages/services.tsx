@@ -1,3 +1,4 @@
+import { Layout } from "@/components/layout";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Facebook, Globe, MessageSquare, Bot, Code, Sparkles, CheckCircle, ArrowRight } from "lucide-react";
@@ -5,45 +6,20 @@ import { Link } from "wouter";
 
 export default function ServicesPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
-      {/* Header */}
-      <header className="sticky top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-200">
-        <div className="container mx-auto px-4 py-4">
-          <div className="flex justify-between items-center">
-            <Link href="/">
-              <div className="flex items-center gap-2 cursor-pointer">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-xl">M</span>
-                </div>
-                <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-                  MarketIQ
-                </span>
-              </div>
-            </Link>
-            <nav className="hidden md:flex items-center gap-6">
-              <Link href="/" className="text-gray-700 hover:text-blue-600 transition-colors">Home</Link>
-              <Link href="/services" className="text-blue-600 font-semibold">Services</Link>
-              <Link href="/contact" className="text-gray-700 hover:text-blue-600 transition-colors">Contact</Link>
-            </nav>
-            <Link href="/auth">
-              <Button>Login</Button>
-            </Link>
-          </div>
-        </div>
-      </header>
-
-      {/* Hero */}
-      <section className="py-20 px-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+    <Layout>
+      <div className="min-h-screen bg-gradient-to-b from-blue-50 to-white">
+        {/* Hero */}
+        <section className="py-20 px-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
         <div className="container mx-auto text-center">
           <h1 className="text-5xl font-bold mb-4">Our Services</h1>
           <p className="text-xl opacity-90 max-w-2xl mx-auto">
             Complete marketing and development solutions for your Telegram channel
           </p>
         </div>
-      </section>
+        </section>
 
-      {/* Main Services */}
-      <section className="py-20 px-4">
+        {/* Main Services */}
+        <section className="py-20 px-4">
         <div className="container mx-auto max-w-6xl space-y-16">
           {/* Facebook Ads */}
           <div className="grid md:grid-cols-2 gap-8 items-center">
@@ -231,10 +207,10 @@ export default function ServicesPage() {
             </div>
           </div>
         </div>
-      </section>
+        </section>
 
-      {/* Additional Services */}
-      <section className="py-20 px-4 bg-gray-50">
+        {/* Additional Services */}
+        <section className="py-20 px-4 bg-gray-50">
         <div className="container mx-auto max-w-6xl">
           <h2 className="text-3xl font-bold text-center mb-12">Additional Services</h2>
           <div className="grid md:grid-cols-3 gap-6">
@@ -261,10 +237,10 @@ export default function ServicesPage() {
             </Card>
           </div>
         </div>
-      </section>
+        </section>
 
-      {/* CTA */}
-      <section className="py-20 px-4">
+        {/* CTA */}
+        <section className="py-20 px-4">
         <div className="container mx-auto text-center">
           <h2 className="text-4xl font-bold mb-4">Ready to Get Started?</h2>
           <p className="text-xl text-gray-600 mb-8">Schedule a free consultation to discuss your requirements</p>
@@ -275,7 +251,8 @@ export default function ServicesPage() {
             </Button>
           </Link>
         </div>
-      </section>
-    </div>
+        </section>
+      </div>
+    </Layout>
   );
 }
