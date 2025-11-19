@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
+import { Eye, EyeOff, CheckCircle2, XCircle } from "lucide-react";
 
 interface AuthDialogProps {
   open: boolean;
@@ -17,13 +18,29 @@ interface AuthDialogProps {
 }
 
 const loginSchema = z.object({
-  username: z.string().min(1, "Username is required"),
+  identifier: z.string().min(1, "Username, email, or phone is required"),
   password: z.string().min(1, "Password is required"),
 });
 
+const passwordRegex = {
+  minLength: /.{8,}/,
+  hasUpperCase: /[A-Z]/,
+  hasLowerCase: /[a-z]/,
+  hasNumber: /[0-9]/,
+  hasSymbol: /[!@#$%^&*(),.?":{}|<>]/,
+};
+
 const registerSchema = z.object({
+  name: z.string().min(2, "Name must be at least 2 characters"),
+  email: z.string().email("Invalid email address"),
+  phone: z.string().min(10, "Phone number must be at least 10 digits"),
   username: z.string().min(3, "Username must be at least 3 characters"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string()
+    .min(8, "Password must be at least 8 characters")
+    .regex(passwordRegex.hasUpperCase, "Password must contain at least one uppercase letter")
+    .regex(passwordRegex.hasLowerCase, "Password must contain at least one lowercase letter")
+    .regex(passwordRegex.hasNumber, "Password must contain at least one number")
+    .regex(passwordRegex.hasSymbol, "Password must contain at least one symbol"),
   confirmPassword: z.string().min(1, "Please confirm your password"),
 }).refine((data) => data.password === data.confirmPassword, {
   message: "Passwords don't match",
@@ -38,11 +55,14 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
   const { toast } = useToast();
   const { loginMutation, registerMutation } = useAuth();
   const [activeTab, setActiveTab] = useState<"login" | "register">("login");
+  const [showLoginPassword, setShowLoginPassword] = useState(false);
+  const [showRegisterPassword, setShowRegisterPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const loginForm = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      username: "",
+      identifier: "",
       password: "",
     },
   });
@@ -50,24 +70,39 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
   const registerForm = useForm<RegisterForm>({
     resolver: zodResolver(registerSchema),
     defaultValues: {
+      name: "",
+      email: "",
+      phone: "",
       username: "",
       password: "",
       confirmPassword: "",
     },
   });
 
+  const watchPassword = registerForm.watch("password");
+
+  const passwordStrength = {
+    minLength: passwordRegex.minLength.test(watchPassword || ""),
+    hasUpperCase: passwordRegex.hasUpperCase.test(watchPassword || ""),
+    hasLowerCase: passwordRegex.hasLowerCase.test(watchPassword || ""),
+    hasNumber: passwordRegex.hasNumber.test(watchPassword || ""),
+    hasSymbol: passwordRegex.hasSymbol.test(watchPassword || ""),
+  };
+
   useEffect(() => {
     if (open && (loginMutation.isSuccess || registerMutation.isSuccess)) {
       onOpenChange(false);
       setLocation("/dashboard");
-      // Reset mutations after redirect
       loginMutation.reset();
       registerMutation.reset();
     }
   }, [open, loginMutation.isSuccess, registerMutation.isSuccess]);
 
   const handleLogin = async (data: LoginForm) => {
-    loginMutation.mutate(data);
+    loginMutation.mutate({
+      username: data.identifier,
+      password: data.password,
+    });
   };
 
   const handleRegister = async (data: RegisterForm) => {
@@ -76,6 +111,17 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
       password: data.password,
     });
   };
+
+  const PasswordRequirement = ({ met, text }: { met: boolean; text: string }) => (
+    <div className="flex items-center gap-2 text-xs">
+      {met ? (
+        <CheckCircle2 className="h-3 w-3 text-green-500" />
+      ) : (
+        <XCircle className="h-3 w-3 text-gray-400" />
+      )}
+      <span className={met ? "text-green-600" : "text-gray-500"}>{text}</span>
+    </div>
+  );
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -94,26 +140,37 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
           <TabsContent value="login">
             <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
               <div>
-                <Label htmlFor="login-username">Username</Label>
+                <Label htmlFor="login-identifier">Username, Email, or Phone</Label>
                 <Input
-                  id="login-username"
-                  {...loginForm.register("username")}
-                  data-testid="input-login-username"
+                  id="login-identifier"
+                  placeholder="Enter username, email, or phone"
+                  {...loginForm.register("identifier")}
+                  data-testid="input-login-identifier"
                 />
-                {loginForm.formState.errors.username && (
+                {loginForm.formState.errors.identifier && (
                   <p className="text-sm text-red-500 mt-1">
-                    {loginForm.formState.errors.username.message}
+                    {loginForm.formState.errors.identifier.message}
                   </p>
                 )}
               </div>
               <div>
                 <Label htmlFor="login-password">Password</Label>
-                <Input
-                  id="login-password"
-                  type="password"
-                  {...loginForm.register("password")}
-                  data-testid="input-login-password"
-                />
+                <div className="relative">
+                  <Input
+                    id="login-password"
+                    type={showLoginPassword ? "text" : "password"}
+                    {...loginForm.register("password")}
+                    data-testid="input-login-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowLoginPassword(!showLoginPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    data-testid="button-toggle-login-password"
+                  >
+                    {showLoginPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
                 {loginForm.formState.errors.password && (
                   <p className="text-sm text-red-500 mt-1">
                     {loginForm.formState.errors.password.message}
@@ -133,9 +190,53 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
           <TabsContent value="register">
             <form onSubmit={registerForm.handleSubmit(handleRegister)} className="space-y-4">
               <div>
+                <Label htmlFor="register-name">Full Name</Label>
+                <Input
+                  id="register-name"
+                  placeholder="John Doe"
+                  {...registerForm.register("name")}
+                  data-testid="input-register-name"
+                />
+                {registerForm.formState.errors.name && (
+                  <p className="text-sm text-red-500 mt-1">
+                    {registerForm.formState.errors.name.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <Label htmlFor="register-email">Email</Label>
+                <Input
+                  id="register-email"
+                  type="email"
+                  placeholder="john@example.com"
+                  {...registerForm.register("email")}
+                  data-testid="input-register-email"
+                />
+                {registerForm.formState.errors.email && (
+                  <p className="text-sm text-red-500 mt-1">
+                    {registerForm.formState.errors.email.message}
+                  </p>
+                )}
+              </div>
+              <div>
+                <Label htmlFor="register-phone">Phone Number</Label>
+                <Input
+                  id="register-phone"
+                  placeholder="+91 98765 43210"
+                  {...registerForm.register("phone")}
+                  data-testid="input-register-phone"
+                />
+                {registerForm.formState.errors.phone && (
+                  <p className="text-sm text-red-500 mt-1">
+                    {registerForm.formState.errors.phone.message}
+                  </p>
+                )}
+              </div>
+              <div>
                 <Label htmlFor="register-username">Username</Label>
                 <Input
                   id="register-username"
+                  placeholder="johndoe"
                   {...registerForm.register("username")}
                   data-testid="input-register-username"
                 />
@@ -147,12 +248,32 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
               </div>
               <div>
                 <Label htmlFor="register-password">Password</Label>
-                <Input
-                  id="register-password"
-                  type="password"
-                  {...registerForm.register("password")}
-                  data-testid="input-register-password"
-                />
+                <div className="relative">
+                  <Input
+                    id="register-password"
+                    type={showRegisterPassword ? "text" : "password"}
+                    {...registerForm.register("password")}
+                    data-testid="input-register-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegisterPassword(!showRegisterPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    data-testid="button-toggle-register-password"
+                  >
+                    {showRegisterPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {watchPassword && (
+                  <div className="mt-2 p-3 bg-gray-50 rounded-lg space-y-1">
+                    <p className="text-xs font-semibold text-gray-700 mb-2">Password Requirements:</p>
+                    <PasswordRequirement met={passwordStrength.minLength} text="At least 8 characters" />
+                    <PasswordRequirement met={passwordStrength.hasUpperCase} text="One uppercase letter (A-Z)" />
+                    <PasswordRequirement met={passwordStrength.hasLowerCase} text="One lowercase letter (a-z)" />
+                    <PasswordRequirement met={passwordStrength.hasNumber} text="One number (0-9)" />
+                    <PasswordRequirement met={passwordStrength.hasSymbol} text="One symbol (!@#$%...)" />
+                  </div>
+                )}
                 {registerForm.formState.errors.password && (
                   <p className="text-sm text-red-500 mt-1">
                     {registerForm.formState.errors.password.message}
@@ -161,12 +282,22 @@ export function AuthDialog({ open, onOpenChange }: AuthDialogProps) {
               </div>
               <div>
                 <Label htmlFor="register-confirm-password">Confirm Password</Label>
-                <Input
-                  id="register-confirm-password"
-                  type="password"
-                  {...registerForm.register("confirmPassword")}
-                  data-testid="input-register-confirm-password"
-                />
+                <div className="relative">
+                  <Input
+                    id="register-confirm-password"
+                    type={showConfirmPassword ? "text" : "password"}
+                    {...registerForm.register("confirmPassword")}
+                    data-testid="input-register-confirm-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                    data-testid="button-toggle-confirm-password"
+                  >
+                    {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
                 {registerForm.formState.errors.confirmPassword && (
                   <p className="text-sm text-red-500 mt-1">
                     {registerForm.formState.errors.confirmPassword.message}
