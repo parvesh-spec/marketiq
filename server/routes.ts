@@ -409,7 +409,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json({
         agencyName: hasAgencyFields ? user.agencyName || 'MarketIQ' : 'MarketIQ',
-        agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://marketiq.agency/contact' : 'https://marketiq.agency/contact',
+        agencyUrl: user.agencyUrl || '/',
         agencyFooterPrefix: user.agencyFooterPrefix || 'Managed By'
       });
     } catch (error) {
@@ -452,7 +452,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const agencyInfo = {
         agencyName: hasAgencyFields ? user.agencyName || 'MarketIQ' : 'MarketIQ',
-        agencyUrl: hasAgencyFields ? user.agencyUrl || 'https://marketiq.agency/contact' : 'https://marketiq.agency/contact',
+        agencyUrl: user.agencyUrl || '/',
         agencyFooterPrefix: user.agencyFooterPrefix || 'Managed By'
       };
       
