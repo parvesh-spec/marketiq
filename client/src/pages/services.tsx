@@ -84,6 +84,11 @@ export default function ServicesPage() {
                     <div className="text-3xl font-bold text-green-600">15%</div>
                     <p className="text-gray-600">Recurring commission on ad spend</p>
                   </div>
+                  <div className="border-t pt-2 bg-yellow-50 -mx-6 -mb-6 px-6 py-3 rounded-b-lg">
+                    <div className="font-bold text-yellow-800">Minimum Budget</div>
+                    <div className="text-xl font-bold text-yellow-700">₹5,000/day</div>
+                    <p className="text-sm text-gray-700">Required for effective campaigns</p>
+                  </div>
                 </div>
               </CardHeader>
             </Card>
@@ -109,6 +114,11 @@ export default function ServicesPage() {
                     <div className="border-t pt-2">
                       <div className="text-3xl font-bold text-green-600">15%</div>
                       <p className="text-gray-600">Recurring commission on ad spend</p>
+                    </div>
+                    <div className="border-t pt-2 bg-yellow-50 -mx-6 px-6 py-3">
+                      <div className="font-bold text-yellow-800">Minimum Budget</div>
+                      <div className="text-xl font-bold text-yellow-700">₹5,000/day</div>
+                      <p className="text-sm text-gray-700">Required for effective campaigns</p>
                     </div>
                     <div className="border-t pt-2 bg-gradient-to-r from-blue-100 to-purple-100 -mx-6 -mb-6 px-6 py-3 rounded-b-lg">
                       <div className="font-bold text-blue-700">Combined Package</div>
