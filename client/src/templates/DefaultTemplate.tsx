@@ -63,15 +63,14 @@ export function DefaultTemplate({
         </div>
 
         <div className="mt-4 mb-3 text-center">
-          <span className="text-gray-600 text-base">Grow your Telegram Channel with </span>
           <a
             href="/contact"
-            className="text-[#0088cc] hover:text-[#006699] font-semibold text-base"
+            className="text-[#0088cc] hover:text-[#006699] font-semibold text-base underline"
             rel="noopener noreferrer"
             onClick={onTelegramClick}
             data-agency="true"
           >
-            MarketIQ
+            Contact for Ads
           </a>
         </div>
       </div>

@@ -101,15 +101,14 @@ export function WhatsAppTemplate({
 
         {/* Footer */}
         <div className="mt-6 mb-4 text-center">
-          <span className="text-gray-600 text-lg">Grow your Telegram Channel with </span>
           <a
             href="/contact"
-            className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg"
+            className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg underline"
             rel="noopener noreferrer"
             onClick={onTelegramClick}
             data-agency="true"
           >
-            MarketIQ
+            Contact for Ads
           </a>
         </div>
       </div>
