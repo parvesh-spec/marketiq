@@ -19,8 +19,10 @@ import {
   Search,
   Copy,
   Check,
-  LogOut
+  LogOut,
+  Layout
 } from "lucide-react";
+import { Link } from "wouter";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
@@ -28,7 +30,6 @@ import { ChannelForm } from "@/components/channel-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { formatIndianNumber } from "@/lib/utils";
-import { TemplateDropdown } from "@/components/template-dropdown";
 
 
 // Channel Info Dialog Component
@@ -499,14 +500,25 @@ export default function Dashboard() {
               />
             </div>
             <div className="flex gap-2">
-              <TemplateDropdown />
+              <Link href="/templates">
+                <Button
+                  variant="outline"
+                  className="border-blue-500 text-blue-600 hover:bg-blue-50"
+                  data-testid="button-browse-templates"
+                >
+                  <Layout className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Browse Templates</span>
+                  <span className="sm:hidden">Templates</span>
+                </Button>
+              </Link>
               <Button
                 onClick={() => setIsCreateDialogOpen(true)}
                 className="bg-blue-500 hover:bg-blue-600 text-white shadow-md flex-1 sm:flex-none"
+                data-testid="button-create-quick"
               >
                 <Plus className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">New Landing Page</span>
-                <span className="sm:hidden">New</span>
+                <span className="hidden sm:inline">Quick Create</span>
+                <span className="sm:hidden">Create</span>
               </Button>
             </div>
           </div>
