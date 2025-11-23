@@ -55,6 +55,7 @@ export default function ChannelCreatePage() {
       invite_link: "",
       description: "",
       template: (templateSlug === "default" || templateSlug === "whatsapp") ? templateSlug : "default",
+      destination: "telegram",
       whatsapp_number: "",
       whatsapp_message: "",
     },
@@ -79,6 +80,7 @@ export default function ChannelCreatePage() {
     custom_gtm_id: null,
     deleted: false,
     template: watchedValues.template || templateSlug,
+    destination: watchedValues.destination || "telegram",
     whatsapp_number: watchedValues.whatsapp_number || null,
     whatsapp_message: watchedValues.whatsapp_message || null,
     template_data: null,
@@ -239,6 +241,32 @@ export default function ChannelCreatePage() {
                             <SelectContent>
                               <SelectItem value="default">Classic Template</SelectItem>
                               <SelectItem value="whatsapp">WhatsApp Template</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="destination"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Lead Destination *</FormLabel>
+                          <Select
+                            onValueChange={field.onChange}
+                            defaultValue={field.value}
+                          >
+                            <FormControl>
+                              <SelectTrigger data-testid="select-destination">
+                                <SelectValue placeholder="Select destination" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value="telegram">Telegram Channel</SelectItem>
+                              <SelectItem value="whatsapp">WhatsApp Contact</SelectItem>
+                              <SelectItem value="form">Form Submission</SelectItem>
                             </SelectContent>
                           </Select>
                           <FormMessage />
