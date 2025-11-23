@@ -45,11 +45,13 @@ export const channels = pgTable("channels", {
   custom_access_token: text("custom_access_token"),
   custom_gtm_id: text("custom_gtm_id"),
   deleted: boolean("deleted").notNull().default(false),
-  template: text("template").notNull(),
-  destination: text("destination").notNull().default("telegram"),
+  template: text("template").notNull(), // Legacy - will be removed after migration
+  destination: text("destination").notNull().default("telegram"), // Legacy - derive from template later
   whatsapp_number: text("whatsapp_number"),
   whatsapp_message: text("whatsapp_message"),
-  template_data: jsonb("template_data")
+  template_data: jsonb("template_data"),
+  template_id: integer("template_id"), // FK to templates - nullable for backward compatibility
+  template_category_id: integer("template_category_id") // FK to template_categories - nullable for backward compatibility
 });
 
 export const contactSubmissions = pgTable("contact_submissions", {
@@ -78,8 +80,9 @@ export const templates = pgTable("templates", {
   name: text("name").notNull(),
   description: text("description"),
   categoryId: integer("category_id").notNull(),
+  destination: text("destination").notNull().default("telegram"), // telegram/whatsapp/form
   thumbnail: text("thumbnail"),
-  defaultTemplateData: jsonb("default_template_data"),
+  defaultTemplateData: jsonb("default_template_data"), // Form field config: { formFields: [{ key, label, type, required }] }
   features: text("features").array(),
   isActive: boolean("is_active").notNull().default(true),
   sortOrder: integer("sort_order").notNull().default(0),
@@ -100,7 +103,9 @@ export const insertChannelSchema = createInsertSchema(channels, {
   destination: z.enum(["telegram", "whatsapp", "form"]),
   whatsapp_number: z.string().optional(),
   whatsapp_message: z.string().optional(),
-  template_data: z.any().optional()
+  template_data: z.any().optional(),
+  template_id: z.coerce.number().optional(),
+  template_category_id: z.coerce.number().optional()
 }).omit({
   id: true,
   uuid: true,
@@ -167,6 +172,7 @@ export const insertTemplateSchema = createInsertSchema(templates, {
   name: z.string().min(1, "Name is required"),
   description: z.string().optional(),
   categoryId: z.coerce.number().min(1, "Category is required"),
+  destination: z.enum(["telegram", "whatsapp", "form"]),
   thumbnail: z.string().optional(),
   defaultTemplateData: z.any().optional(),
   features: z.array(z.string()).optional(),
