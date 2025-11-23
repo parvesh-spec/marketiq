@@ -192,3 +192,26 @@ export type TemplateCategory = typeof templateCategories.$inferSelect;
 export type Template = typeof templates.$inferSelect;
 export type InsertTemplateCategory = z.infer<typeof insertTemplateCategorySchema>;
 export type InsertTemplate = z.infer<typeof insertTemplateSchema>;
+
+// JSONB Template Data Structure
+export const templateDataSchema = z.object({
+  profile: z.object({
+    name: z.string(),
+    nickname: z.string().nullable().optional(),
+    logo: z.string(),
+    inviteLink: z.string(),
+    description: z.string().nullable().optional(),
+    subscribers: z.number(),
+  }),
+  tracking: z.object({
+    customPixelId: z.string().nullable().optional(),
+    customAccessToken: z.string().nullable().optional(),
+    customGtmId: z.string().nullable().optional(),
+  }).optional(),
+  whatsapp: z.object({
+    number: z.string().nullable().optional(),
+    message: z.string().nullable().optional(),
+  }).optional(),
+});
+
+export type TemplateData = z.infer<typeof templateDataSchema>;
