@@ -28,7 +28,13 @@ type DeviceView = "mobile" | "desktop";
 export default function ChannelCreatePage() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
-  const [deviceView, setDeviceView] = useState<DeviceView>("desktop");
+  
+  // Detect if user is on mobile device
+  const isMobileDevice = useMemo(() => {
+    return /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
+  }, []);
+  
+  const [deviceView, setDeviceView] = useState<DeviceView>("mobile");
   const [showForm, setShowForm] = useState(true);
   const [logoPreview, setLogoPreview] = useState<string>("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
@@ -171,21 +177,25 @@ export default function ChannelCreatePage() {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 hidden sm:inline">
-              {deviceView === "desktop" ? "Click Mobile to edit" : "Preview mode"}
-            </span>
-            <Button
-              variant={deviceView === "desktop" ? "default" : "outline"}
-              size="sm"
-              onClick={() => {
-                setDeviceView("desktop");
-                setShowForm(false);
-              }}
-              data-testid="button-desktop-view"
-            >
-              <Monitor className="h-4 w-4 sm:mr-2" />
-              <span className="hidden sm:inline">Desktop</span>
-            </Button>
+            {!isMobileDevice && (
+              <span className="text-xs text-gray-500 hidden sm:inline">
+                {deviceView === "desktop" ? "Click Mobile to edit" : "Preview mode"}
+              </span>
+            )}
+            {!isMobileDevice && (
+              <Button
+                variant={deviceView === "desktop" ? "default" : "outline"}
+                size="sm"
+                onClick={() => {
+                  setDeviceView("desktop");
+                  setShowForm(false);
+                }}
+                data-testid="button-desktop-view"
+              >
+                <Monitor className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Desktop</span>
+              </Button>
+            )}
             <Button
               variant={deviceView === "mobile" ? "default" : "outline"}
               size="sm"
