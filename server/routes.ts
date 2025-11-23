@@ -2,7 +2,8 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { setupAuth, hashPassword } from "./auth";
 import { storage } from "./storage";
-import { insertChannelSchema, insertPixelSettingsSchema, updateUserSettingsSchema, insertContactSubmissionSchema } from "@shared/schema";
+import { insertChannelSchema, updateChannelSchema, insertPixelSettingsSchema, updateUserSettingsSchema, insertContactSubmissionSchema } from "@shared/schema";
+import { isValidTemplate } from "@shared/templates";
 import multer from "multer";
 import { z } from "zod";
 import { join } from "path";
@@ -457,11 +458,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
 
     try {
+      // Fetch current channel to ensure we have the existing template value
+      const currentChannels = await storage.getUserChannels(req.user.id);
+      const currentChannel = currentChannels.find(c => c.id === channelId);
+      
+      if (!currentChannel) {
+        return res.status(404).json({ error: "Channel not found" });
+      }
+
+      // Validate request body using update schema
+      const validationResult = updateChannelSchema.safeParse(req.body);
+      if (!validationResult.success) {
+        return res.status(400).json({ 
+          error: "Validation failed", 
+          details: validationResult.error.issues 
+        });
+      }
+
+      const validatedData = validationResult.data;
+
+      // Ensure template is always set - use validated value or fall back to current channel template
+      // If current channel has invalid template, default to 'default'
+      const templateToUse = validatedData.template || 
+        (isValidTemplate(currentChannel.template) ? currentChannel.template : 'default');
+
       // Check if template is WhatsApp
-      const isWhatsAppTemplate = req.body.template === 'whatsapp';
+      const isWhatsAppTemplate = templateToUse === 'whatsapp';
       
       // For non-WhatsApp templates, remove WhatsApp-specific fields
-      let updateData = { ...req.body };
+      let updateData = { ...validatedData, template: templateToUse };
       
       if (isWhatsAppTemplate) {
         // For WhatsApp template, ensure WhatsApp fields are included

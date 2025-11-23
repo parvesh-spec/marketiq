@@ -8,6 +8,7 @@ import { initGTM, gtmTrackPageView, gtmTrackContact } from "@/lib/gtm";
 import { DefaultTemplate } from "@/templates/DefaultTemplate";
 import { WhatsAppTemplate } from "@/templates/WhatsAppTemplate";
 import { TemplateName } from "@/templates/types";
+import { isValidTemplate } from "@shared/templates";
 
 interface TrackingSettings {
   environmentPixelId?: string;
@@ -250,11 +251,23 @@ export default function ChannelPage() {
     return <div>Channel not found</div>;
   }
 
-  const templateName = (channelQuery.data.template || 'default') as TemplateName;
-  console.log('Selected template component:', templateName);
+  // Validate template at runtime - handle undefined/null/empty values and fallback to default if invalid
+  // Ensure we have a valid string before passing to isValidTemplate
+  const rawTemplate = channelQuery.data.template;
+  const templateValue = typeof rawTemplate === 'string' && rawTemplate.trim() !== '' ? rawTemplate : '';
+  const templateName: TemplateName = isValidTemplate(templateValue) 
+    ? templateValue 
+    : 'default';
+  
+  console.log('Selected template component:', templateName, 'from raw value:', rawTemplate);
 
-  // Fallback to default template if the selected template is not available
-  const TemplateComponent = templates[templateName as keyof typeof templates] || templates.default;
+  // Create normalized channel object with validated template to prevent downstream components from seeing invalid values
+  const normalizedChannel: Channel = {
+    ...channelQuery.data,
+    template: templateName
+  };
+
+  const TemplateComponent = templates[templateName];
 
   // Create agency info object if data is available
   const agencyInfo = agencyInfoQuery.data ? {
@@ -269,7 +282,7 @@ export default function ChannelPage() {
 
   return (
     <TemplateComponent 
-      channel={channelQuery.data} 
+      channel={normalizedChannel} 
       onTelegramClick={handleTelegramClick}
       agencyInfo={agencyInfo}
     />
