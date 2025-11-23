@@ -46,6 +46,7 @@ export const channels = pgTable("channels", {
   custom_gtm_id: text("custom_gtm_id"),
   deleted: boolean("deleted").notNull().default(false),
   template: text("template").notNull(),
+  destination: text("destination").notNull().default("telegram"),
   whatsapp_number: text("whatsapp_number"),
   whatsapp_message: text("whatsapp_message"),
   template_data: jsonb("template_data")
@@ -96,6 +97,7 @@ export const insertChannelSchema = createInsertSchema(channels, {
   custom_access_token: z.string().optional(),
   custom_gtm_id: z.string().optional(),
   template: z.enum(TEMPLATE_TYPES),
+  destination: z.enum(["telegram", "whatsapp", "form"]),
   whatsapp_number: z.string().optional(),
   whatsapp_message: z.string().optional(),
   template_data: z.any().optional()
