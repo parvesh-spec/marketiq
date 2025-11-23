@@ -154,35 +154,26 @@ export default function ChannelCreatePage() {
 
   return (
     <div>
-      <div className="bg-white border-b sticky top-0 z-10 shadow-sm">
-        <div className="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
-          <div className="flex items-center gap-4">
+      <div className="bg-white border-b sticky top-0 z-20 shadow-sm">
+        <div className="max-w-screen-2xl mx-auto px-4 py-2 flex items-center justify-between">
+          <div className="flex items-center gap-3">
             <Button
               variant="ghost"
-              size="icon"
+              size="sm"
               onClick={() => setLocation("/templates")}
               data-testid="button-back-to-templates"
             >
-              <ArrowLeft className="h-5 w-5" />
+              <ArrowLeft className="h-4 w-4" />
             </Button>
-            <div>
-              <h1 className="text-xl font-bold text-gray-900">Create Landing Page</h1>
-              <p className="text-sm text-gray-600">Fill in details and preview in real-time</p>
+            <div className="hidden sm:block">
+              <h1 className="text-lg font-semibold text-gray-900">Create Landing Page</h1>
             </div>
           </div>
 
           <div className="flex items-center gap-2">
-            {deviceView === "desktop" && !showForm && (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setShowForm(true)}
-                data-testid="button-show-form"
-              >
-                <Edit className="h-4 w-4 mr-2" />
-                View Form
-              </Button>
-            )}
+            <span className="text-xs text-gray-500 hidden sm:inline">
+              {deviceView === "desktop" ? "Click Mobile to edit" : "Preview mode"}
+            </span>
             <Button
               variant={deviceView === "desktop" ? "default" : "outline"}
               size="sm"
@@ -192,8 +183,8 @@ export default function ChannelCreatePage() {
               }}
               data-testid="button-desktop-view"
             >
-              <Monitor className="h-4 w-4 mr-2" />
-              Desktop
+              <Monitor className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Desktop</span>
             </Button>
             <Button
               variant={deviceView === "mobile" ? "default" : "outline"}
@@ -204,8 +195,8 @@ export default function ChannelCreatePage() {
               }}
               data-testid="button-mobile-view"
             >
-              <Smartphone className="h-4 w-4 mr-2" />
-              Mobile
+              <Smartphone className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Mobile</span>
             </Button>
           </div>
         </div>
