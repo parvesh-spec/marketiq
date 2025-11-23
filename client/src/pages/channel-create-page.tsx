@@ -1,0 +1,415 @@
+import { useState, useEffect, useMemo } from "react";
+import { useLocation } from "wouter";
+import { useForm, FormProvider } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { insertChannelSchema, type InsertChannel } from "@shared/schema";
+import { useMutation } from "@tanstack/react-query";
+import { queryClient, apiRequest } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { FormField, FormItem, FormLabel, FormControl, FormMessage, Form } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Loader2, Smartphone, Monitor, ArrowLeft } from "lucide-react";
+import { DefaultTemplate } from "@/templates/DefaultTemplate";
+import { WhatsAppTemplate } from "@/templates/WhatsAppTemplate";
+import { type Channel } from "@shared/schema";
+import { LandingPageTemplateProps } from "@/templates/types";
+
+const TEMPLATE_COMPONENTS: Record<string, React.ComponentType<LandingPageTemplateProps>> = {
+  default: DefaultTemplate,
+  whatsapp: WhatsAppTemplate,
+};
+
+type DeviceView = "mobile" | "desktop";
+
+export default function ChannelCreatePage() {
+  const [location, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [deviceView, setDeviceView] = useState<DeviceView>("desktop");
+  const [logoPreview, setLogoPreview] = useState<string>("");
+  const [logoFile, setLogoFile] = useState<File | null>(null);
+  
+  // Get template from URL params (memoized to avoid hydration issues)
+  const templateSlug = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    const slug = params.get("template") || "default";
+    return (slug === "default" || slug === "whatsapp") ? slug : "default";
+  }, []);
+
+  const form = useForm<InsertChannel>({
+    resolver: zodResolver(insertChannelSchema),
+    defaultValues: {
+      name: "",
+      nickname: "",
+      subscribers: 1000,
+      invite_link: "",
+      description: "",
+      template: (templateSlug === "default" || templateSlug === "whatsapp") ? templateSlug : "default",
+      whatsapp_number: "",
+      whatsapp_message: "",
+    },
+  });
+
+  const watchedValues = form.watch();
+
+  // Create preview channel object from form values
+  const previewChannel = useMemo<Channel>(() => ({
+    id: 0,
+    uuid: "preview",
+    name: watchedValues.name || "Your Channel Name",
+    nickname: watchedValues.nickname || "channel_name",
+    subscribers: watchedValues.subscribers || 1000,
+    logo: logoPreview || "https://via.placeholder.com/150",
+    invite_link: watchedValues.invite_link || "#preview",
+    description: watchedValues.description || "Your channel description will appear here. Tell your audience what makes your channel special.",
+    created_at: new Date(),
+    user_id: 0,
+    custom_pixel_id: null,
+    custom_access_token: null,
+    custom_gtm_id: null,
+    deleted: false,
+    template: watchedValues.template || templateSlug,
+    whatsapp_number: watchedValues.whatsapp_number || null,
+    whatsapp_message: watchedValues.whatsapp_message || null,
+    template_data: null,
+  }), [watchedValues, logoPreview, templateSlug]);
+
+  const createChannelMutation = useMutation({
+    mutationFn: async (data: InsertChannel) => {
+      const formData = new FormData();
+      
+      // Add logo file if available
+      if (logoFile) {
+        formData.append("logo", logoFile);
+      }
+      
+      // Add other form fields (excluding logo which is already added)
+      Object.entries(data).forEach(([key, value]) => {
+        if (key !== "logo" && value !== undefined && value !== null && value !== "") {
+          formData.append(key, String(value));
+        }
+      });
+
+      const res = await fetch("/api/channels", {
+        method: "POST",
+        body: formData,
+        credentials: "include",
+      });
+
+      if (!res.ok) {
+        throw new Error(await res.text());
+      }
+
+      return res.json();
+    },
+    onSuccess: (newChannel) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/channels"] });
+      toast({
+        title: "Landing page created!",
+        description: "Your channel landing page is now live.",
+      });
+      setLocation("/dashboard");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Error creating channel",
+        description: error.message,
+        variant: "destructive",
+      });
+    },
+  });
+
+  const onSubmit = (data: InsertChannel) => {
+    if (!logoFile) {
+      toast({
+        title: "Logo required",
+        description: "Please upload a channel logo",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    createChannelMutation.mutate(data);
+  };
+
+  const handleLogoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (file) {
+      setLogoFile(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setLogoPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const TemplateComponent = TEMPLATE_COMPONENTS[watchedValues.template || templateSlug] || DefaultTemplate;
+
+  const isWhatsAppTemplate = watchedValues.template === "whatsapp" || templateSlug === "whatsapp";
+
+  return (
+    <div>
+      <div className="bg-white border-b sticky top-0 z-10 shadow-sm">
+        <div className="max-w-screen-2xl mx-auto px-6 py-4 flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={() => setLocation("/templates")}
+              data-testid="button-back-to-templates"
+            >
+              <ArrowLeft className="h-5 w-5" />
+            </Button>
+            <div>
+              <h1 className="text-xl font-bold text-gray-900">Create Landing Page</h1>
+              <p className="text-sm text-gray-600">Fill in details and preview in real-time</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2">
+            <Button
+              variant={deviceView === "desktop" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setDeviceView("desktop")}
+              data-testid="button-desktop-view"
+            >
+              <Monitor className="h-4 w-4 mr-2" />
+              Desktop
+            </Button>
+            <Button
+              variant={deviceView === "mobile" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setDeviceView("mobile")}
+              data-testid="button-mobile-view"
+            >
+              <Smartphone className="h-4 w-4 mr-2" />
+              Mobile
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-screen-2xl mx-auto p-6">
+        <div className="grid lg:grid-cols-2 gap-6">
+          {/* Form Side */}
+          <div className="space-y-6">
+            <Card className="p-6">
+              <FormProvider {...form}>
+                <Form {...form}>
+                  <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+                    <FormField
+                      control={form.control}
+                      name="name"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Channel Name *</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="Amazing Telegram Channel"
+                              {...field}
+                              data-testid="input-channel-name"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="nickname"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Channel Username</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="@channelname"
+                              {...field}
+                              data-testid="input-channel-nickname"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <div>
+                      <FormLabel htmlFor="logo-input">Channel Logo *</FormLabel>
+                      <Input
+                        id="logo-input"
+                        type="file"
+                        accept="image/*"
+                        onChange={handleLogoChange}
+                        className="mt-2"
+                        data-testid="input-channel-logo"
+                      />
+                      {logoPreview && (
+                        <div className="mt-3">
+                          <img
+                            src={logoPreview}
+                            alt="Logo preview"
+                            className="h-20 w-20 object-cover rounded-lg border"
+                          />
+                        </div>
+                      )}
+                    </div>
+
+                    <FormField
+                      control={form.control}
+                      name="subscribers"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Subscribers Count *</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder="10000"
+                              {...field}
+                              onChange={(e) => field.onChange(parseInt(e.target.value))}
+                              data-testid="input-channel-subscribers"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="invite_link"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Invite Link *</FormLabel>
+                          <FormControl>
+                            <Input
+                              placeholder="https://t.me/joinchat/xxxxx"
+                              {...field}
+                              data-testid="input-channel-invite-link"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="description"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Description</FormLabel>
+                          <FormControl>
+                            <Textarea
+                              placeholder="Tell your audience about your channel..."
+                              className="min-h-[100px]"
+                              {...field}
+                              data-testid="input-channel-description"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+
+                    {isWhatsAppTemplate && (
+                      <>
+                        <FormField
+                          control={form.control}
+                          name="whatsapp_number"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>WhatsApp Number</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="+91 9876543210"
+                                  {...field}
+                                  value={field.value || ""}
+                                  data-testid="input-whatsapp-number"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="whatsapp_message"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Default WhatsApp Message</FormLabel>
+                              <FormControl>
+                                <Textarea
+                                  placeholder="Hi, I'm interested in your services"
+                                  {...field}
+                                  value={field.value || ""}
+                                  data-testid="input-whatsapp-message"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </>
+                    )}
+
+                    <Button
+                      type="submit"
+                      className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700"
+                      disabled={createChannelMutation.isPending}
+                      data-testid="button-create-channel"
+                    >
+                      {createChannelMutation.isPending ? (
+                        <>
+                          <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                          Creating...
+                        </>
+                      ) : (
+                        "Create Landing Page"
+                      )}
+                    </Button>
+                  </form>
+                </Form>
+              </FormProvider>
+            </Card>
+          </div>
+
+          {/* Preview Side */}
+          <div className="lg:sticky lg:top-24 lg:h-fit">
+            <div className="bg-white rounded-lg shadow-sm border p-4">
+              <div className="flex items-center justify-between mb-4">
+                <h3 className="font-semibold text-gray-900">Live Preview</h3>
+                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                  {deviceView === "mobile" ? "375px width" : "100% width"}
+                </span>
+              </div>
+
+              <div
+                className={`bg-gray-50 rounded-lg overflow-hidden border ${
+                  deviceView === "mobile" ? "mx-auto" : ""
+                }`}
+                style={{ maxWidth: deviceView === "mobile" ? "375px" : "100%" }}
+              >
+                <div className="bg-white overflow-y-auto" style={{ maxHeight: "80vh" }}>
+                  <TemplateComponent
+                    channel={previewChannel}
+                    onTelegramClick={(e: React.MouseEvent) => e.preventDefault()}
+                    agencyInfo={{
+                      name: "MarketIQ",
+                      url: "/",
+                      footerPrefix: "Powered By",
+                    }}
+                  />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

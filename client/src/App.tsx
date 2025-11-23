@@ -10,6 +10,7 @@ import Dashboard from "@/pages/dashboard";
 import LandingPage from "@/pages/landing-page";
 import AdminPage from "@/pages/admin-page";
 import TemplatesPage from "@/pages/templates-page";
+import ChannelCreatePage from "@/pages/channel-create-page";
 import SettingsPage from "@/pages/settings";
 import HomePage from "@/pages/home";
 import ServicesPage from "@/pages/services";
@@ -33,6 +34,7 @@ function Router() {
       <ProtectedRoute path="/settings" component={SettingsPage} layout={AuthenticatedLayout} />
       <ProtectedRoute path="/admin" component={AdminPage} layout={AuthenticatedLayout} />
       <ProtectedRoute path="/templates" component={TemplatesPage} layout={AuthenticatedLayout} />
+      <ProtectedRoute path="/channels/new" component={ChannelCreatePage} layout={AuthenticatedLayout} />
       <Route path="/channels/:uuid" component={LandingPage} />
       <Route component={NotFound} />
     </Switch>
