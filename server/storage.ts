@@ -222,7 +222,28 @@ export class DatabaseStorage implements IStorage {
       const logoUrl = await this.uploadImage(logoFile, uuid);
       console.log('Logo uploaded, URL:', logoUrl);
 
-      // Create channel data with proper structure
+      // Build JSONB template_data structure
+      const templateData = {
+        profile: {
+          name: String(insertChannel.name || '').trim(),
+          nickname: insertChannel.nickname ? String(insertChannel.nickname).trim() : null,
+          logo: logoUrl,
+          inviteLink: String(insertChannel.invite_link || '').trim(),
+          description: insertChannel.description ? String(insertChannel.description).trim() : null,
+          subscribers: Number(insertChannel.subscribers),
+        },
+        tracking: {
+          customPixelId: insertChannel.custom_pixel_id ? String(insertChannel.custom_pixel_id).trim() : null,
+          customAccessToken: insertChannel.custom_access_token ? String(insertChannel.custom_access_token).trim() : null,
+          customGtmId: insertChannel.custom_gtm_id ? String(insertChannel.custom_gtm_id).trim() : null,
+        },
+        whatsapp: {
+          number: insertChannel.whatsapp_number ? String(insertChannel.whatsapp_number).trim() : null,
+          message: insertChannel.whatsapp_message ? String(insertChannel.whatsapp_message).trim() : null,
+        }
+      };
+
+      // Create channel data with both legacy columns and JSONB
       const channelData = {
         name: String(insertChannel.name || '').trim(),
         subscribers: Number(insertChannel.subscribers),
@@ -235,7 +256,11 @@ export class DatabaseStorage implements IStorage {
         custom_access_token: insertChannel.custom_access_token ? String(insertChannel.custom_access_token).trim() : null,
         deleted: false,
         nickname: insertChannel.nickname ? String(insertChannel.nickname).trim() : null,
-        template: insertChannel.template
+        template: insertChannel.template,
+        template_data: templateData as any,
+        destination: insertChannel.destination || 'telegram',
+        template_category_id: insertChannel.template_category_id,
+        template_id: insertChannel.template_id,
       };
 
       try {
@@ -247,10 +272,11 @@ export class DatabaseStorage implements IStorage {
         console.log('Channel created successfully:', {
           id: channel.id,
           name: channel.name,
-          logo: channel.logo
+          logo: channel.logo,
+          template_data: channel.template_data
         });
 
-        return channel;
+        return this.mergeChannelData(channel);
       } catch (dbError: any) {
         console.error('Database Error:', {
           message: dbError.message,
@@ -266,26 +292,53 @@ export class DatabaseStorage implements IStorage {
   }
 
   async updateChannel(channelId: number, channel: Partial<InsertChannel>, logoFile?: Express.Multer.File): Promise<Channel> {
+    // Get the existing channel first
+    const [existingChannel] = await db
+      .select()
+      .from(channels)
+      .where(eq(channels.id, channelId));
+
+    if (!existingChannel) {
+      throw new Error('Channel not found');
+    }
+
     const updateData: any = { ...channel };
+    let logoUrl = existingChannel.logo;
 
     if (logoFile) {
       console.log('Updating channel with new logo...');
-
-      // Get the existing channel to get its UUID
-      const [existingChannel] = await db
-        .select()
-        .from(channels)
-        .where(eq(channels.id, channelId));
-
-      if (!existingChannel) {
-        throw new Error('Channel not found');
-      }
-
       // Upload new logo to Cloudinary using existing UUID
-      const logoUrl = await this.uploadImage(logoFile, existingChannel.uuid);
+      logoUrl = await this.uploadImage(logoFile, existingChannel.uuid);
       updateData.logo = logoUrl;
       console.log('New logo uploaded, URL:', logoUrl);
     }
+
+    // Build updated JSONB template_data by merging with existing
+    const existingTemplateData = (existingChannel.template_data || {}) as any;
+    const updatedTemplateData = {
+      profile: {
+        ...(existingTemplateData.profile || {}),
+        ...(channel.name !== undefined && { name: String(channel.name).trim() }),
+        ...(channel.nickname !== undefined && { nickname: channel.nickname ? String(channel.nickname).trim() : null }),
+        ...(logoUrl !== existingChannel.logo && { logo: logoUrl }),
+        ...(channel.invite_link !== undefined && { inviteLink: String(channel.invite_link).trim() }),
+        ...(channel.description !== undefined && { description: channel.description ? String(channel.description).trim() : null }),
+        ...(channel.subscribers !== undefined && { subscribers: Number(channel.subscribers) }),
+      },
+      tracking: {
+        ...(existingTemplateData.tracking || {}),
+        ...(channel.custom_pixel_id !== undefined && { customPixelId: channel.custom_pixel_id ? String(channel.custom_pixel_id).trim() : null }),
+        ...(channel.custom_access_token !== undefined && { customAccessToken: channel.custom_access_token ? String(channel.custom_access_token).trim() : null }),
+        ...(channel.custom_gtm_id !== undefined && { customGtmId: channel.custom_gtm_id ? String(channel.custom_gtm_id).trim() : null }),
+      },
+      whatsapp: {
+        ...(existingTemplateData.whatsapp || {}),
+        ...(channel.whatsapp_number !== undefined && { number: channel.whatsapp_number ? String(channel.whatsapp_number).trim() : null }),
+        ...(channel.whatsapp_message !== undefined && { message: channel.whatsapp_message ? String(channel.whatsapp_message).trim() : null }),
+      }
+    };
+
+    updateData.template_data = updatedTemplateData;
 
     const [updatedChannel] = await db
       .update(channels)
@@ -293,7 +346,7 @@ export class DatabaseStorage implements IStorage {
       .where(eq(channels.id, channelId))
       .returning();
 
-    return updatedChannel;
+    return this.mergeChannelData(updatedChannel);
   }
 
   async getChannel(uuid: string): Promise<Channel | undefined> {
