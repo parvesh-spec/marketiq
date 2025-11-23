@@ -6,5 +6,5 @@ export interface PixelSettings {
   userId: number;
   pixelId: string;
   accessToken: string;
-  createdAt: Date;
+  createdAt: Date | null;
 }
