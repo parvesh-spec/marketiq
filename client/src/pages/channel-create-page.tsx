@@ -12,7 +12,7 @@ import { FormField, FormItem, FormLabel, FormControl, FormMessage, Form } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Smartphone, Monitor, ArrowLeft } from "lucide-react";
+import { Loader2, Smartphone, Monitor, ArrowLeft, Edit } from "lucide-react";
 import { DefaultTemplate } from "@/templates/DefaultTemplate";
 import { WhatsAppTemplate } from "@/templates/WhatsAppTemplate";
 import { type Channel } from "@shared/schema";
@@ -29,6 +29,7 @@ export default function ChannelCreatePage() {
   const [location, setLocation] = useLocation();
   const { toast } = useToast();
   const [deviceView, setDeviceView] = useState<DeviceView>("desktop");
+  const [showForm, setShowForm] = useState(true);
   const [logoPreview, setLogoPreview] = useState<string>("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   
@@ -171,10 +172,24 @@ export default function ChannelCreatePage() {
           </div>
 
           <div className="flex items-center gap-2">
+            {deviceView === "desktop" && !showForm && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setShowForm(true)}
+                data-testid="button-show-form"
+              >
+                <Edit className="h-4 w-4 mr-2" />
+                View Form
+              </Button>
+            )}
             <Button
               variant={deviceView === "desktop" ? "default" : "outline"}
               size="sm"
-              onClick={() => setDeviceView("desktop")}
+              onClick={() => {
+                setDeviceView("desktop");
+                setShowForm(false);
+              }}
               data-testid="button-desktop-view"
             >
               <Monitor className="h-4 w-4 mr-2" />
@@ -183,7 +198,10 @@ export default function ChannelCreatePage() {
             <Button
               variant={deviceView === "mobile" ? "default" : "outline"}
               size="sm"
-              onClick={() => setDeviceView("mobile")}
+              onClick={() => {
+                setDeviceView("mobile");
+                setShowForm(true);
+              }}
               data-testid="button-mobile-view"
             >
               <Smartphone className="h-4 w-4 mr-2" />
@@ -193,9 +211,10 @@ export default function ChannelCreatePage() {
         </div>
       </div>
 
-      <div className="max-w-screen-2xl mx-auto p-6">
-        <div className="grid lg:grid-cols-2 gap-6">
+      <div className={deviceView === "desktop" && !showForm ? "" : "max-w-screen-2xl mx-auto p-6"}>
+        <div className={deviceView === "desktop" && !showForm ? "" : "grid lg:grid-cols-2 gap-6"}>
           {/* Form Side */}
+          {(deviceView === "mobile" || showForm) && (
           <div className="space-y-6">
             <Card className="p-6">
               <FormProvider {...form}>
@@ -377,36 +396,53 @@ export default function ChannelCreatePage() {
               </FormProvider>
             </Card>
           </div>
+          )}
 
           {/* Preview Side */}
-          <div className="lg:sticky lg:top-24 lg:h-fit">
-            <div className="bg-white rounded-lg shadow-sm border p-4">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="font-semibold text-gray-900">Live Preview</h3>
-                <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
-                  {deviceView === "mobile" ? "375px width" : "100% width"}
-                </span>
+          <div className={deviceView === "desktop" && !showForm ? "w-full min-h-screen" : "lg:sticky lg:top-24 lg:h-fit"}>
+            {deviceView === "desktop" && !showForm ? (
+              // Full screen desktop preview
+              <div className="bg-white min-h-screen">
+                <TemplateComponent
+                  channel={previewChannel}
+                  onTelegramClick={(e: React.MouseEvent) => e.preventDefault()}
+                  agencyInfo={{
+                    name: "MarketIQ",
+                    url: "/",
+                    footerPrefix: "Powered By",
+                  }}
+                />
               </div>
+            ) : (
+              // Mobile preview or desktop with form
+              <div className="bg-white rounded-lg shadow-sm border p-4">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-gray-900">Live Preview</h3>
+                  <span className="text-xs text-gray-500 bg-gray-100 px-2 py-1 rounded">
+                    {deviceView === "mobile" ? "375px width" : "100% width"}
+                  </span>
+                </div>
 
-              <div
-                className={`bg-gray-50 rounded-lg overflow-hidden border ${
-                  deviceView === "mobile" ? "mx-auto" : ""
-                }`}
-                style={{ maxWidth: deviceView === "mobile" ? "375px" : "100%" }}
-              >
-                <div className="bg-white overflow-y-auto" style={{ maxHeight: "80vh" }}>
-                  <TemplateComponent
-                    channel={previewChannel}
-                    onTelegramClick={(e: React.MouseEvent) => e.preventDefault()}
-                    agencyInfo={{
-                      name: "MarketIQ",
-                      url: "/",
-                      footerPrefix: "Powered By",
-                    }}
-                  />
+                <div
+                  className={`bg-gray-50 rounded-lg overflow-hidden border ${
+                    deviceView === "mobile" ? "mx-auto" : ""
+                  }`}
+                  style={{ maxWidth: deviceView === "mobile" ? "375px" : "100%" }}
+                >
+                  <div className="bg-white overflow-y-auto" style={{ maxHeight: "80vh" }}>
+                    <TemplateComponent
+                      channel={previewChannel}
+                      onTelegramClick={(e: React.MouseEvent) => e.preventDefault()}
+                      agencyInfo={{
+                        name: "MarketIQ",
+                        url: "/",
+                        footerPrefix: "Powered By",
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
           </div>
         </div>
       </div>
