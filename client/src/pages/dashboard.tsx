@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { type Channel } from "@shared/schema";
+import { type Channel, type TemplateCategory, type Template } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Loader2,
@@ -22,15 +22,159 @@ import {
   LogOut,
   Layout
 } from "lucide-react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import { queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useEffect } from "react";
 import { ChannelForm } from "@/components/channel-form";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { formatIndianNumber } from "@/lib/utils";
 
+
+// Quick Create Dialog Component
+function QuickCreateDialog({
+  isOpen,
+  onOpenChange
+}: {
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
+  const [, setLocation] = useLocation();
+  const { toast } = useToast();
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const [selectedTemplateSlug, setSelectedTemplateSlug] = useState<string | null>(null);
+
+  const categoriesQuery = useQuery<TemplateCategory[]>({
+    queryKey: ["/api/template-categories"],
+    enabled: isOpen,
+  });
+
+  const templatesQuery = useQuery<Template[]>({
+    queryKey: ["/api/templates"],
+    enabled: isOpen,
+  });
+
+  // Filter templates by selected category
+  const filteredTemplates = templatesQuery.data?.filter(
+    template => selectedCategoryId === null || template.categoryId === selectedCategoryId
+  ) || [];
+
+  // Auto-select first category when data loads
+  useEffect(() => {
+    if (categoriesQuery.data && categoriesQuery.data.length > 0 && !selectedCategoryId) {
+      setSelectedCategoryId(categoriesQuery.data[0].id);
+    }
+  }, [categoriesQuery.data, selectedCategoryId]);
+
+  // Reset template selection when category changes
+  useEffect(() => {
+    if (filteredTemplates.length > 0) {
+      setSelectedTemplateSlug(filteredTemplates[0].slug);
+    } else {
+      setSelectedTemplateSlug(null);
+    }
+  }, [selectedCategoryId, filteredTemplates.length]);
+
+  const handleProceed = () => {
+    if (selectedTemplateSlug) {
+      setLocation(`/channels/new?template=${selectedTemplateSlug}`);
+      onOpenChange(false);
+    }
+  };
+
+  const isLoading = categoriesQuery.isLoading || templatesQuery.isLoading;
+  const hasError = categoriesQuery.isError || templatesQuery.isError;
+
+  return (
+    <Dialog open={isOpen} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md" data-testid="dialog-quick-create">
+        <DialogHeader>
+          <DialogTitle>Create New Landing Page</DialogTitle>
+          <DialogDescription>
+            Select a category and template to get started with your landing page.
+          </DialogDescription>
+        </DialogHeader>
+
+        {isLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="h-8 w-8 animate-spin text-gray-400" />
+          </div>
+        ) : hasError ? (
+          <div className="text-center py-8 text-red-600">
+            Failed to load templates. Please try again.
+          </div>
+        ) : (
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Category</label>
+              <Select
+                value={selectedCategoryId?.toString()}
+                onValueChange={(value) => setSelectedCategoryId(parseInt(value))}
+              >
+                <SelectTrigger data-testid="select-category">
+                  <SelectValue placeholder="Select a category" />
+                </SelectTrigger>
+                <SelectContent>
+                  {categoriesQuery.data?.map((category) => (
+                    <SelectItem key={category.id} value={category.id.toString()}>
+                      {category.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="space-y-2">
+              <label className="text-sm font-medium">Template</label>
+              <Select
+                value={selectedTemplateSlug || ""}
+                onValueChange={setSelectedTemplateSlug}
+                disabled={filteredTemplates.length === 0}
+              >
+                <SelectTrigger data-testid="select-template">
+                  <SelectValue placeholder={filteredTemplates.length === 0 ? "No templates available" : "Select a template"} />
+                </SelectTrigger>
+                <SelectContent>
+                  {filteredTemplates.map((template) => (
+                    <SelectItem key={template.id} value={template.slug}>
+                      {template.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {filteredTemplates.length === 0 && (
+                <p className="text-xs text-gray-500">
+                  No templates available for this category
+                </p>
+              )}
+            </div>
+
+            <div className="flex gap-2 pt-4">
+              <Button
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="flex-1"
+                data-testid="button-cancel-create"
+              >
+                Cancel
+              </Button>
+              <Button
+                onClick={handleProceed}
+                disabled={!selectedTemplateSlug}
+                className="flex-1 bg-blue-500 hover:bg-blue-600"
+                data-testid="button-proceed-create"
+              >
+                Proceed
+              </Button>
+            </div>
+          </div>
+        )}
+      </DialogContent>
+    </Dialog>
+  );
+}
 
 // Channel Info Dialog Component
 function ChannelInfoDialog({
@@ -511,16 +655,15 @@ export default function Dashboard() {
                   <span className="sm:hidden">Templates</span>
                 </Button>
               </Link>
-              <Link href="/templates">
-                <Button
-                  className="bg-blue-500 hover:bg-blue-600 text-white shadow-md flex-1 sm:flex-none"
-                  data-testid="button-create-new"
-                >
-                  <Plus className="h-4 w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Create New</span>
-                  <span className="sm:hidden">Create</span>
-                </Button>
-              </Link>
+              <Button
+                onClick={() => setIsCreateDialogOpen(true)}
+                className="bg-blue-500 hover:bg-blue-600 text-white shadow-md flex-1 sm:flex-none"
+                data-testid="button-create-new"
+              >
+                <Plus className="h-4 w-4 sm:mr-2" />
+                <span className="hidden sm:inline">Create New</span>
+                <span className="sm:hidden">Create</span>
+              </Button>
             </div>
           </div>
         </div>
@@ -535,12 +678,13 @@ export default function Dashboard() {
                 <p className="text-gray-600 mb-6">
                   Create your first landing page to start converting Telegram channel visitors into subscribers.
                 </p>
-                <Link href="/templates">
-                  <Button className="bg-blue-500 hover:bg-blue-600 text-white shadow-md">
-                    <Plus className="h-4 w-4 mr-2" />
-                    Create Your First Landing Page
-                  </Button>
-                </Link>
+                <Button 
+                  onClick={() => setIsCreateDialogOpen(true)}
+                  className="bg-blue-500 hover:bg-blue-600 text-white shadow-md"
+                >
+                  <Plus className="h-4 w-4 mr-2" />
+                  Create Your First Landing Page
+                </Button>
               </div>
             </div>
           ) : (
@@ -607,7 +751,7 @@ export default function Dashboard() {
           )}
       </div>
 
-      <CreateChannelDialog
+      <QuickCreateDialog
         isOpen={isCreateDialogOpen}
         onOpenChange={setIsCreateDialogOpen}
       />
