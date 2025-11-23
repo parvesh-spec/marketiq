@@ -6,11 +6,17 @@ A specialized web application for creating and managing high-conversion landing 
 
 ## Recent Changes (November 2024)
 
+### Template-Based Architecture Migration (Nov 23, 2024)
+- **JSONB Template Data:** Migrated all 388 channels to flexible JSONB `template_data` column containing profile, tracking, and whatsapp blocks
+- **Template Linking System:** Added `template_id` and `template_category_id` foreign keys to channels table for proper template-based organization
+- **Template Destinations:** Templates now have `destination` column (telegram/whatsapp/form) to define target platform
+- **Backend JSONB Merge Helper:** Storage layer automatically merges JSONB data with legacy columns for backward compatibility
+- **Zero Data Loss Migration:** 3-phase migration strategy (add columns → backfill → cleanup) ensures all existing channels continue working
+- **Form Configuration Ready:** Templates table has `default_template_data` JSONB for defining dynamic form fields (future implementation)
+
 ### Template System Refactoring
 - **Reduced Templates:** Streamlined from 6 templates to 2 core templates (default, whatsapp) for better maintainability
-- **JSONB Template Data:** Added `template_data` JSONB column to channels table for flexible, custom template configurations
 - **Future-Ready Architecture:** System now supports easy addition of finance-specific or custom templates without schema changes
-- **Data Migration:** Migrated 52 existing channels from legacy templates (modern, minimal, professional, dark) to default template
 - **Robust Validation:** Multi-layer validation (frontend runtime check + backend schema validation) ensures only valid templates are used
 - **Defensive Fallback:** System gracefully handles null/undefined/empty/invalid template values by defaulting to 'default' template
 
