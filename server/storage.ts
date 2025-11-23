@@ -243,7 +243,7 @@ export class DatabaseStorage implements IStorage {
         }
       };
 
-      // Create channel data with both legacy columns and JSONB
+      // Create channel data with both legacy columns and JSONB (maintain backward compatibility)
       const channelData = {
         name: String(insertChannel.name || '').trim(),
         subscribers: Number(insertChannel.subscribers),
@@ -254,6 +254,9 @@ export class DatabaseStorage implements IStorage {
         uuid: uuid,
         custom_pixel_id: insertChannel.custom_pixel_id ? String(insertChannel.custom_pixel_id).trim() : null,
         custom_access_token: insertChannel.custom_access_token ? String(insertChannel.custom_access_token).trim() : null,
+        custom_gtm_id: insertChannel.custom_gtm_id ? String(insertChannel.custom_gtm_id).trim() : null,
+        whatsapp_number: insertChannel.whatsapp_number ? String(insertChannel.whatsapp_number).trim() : null,
+        whatsapp_message: insertChannel.whatsapp_message ? String(insertChannel.whatsapp_message).trim() : null,
         deleted: false,
         nickname: insertChannel.nickname ? String(insertChannel.nickname).trim() : null,
         template: insertChannel.template,
@@ -314,10 +317,29 @@ export class DatabaseStorage implements IStorage {
     }
 
     // Build updated JSONB template_data by merging with existing
+    // If template_data is null, seed from legacy columns first
     const existingTemplateData = (existingChannel.template_data || {}) as any;
+    const baseProfileData = existingTemplateData.profile || {
+      name: existingChannel.name,
+      nickname: existingChannel.nickname,
+      logo: existingChannel.logo,
+      inviteLink: existingChannel.invite_link,
+      description: existingChannel.description,
+      subscribers: existingChannel.subscribers,
+    };
+    const baseTrackingData = existingTemplateData.tracking || {
+      customPixelId: existingChannel.custom_pixel_id,
+      customAccessToken: existingChannel.custom_access_token,
+      customGtmId: existingChannel.custom_gtm_id,
+    };
+    const baseWhatsappData = existingTemplateData.whatsapp || {
+      number: existingChannel.whatsapp_number,
+      message: existingChannel.whatsapp_message,
+    };
+
     const updatedTemplateData = {
       profile: {
-        ...(existingTemplateData.profile || {}),
+        ...baseProfileData,
         ...(channel.name !== undefined && { name: String(channel.name).trim() }),
         ...(channel.nickname !== undefined && { nickname: channel.nickname ? String(channel.nickname).trim() : null }),
         ...(logoUrl !== existingChannel.logo && { logo: logoUrl }),
@@ -326,19 +348,24 @@ export class DatabaseStorage implements IStorage {
         ...(channel.subscribers !== undefined && { subscribers: Number(channel.subscribers) }),
       },
       tracking: {
-        ...(existingTemplateData.tracking || {}),
+        ...baseTrackingData,
         ...(channel.custom_pixel_id !== undefined && { customPixelId: channel.custom_pixel_id ? String(channel.custom_pixel_id).trim() : null }),
         ...(channel.custom_access_token !== undefined && { customAccessToken: channel.custom_access_token ? String(channel.custom_access_token).trim() : null }),
         ...(channel.custom_gtm_id !== undefined && { customGtmId: channel.custom_gtm_id ? String(channel.custom_gtm_id).trim() : null }),
       },
       whatsapp: {
-        ...(existingTemplateData.whatsapp || {}),
+        ...baseWhatsappData,
         ...(channel.whatsapp_number !== undefined && { number: channel.whatsapp_number ? String(channel.whatsapp_number).trim() : null }),
         ...(channel.whatsapp_message !== undefined && { message: channel.whatsapp_message ? String(channel.whatsapp_message).trim() : null }),
       }
     };
 
     updateData.template_data = updatedTemplateData;
+    
+    // Also update legacy columns for backward compatibility
+    if (channel.custom_gtm_id !== undefined) updateData.custom_gtm_id = channel.custom_gtm_id;
+    if (channel.whatsapp_number !== undefined) updateData.whatsapp_number = channel.whatsapp_number;
+    if (channel.whatsapp_message !== undefined) updateData.whatsapp_message = channel.whatsapp_message;
 
     const [updatedChannel] = await db
       .update(channels)
