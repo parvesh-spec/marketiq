@@ -57,6 +57,37 @@ export class DatabaseStorage implements IStorage {
     });
   }
 
+  // Helper function to merge JSONB data into Channel object
+  private mergeChannelData(channel: Channel): Channel {
+    if (!channel.template_data) {
+      return channel;
+    }
+
+    const templateData = channel.template_data as any;
+
+    // Merge profile data (with fallback to existing columns)
+    if (templateData.profile) {
+      return {
+        ...channel,
+        name: templateData.profile.name || channel.name,
+        nickname: templateData.profile.nickname || channel.nickname,
+        logo: templateData.profile.logo || channel.logo,
+        invite_link: templateData.profile.inviteLink || channel.invite_link,
+        description: templateData.profile.description || channel.description,
+        subscribers: templateData.profile.subscribers || channel.subscribers,
+        // Merge tracking data
+        custom_pixel_id: templateData.tracking?.customPixelId || channel.custom_pixel_id,
+        custom_access_token: templateData.tracking?.customAccessToken || channel.custom_access_token,
+        custom_gtm_id: templateData.tracking?.customGtmId || channel.custom_gtm_id,
+        // Merge whatsapp data
+        whatsapp_number: templateData.whatsapp?.number || channel.whatsapp_number,
+        whatsapp_message: templateData.whatsapp?.message || channel.whatsapp_message,
+      };
+    }
+
+    return channel;
+  }
+
   // Helper function to upload image to Cloudinary
   private async uploadImage(file: Express.Multer.File, uuid: string): Promise<string> {
     try {
@@ -285,7 +316,8 @@ export class DatabaseStorage implements IStorage {
       template: channel?.template,
     });
 
-    return channel;
+    // Merge JSONB data with channel
+    return channel ? this.mergeChannelData(channel) : undefined;
   }
 
   async getUserChannels(userId: number): Promise<Channel[]> {
@@ -311,7 +343,8 @@ export class DatabaseStorage implements IStorage {
       });
     }
 
-    return userChannels;
+    // Merge JSONB data for all channels
+    return userChannels.map(channel => this.mergeChannelData(channel));
   }
 
   async deleteChannel(channelId: number): Promise<void> {
