@@ -1,4 +1,4 @@
-import { users, channels, pixelSettings, contactSubmissions, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings, type InsertContactSubmission, type ContactSubmission } from "@shared/schema";
+import { users, channels, pixelSettings, contactSubmissions, templateCategories, templates, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings, type InsertContactSubmission, type ContactSubmission, type TemplateCategory, type Template } from "@shared/schema";
 import type { PixelSettings } from "../types"; // Define this if not already defined
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -40,6 +40,9 @@ export interface IStorage {
   deleteChannel(channelId: number): Promise<void>;
 
   createContactSubmission(submission: InsertContactSubmission): Promise<ContactSubmission>;
+
+  getTemplateCategories(): Promise<TemplateCategory[]>;
+  getTemplates(categoryId?: number): Promise<Template[]>;
 
   sessionStore: session.Store;
 }
@@ -365,6 +368,32 @@ export class DatabaseStorage implements IStorage {
       .values(submission)
       .returning();
     return newSubmission;
+  }
+
+  async getTemplateCategories(): Promise<TemplateCategory[]> {
+    const categories = await db
+      .select()
+      .from(templateCategories)
+      .orderBy(templateCategories.sortOrder);
+    return categories;
+  }
+
+  async getTemplates(categoryId?: number): Promise<Template[]> {
+    if (categoryId) {
+      const templatesData = await db
+        .select()
+        .from(templates)
+        .where(and(eq(templates.categoryId, categoryId), eq(templates.isActive, true)))
+        .orderBy(templates.sortOrder);
+      return templatesData;
+    } else {
+      const templatesData = await db
+        .select()
+        .from(templates)
+        .where(eq(templates.isActive, true))
+        .orderBy(templates.sortOrder);
+      return templatesData;
+    }
   }
 
   async getUserByApiKey(apiKey: string): Promise<User | undefined> {
