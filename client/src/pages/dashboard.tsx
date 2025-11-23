@@ -511,15 +511,16 @@ export default function Dashboard() {
                   <span className="sm:hidden">Templates</span>
                 </Button>
               </Link>
-              <Button
-                onClick={() => setIsCreateDialogOpen(true)}
-                className="bg-blue-500 hover:bg-blue-600 text-white shadow-md flex-1 sm:flex-none"
-                data-testid="button-create-quick"
-              >
-                <Plus className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Quick Create</span>
-                <span className="sm:hidden">Create</span>
-              </Button>
+              <Link href="/templates">
+                <Button
+                  className="bg-blue-500 hover:bg-blue-600 text-white shadow-md flex-1 sm:flex-none"
+                  data-testid="button-create-new"
+                >
+                  <Plus className="h-4 w-4 sm:mr-2" />
+                  <span className="hidden sm:inline">Create New</span>
+                  <span className="sm:hidden">Create</span>
+                </Button>
+              </Link>
             </div>
           </div>
         </div>
@@ -534,13 +535,12 @@ export default function Dashboard() {
                 <p className="text-gray-600 mb-6">
                   Create your first landing page to start converting Telegram channel visitors into subscribers.
                 </p>
-                <Button
-                  onClick={() => setIsCreateDialogOpen(true)}
-                  className="bg-blue-500 hover:bg-blue-600 text-white shadow-md"
-                >
-                  <Plus className="h-4 w-4 mr-2" />
-                  Create Your First Landing Page
-                </Button>
+                <Link href="/templates">
+                  <Button className="bg-blue-500 hover:bg-blue-600 text-white shadow-md">
+                    <Plus className="h-4 w-4 mr-2" />
+                    Create Your First Landing Page
+                  </Button>
+                </Link>
               </div>
             </div>
           ) : (
