@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button";
-import { LayoutDashboard, LogOut, Menu, X, Settings } from "lucide-react";
+import { LayoutDashboard, LogOut, Menu, X, Settings, Layout } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Link, useLocation } from "wouter";
 
@@ -57,6 +57,17 @@ export function DashboardSidebar({ isOpen, onToggle }: DashboardSidebarProps) {
             >
               <LayoutDashboard className="h-5 w-5 mr-3" />
               Landing Pages
+            </Button>
+          </Link>
+
+          <Link href="/templates" onClick={() => onToggle()}>
+            <Button
+              variant={location === "/templates" ? "default" : "ghost"}
+              className={`w-full justify-start ${location === "/templates" ? "bg-gradient-to-r from-blue-600 to-purple-600 text-white" : "text-gray-700 hover:bg-gray-100"}`}
+              data-testid="sidebar-templates"
+            >
+              <Layout className="h-5 w-5 mr-3" />
+              Templates
             </Button>
           </Link>
           

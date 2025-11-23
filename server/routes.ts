@@ -245,6 +245,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Template category and template routes
+  app.get("/api/template-categories", async (req, res) => {
+    try {
+      const categories = await storage.getTemplateCategories();
+      res.json(categories);
+    } catch (error) {
+      console.error('Get template categories error:', error);
+      res.status(500).json({ error: String(error) });
+    }
+  });
+
+  app.get("/api/templates", async (req, res) => {
+    try {
+      const categoryId = req.query.categoryId ? parseInt(req.query.categoryId as string) : undefined;
+      const templates = await storage.getTemplates(categoryId);
+      res.json(templates);
+    } catch (error) {
+      console.error('Get templates error:', error);
+      res.status(500).json({ error: String(error) });
+    }
+  });
+
   app.get("/api/channels", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const channels = await storage.getUserChannels(req.user.id);

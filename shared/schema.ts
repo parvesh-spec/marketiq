@@ -61,6 +61,30 @@ export const contactSubmissions = pgTable("contact_submissions", {
   createdAt: timestamp("created_at").defaultNow()
 });
 
+export const templateCategories = pgTable("template_categories", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  icon: text("icon"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
+export const templates = pgTable("templates", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  categoryId: integer("category_id").notNull(),
+  thumbnail: text("thumbnail"),
+  defaultTemplateData: jsonb("default_template_data"),
+  features: text("features").array(),
+  isActive: boolean("is_active").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
 // Create base schema from database table and extend with validations
 export const insertChannelSchema = createInsertSchema(channels, {
   name: z.string().min(1, "Name is required"),
@@ -124,6 +148,33 @@ export const insertContactSubmissionSchema = z.object({
 // Update channel schema (partial version of insert schema for PATCH requests)
 export const updateChannelSchema = insertChannelSchema.partial();
 
+// Template category and template schemas
+export const insertTemplateCategorySchema = createInsertSchema(templateCategories, {
+  slug: z.string().min(1, "Slug is required"),
+  name: z.string().min(1, "Name is required"),
+  description: z.string().optional(),
+  icon: z.string().optional(),
+  sortOrder: z.coerce.number().default(0)
+}).omit({
+  id: true,
+  createdAt: true
+});
+
+export const insertTemplateSchema = createInsertSchema(templates, {
+  slug: z.string().min(1, "Slug is required"),
+  name: z.string().min(1, "Name is required"),
+  description: z.string().optional(),
+  categoryId: z.coerce.number().min(1, "Category is required"),
+  thumbnail: z.string().optional(),
+  defaultTemplateData: z.any().optional(),
+  features: z.array(z.string()).optional(),
+  isActive: z.boolean().default(true),
+  sortOrder: z.coerce.number().default(0)
+}).omit({
+  id: true,
+  createdAt: true
+});
+
 // Export types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type LoginUser = z.infer<typeof loginUserSchema>;
@@ -135,3 +186,7 @@ export type UpdateChannel = z.infer<typeof updateChannelSchema>;
 export type Channel = typeof channels.$inferSelect;
 export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
 export type ContactSubmission = typeof contactSubmissions.$inferSelect;
+export type TemplateCategory = typeof templateCategories.$inferSelect;
+export type Template = typeof templates.$inferSelect;
+export type InsertTemplateCategory = z.infer<typeof insertTemplateCategorySchema>;
+export type InsertTemplate = z.infer<typeof insertTemplateSchema>;
