@@ -2,7 +2,17 @@
 
 ## Overview
 
-A specialized web application for creating and managing high-conversion landing pages for Telegram channels with advanced tracking capabilities. The platform enables users to create customizable landing pages with multiple templates, **3-level tracking system** (Facebook Pixel + Google Tag Manager), and WhatsApp contact options. Built as a multi-tenant system with role-based access control supporting admin and employee roles.
+A specialized web application for creating and managing high-conversion landing pages for Telegram channels with advanced tracking capabilities. The platform enables users to create customizable landing pages with **flexible template system** supporting default and WhatsApp templates, **3-level tracking system** (Facebook Pixel + Google Tag Manager), and WhatsApp contact options. Built as a multi-tenant system with role-based access control supporting admin and employee roles.
+
+## Recent Changes (November 2024)
+
+### Template System Refactoring
+- **Reduced Templates:** Streamlined from 6 templates to 2 core templates (default, whatsapp) for better maintainability
+- **JSONB Template Data:** Added `template_data` JSONB column to channels table for flexible, custom template configurations
+- **Future-Ready Architecture:** System now supports easy addition of finance-specific or custom templates without schema changes
+- **Data Migration:** Migrated 52 existing channels from legacy templates (modern, minimal, professional, dark) to default template
+- **Robust Validation:** Multi-layer validation (frontend runtime check + backend schema validation) ensures only valid templates are used
+- **Defensive Fallback:** System gracefully handles null/undefined/empty/invalid template values by defaulting to 'default' template
 
 **Key Features:**
 - 3-Level Tracking Architecture: Environment/Company → User → Channel-specific (all levels fire simultaneously)

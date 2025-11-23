@@ -121,6 +121,9 @@ export const insertContactSubmissionSchema = z.object({
   message: z.string().min(1, "Message is required")
 });
 
+// Update channel schema (partial version of insert schema for PATCH requests)
+export const updateChannelSchema = insertChannelSchema.partial();
+
 // Export types
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type LoginUser = z.infer<typeof loginUserSchema>;
@@ -128,6 +131,7 @@ export type User = typeof users.$inferSelect;
 export type InsertPixelSettings = z.infer<typeof insertPixelSettingsSchema>;
 export type UpdateUserSettings = z.infer<typeof updateUserSettingsSchema>;
 export type InsertChannel = z.infer<typeof insertChannelSchema>;
+export type UpdateChannel = z.infer<typeof updateChannelSchema>;
 export type Channel = typeof channels.$inferSelect;
 export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
 export type ContactSubmission = typeof contactSubmissions.$inferSelect;
