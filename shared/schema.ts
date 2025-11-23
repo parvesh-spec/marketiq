@@ -46,12 +46,13 @@ export const channels = pgTable("channels", {
   custom_gtm_id: text("custom_gtm_id"),
   deleted: boolean("deleted").notNull().default(false),
   template: text("template").notNull(), // Legacy - will be removed after migration
-  destination: text("destination").notNull().default("telegram"), // Legacy - derive from template later
+  destination: text("destination").notNull().default("telegram"), // Legacy - will be removed after migration
   whatsapp_number: text("whatsapp_number"),
   whatsapp_message: text("whatsapp_message"),
   template_data: jsonb("template_data"),
   template_id: integer("template_id"), // FK to templates - nullable for backward compatibility
-  template_category_id: integer("template_category_id") // FK to template_categories - nullable for backward compatibility
+  template_category_id: integer("template_category_id"), // FK to template_categories - nullable for backward compatibility
+  destination_id: integer("destination_id") // FK to destinations - nullable for backward compatibility
 });
 
 export const contactSubmissions = pgTable("contact_submissions", {
@@ -74,13 +75,25 @@ export const templateCategories = pgTable("template_categories", {
   createdAt: timestamp("created_at").defaultNow()
 });
 
+export const destinations = pgTable("destinations", {
+  id: serial("id").primaryKey(),
+  slug: text("slug").notNull().unique(),
+  name: text("name").notNull(),
+  description: text("description"),
+  icon: text("icon"),
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+  createdAt: timestamp("created_at").defaultNow()
+});
+
 export const templates = pgTable("templates", {
   id: serial("id").primaryKey(),
   slug: text("slug").notNull().unique(),
   name: text("name").notNull(),
   description: text("description"),
   categoryId: integer("category_id").notNull(),
-  destination: text("destination").notNull().default("telegram"), // telegram/whatsapp/form
+  destination: text("destination").notNull().default("telegram"), // Legacy - will be removed after migration
+  destinationId: integer("destination_id"), // FK to destinations - nullable during migration
   thumbnail: text("thumbnail"),
   defaultTemplateData: jsonb("default_template_data"), // Form field config: { formFields: [{ key, label, type, required }] }
   features: text("features").array(),
@@ -105,7 +118,8 @@ export const insertChannelSchema = createInsertSchema(channels, {
   whatsapp_message: z.string().optional(),
   template_data: z.any().optional(),
   template_id: z.coerce.number().optional(),
-  template_category_id: z.coerce.number().optional()
+  template_category_id: z.coerce.number().optional(),
+  destination_id: z.coerce.number().optional()
 }).omit({
   id: true,
   uuid: true,
@@ -155,6 +169,19 @@ export const insertContactSubmissionSchema = z.object({
 // Update channel schema (partial version of insert schema for PATCH requests)
 export const updateChannelSchema = insertChannelSchema.partial();
 
+// Destinations schema
+export const insertDestinationSchema = createInsertSchema(destinations, {
+  slug: z.string().min(1, "Slug is required"),
+  name: z.string().min(1, "Name is required"),
+  description: z.string().optional(),
+  icon: z.string().optional(),
+  sortOrder: z.coerce.number().default(0),
+  isActive: z.boolean().default(true)
+}).omit({
+  id: true,
+  createdAt: true
+});
+
 // Template category and template schemas
 export const insertTemplateCategorySchema = createInsertSchema(templateCategories, {
   slug: z.string().min(1, "Slug is required"),
@@ -173,6 +200,7 @@ export const insertTemplateSchema = createInsertSchema(templates, {
   description: z.string().optional(),
   categoryId: z.coerce.number().min(1, "Category is required"),
   destination: z.enum(["telegram", "whatsapp", "form"]),
+  destinationId: z.coerce.number().optional(),
   thumbnail: z.string().optional(),
   defaultTemplateData: z.any().optional(),
   features: z.array(z.string()).optional(),
@@ -194,8 +222,10 @@ export type UpdateChannel = z.infer<typeof updateChannelSchema>;
 export type Channel = typeof channels.$inferSelect;
 export type InsertContactSubmission = z.infer<typeof insertContactSubmissionSchema>;
 export type ContactSubmission = typeof contactSubmissions.$inferSelect;
+export type Destination = typeof destinations.$inferSelect;
 export type TemplateCategory = typeof templateCategories.$inferSelect;
 export type Template = typeof templates.$inferSelect;
+export type InsertDestination = z.infer<typeof insertDestinationSchema>;
 export type InsertTemplateCategory = z.infer<typeof insertTemplateCategorySchema>;
 export type InsertTemplate = z.infer<typeof insertTemplateSchema>;
 
