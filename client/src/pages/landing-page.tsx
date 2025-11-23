@@ -6,10 +6,6 @@ import { useEffect, useCallback } from "react";
 import { initFacebookPixel, trackContact, trackSubscribe } from "@/lib/facebook-pixel";
 import { initGTM, gtmTrackPageView, gtmTrackContact } from "@/lib/gtm";
 import { DefaultTemplate } from "@/templates/DefaultTemplate";
-import { ModernTemplate } from "@/templates/ModernTemplate";
-import { MinimalTemplate } from "@/templates/MinimalTemplate";
-import { DarkTemplate } from "@/templates/DarkTemplate";
-import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
 import { WhatsAppTemplate } from "@/templates/WhatsAppTemplate";
 import { TemplateName } from "@/templates/types";
 
@@ -24,10 +20,6 @@ interface TrackingSettings {
 
 const templates: Record<TemplateName, React.ComponentType<any>> = {
   default: DefaultTemplate,
-  modern: ModernTemplate,
-  minimal: MinimalTemplate,
-  professional: ProfessionalTemplate,
-  dark: DarkTemplate,
   whatsapp: WhatsAppTemplate
 };
 
@@ -261,7 +253,8 @@ export default function ChannelPage() {
   const templateName = (channelQuery.data.template || 'default') as TemplateName;
   console.log('Selected template component:', templateName);
 
-  const TemplateComponent = templates[templateName] || templates.default;
+  // Fallback to default template if the selected template is not available
+  const TemplateComponent = templates[templateName as keyof typeof templates] || templates.default;
 
   // Create agency info object if data is available
   const agencyInfo = agencyInfoQuery.data ? {

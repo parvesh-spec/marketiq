@@ -1,4 +1,4 @@
-import { pgTable, text, serial, integer, timestamp, boolean } from "drizzle-orm/pg-core";
+import { pgTable, text, serial, integer, timestamp, boolean, jsonb } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { TEMPLATE_TYPES } from "./templates";
@@ -47,7 +47,8 @@ export const channels = pgTable("channels", {
   deleted: boolean("deleted").notNull().default(false),
   template: text("template").notNull(),
   whatsapp_number: text("whatsapp_number"),
-  whatsapp_message: text("whatsapp_message")
+  whatsapp_message: text("whatsapp_message"),
+  template_data: jsonb("template_data")
 });
 
 export const contactSubmissions = pgTable("contact_submissions", {
@@ -72,7 +73,8 @@ export const insertChannelSchema = createInsertSchema(channels, {
   custom_gtm_id: z.string().optional(),
   template: z.enum(TEMPLATE_TYPES),
   whatsapp_number: z.string().optional(),
-  whatsapp_message: z.string().optional()
+  whatsapp_message: z.string().optional(),
+  template_data: z.any().optional()
 }).omit({
   id: true,
   uuid: true,

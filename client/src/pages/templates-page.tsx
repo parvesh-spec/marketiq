@@ -4,10 +4,6 @@ import { Button } from "@/components/ui/button";
 import { Loader2, ArrowLeft } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import { DefaultTemplate } from "@/templates/DefaultTemplate";
-import { ModernTemplate } from "@/templates/ModernTemplate";
-import { MinimalTemplate } from "@/templates/MinimalTemplate";
-import { ProfessionalTemplate } from "@/templates/ProfessionalTemplate";
-import { DarkTemplate } from "@/templates/DarkTemplate";
 import { WhatsAppTemplate } from "@/templates/WhatsAppTemplate";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { ChannelForm } from "@/components/channel-form";
@@ -32,20 +28,18 @@ const PREVIEW_CHANNEL: Channel = {
   created_at: new Date(),
   custom_pixel_id: null,
   custom_access_token: null,
+  custom_gtm_id: null,
   deleted: false,
   template: "default",
   whatsapp_number: "+91 9876543210",
-  whatsapp_message: "Hello, I'm interested in your services"
+  whatsapp_message: "Hello, I'm interested in your services",
+  template_data: null
 };
 
-export type TemplateType = "default" | "modern" | "minimal" | "professional" | "dark" | "whatsapp";
+export type TemplateType = "default" | "whatsapp";
 
 const TEMPLATE_COMPONENTS: Record<TemplateType, React.ComponentType<LandingPageTemplateProps>> = {
   default: DefaultTemplate,
-  modern: ModernTemplate,
-  minimal: MinimalTemplate,
-  professional: ProfessionalTemplate,
-  dark: DarkTemplate,
   whatsapp: WhatsAppTemplate
 };
 
@@ -54,10 +48,6 @@ export default function TemplatesPage() {
   const { toast } = useToast();
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState<TemplateType | null>(null);
-
-  const templatesQuery = useQuery({
-    queryKey: ["/api/templates"],
-  });
 
   const createChannelMutation = useMutation({
     mutationFn: async (formData: FormData) => {
@@ -110,14 +100,6 @@ export default function TemplatesPage() {
     setSelectedTemplate(templateId);
     setIsCreateDialogOpen(true);
   };
-
-  if (templatesQuery.isLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <Loader2 className="h-8 w-8 animate-spin text-border" />
-      </div>
-    );
-  }
 
   return (
     <div>
