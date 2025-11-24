@@ -568,6 +568,7 @@ export default function ChannelEditPage() {
                     url: "/",
                     footerPrefix: "Powered By",
                   }}
+                  isPreview={true}
                 />
               </div>
             ) : (
@@ -595,6 +596,7 @@ export default function ChannelEditPage() {
                         url: "/",
                         footerPrefix: "Powered By",
                       }}
+                      isPreview={true}
                     />
                   </div>
                 </div>

@@ -7,6 +7,7 @@ export function DefaultTemplate({
   channel,
   onTelegramClick,
   agencyInfo,
+  isPreview = false,
 }: LandingPageTemplateProps) {
   return (
     <div className="min-h-screen bg-[#f8f9fa] font-sans">
@@ -68,6 +69,7 @@ export function DefaultTemplate({
       <AgencyBrandingButton 
         agencyName={agencyInfo?.name}
         agencyUrl={agencyInfo?.url}
+        isPreview={isPreview}
       />
     </div>
   );

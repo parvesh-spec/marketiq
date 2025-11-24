@@ -8,6 +8,7 @@ export interface LandingPageTemplateProps {
     url: string;
     footerPrefix?: string;
   };
+  isPreview?: boolean;
 }
 
 // Define available templates
