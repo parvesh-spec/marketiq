@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/dialog";
 import { useAuth } from "@/hooks/use-auth";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import { type Channel, type TemplateCategory, type Template } from "@shared/schema";
+import { type Channel, type TemplateCategory, type Template, type Destination } from "@shared/schema";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Loader2,
@@ -43,11 +43,11 @@ function QuickCreateDialog({
 }) {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const [selectedDestinationId, setSelectedDestinationId] = useState<number | null>(null);
   const [selectedTemplateSlug, setSelectedTemplateSlug] = useState<string | null>(null);
 
-  const categoriesQuery = useQuery<TemplateCategory[]>({
-    queryKey: ["/api/template-categories"],
+  const destinationsQuery = useQuery<Destination[]>({
+    queryKey: ["/api/destinations"],
     enabled: isOpen,
   });
 
@@ -56,26 +56,26 @@ function QuickCreateDialog({
     enabled: isOpen,
   });
 
-  // Filter templates by selected category
+  // Filter templates by selected destination
   const filteredTemplates = templatesQuery.data?.filter(
-    template => selectedCategoryId === null || template.categoryId === selectedCategoryId
+    template => selectedDestinationId === null || template.destinationId === selectedDestinationId
   ) || [];
 
-  // Auto-select first category when data loads
+  // Auto-select first destination when data loads
   useEffect(() => {
-    if (categoriesQuery.data && categoriesQuery.data.length > 0 && !selectedCategoryId) {
-      setSelectedCategoryId(categoriesQuery.data[0].id);
+    if (destinationsQuery.data && destinationsQuery.data.length > 0 && !selectedDestinationId) {
+      setSelectedDestinationId(destinationsQuery.data[0].id);
     }
-  }, [categoriesQuery.data, selectedCategoryId]);
+  }, [destinationsQuery.data, selectedDestinationId]);
 
-  // Reset template selection when category changes
+  // Reset template selection when destination changes
   useEffect(() => {
     if (filteredTemplates.length > 0) {
       setSelectedTemplateSlug(filteredTemplates[0].slug);
     } else {
       setSelectedTemplateSlug(null);
     }
-  }, [selectedCategoryId, filteredTemplates.length]);
+  }, [selectedDestinationId, filteredTemplates.length]);
 
   const handleProceed = () => {
     if (selectedTemplateSlug) {
@@ -84,8 +84,8 @@ function QuickCreateDialog({
     }
   };
 
-  const isLoading = categoriesQuery.isLoading || templatesQuery.isLoading;
-  const hasError = categoriesQuery.isError || templatesQuery.isError;
+  const isLoading = destinationsQuery.isLoading || templatesQuery.isLoading;
+  const hasError = destinationsQuery.isError || templatesQuery.isError;
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -93,7 +93,7 @@ function QuickCreateDialog({
         <DialogHeader>
           <DialogTitle>Create New Landing Page</DialogTitle>
           <DialogDescription>
-            Select a category and template to get started with your landing page.
+            Select a destination and template to get started with your landing page.
           </DialogDescription>
         </DialogHeader>
 
@@ -108,18 +108,18 @@ function QuickCreateDialog({
         ) : (
           <div className="space-y-4">
             <div className="space-y-2">
-              <label className="text-sm font-medium">Category</label>
+              <label className="text-sm font-medium">Destination</label>
               <Select
-                value={selectedCategoryId?.toString()}
-                onValueChange={(value) => setSelectedCategoryId(parseInt(value))}
+                value={selectedDestinationId?.toString()}
+                onValueChange={(value) => setSelectedDestinationId(parseInt(value))}
               >
-                <SelectTrigger data-testid="select-category">
-                  <SelectValue placeholder="Select a category" />
+                <SelectTrigger data-testid="select-destination">
+                  <SelectValue placeholder="Select a destination" />
                 </SelectTrigger>
                 <SelectContent>
-                  {categoriesQuery.data?.map((category) => (
-                    <SelectItem key={category.id} value={category.id.toString()}>
-                      {category.name}
+                  {destinationsQuery.data?.map((destination) => (
+                    <SelectItem key={destination.id} value={destination.id.toString()}>
+                      {destination.name}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -146,7 +146,7 @@ function QuickCreateDialog({
               </Select>
               {filteredTemplates.length === 0 && (
                 <p className="text-xs text-gray-500">
-                  No templates available for this category
+                  No templates available for this destination
                 </p>
               )}
             </div>

@@ -267,6 +267,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.get("/api/destinations", async (req, res) => {
+    try {
+      const destinations = await storage.getDestinations();
+      res.json(destinations);
+    } catch (error) {
+      console.error('Get destinations error:', error);
+      res.status(500).json({ error: String(error) });
+    }
+  });
+
   app.get("/api/channels", async (req, res) => {
     if (!req.isAuthenticated()) return res.sendStatus(401);
     const channels = await storage.getUserChannels(req.user.id);
