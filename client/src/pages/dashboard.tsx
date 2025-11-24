@@ -61,12 +61,17 @@ function QuickCreateDialog({
     template => selectedDestinationId === null || template.destinationId === selectedDestinationId
   ) || [];
 
-  // Auto-select first destination when data loads
+  // Get destinations that have at least one template
+  const destinationsWithTemplates = destinationsQuery.data?.filter(destination =>
+    templatesQuery.data?.some(template => template.destinationId === destination.id)
+  ) || [];
+
+  // Auto-select first destination that has templates
   useEffect(() => {
-    if (destinationsQuery.data && destinationsQuery.data.length > 0 && !selectedDestinationId) {
-      setSelectedDestinationId(destinationsQuery.data[0].id);
+    if (destinationsWithTemplates.length > 0 && !selectedDestinationId) {
+      setSelectedDestinationId(destinationsWithTemplates[0].id);
     }
-  }, [destinationsQuery.data, selectedDestinationId]);
+  }, [destinationsWithTemplates.length, selectedDestinationId]);
 
   // Reset template selection when destination changes
   useEffect(() => {
@@ -117,7 +122,7 @@ function QuickCreateDialog({
                   <SelectValue placeholder="Select a destination" />
                 </SelectTrigger>
                 <SelectContent>
-                  {destinationsQuery.data?.map((destination) => (
+                  {destinationsWithTemplates.map((destination) => (
                     <SelectItem key={destination.id} value={destination.id.toString()}>
                       {destination.name}
                     </SelectItem>
@@ -567,9 +572,19 @@ export default function Dashboard() {
   const [selectedChannel, setSelectedChannel] = useState<Channel | null>(null);
   const [isInfoDialogOpen, setIsInfoDialogOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedDestinationId, setSelectedDestinationId] = useState<string>("all");
+  const [selectedTemplateSlug, setSelectedTemplateSlug] = useState<string>("all");
 
   const channelsQuery = useQuery<Channel[]>({
     queryKey: ["/api/channels"],
+  });
+
+  const destinationsQuery = useQuery<Destination[]>({
+    queryKey: ["/api/destinations"],
+  });
+
+  const templatesQuery = useQuery<Template[]>({
+    queryKey: ["/api/templates"],
   });
 
   const deleteChannelMutation = useMutation({
@@ -610,10 +625,18 @@ export default function Dashboard() {
     },
   });
 
-  // Filter channels based on search query
-  const filteredChannels = channelsQuery.data?.filter(channel =>
-    channel.name.toLowerCase().includes(searchQuery.toLowerCase())
+  // Get templates that have at least one channel
+  const templatesWithChannels = templatesQuery.data?.filter(template =>
+    channelsQuery.data?.some(channel => channel.template === template.slug)
   ) || [];
+
+  // Filter channels based on search query, destination, and template
+  const filteredChannels = channelsQuery.data?.filter(channel => {
+    const matchesSearch = channel.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const matchesDestination = selectedDestinationId === "all" || channel.destination_id === parseInt(selectedDestinationId);
+    const matchesTemplate = selectedTemplateSlug === "all" || channel.template === selectedTemplateSlug;
+    return matchesSearch && matchesDestination && matchesTemplate;
+  }) || [];
 
   if (isLoading) {
     return (
@@ -632,8 +655,8 @@ export default function Dashboard() {
             <p className="text-sm sm:text-base text-gray-600">Manage your Telegram channel landing pages</p>
           </div>
           
-          <div className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
+          <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
+            <div className="relative w-full sm:w-64">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-500" />
               <Input
                 type="text"
@@ -643,28 +666,44 @@ export default function Dashboard() {
                 className="pl-9 bg-white border-gray-200 focus-visible:ring-blue-500"
               />
             </div>
-            <div className="flex gap-2">
-              <Link href="/templates">
-                <Button
-                  variant="outline"
-                  className="border-blue-500 text-blue-600 hover:bg-blue-50"
-                  data-testid="button-browse-templates"
-                >
-                  <Layout className="h-4 w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Browse Templates</span>
-                  <span className="sm:hidden">Templates</span>
-                </Button>
-              </Link>
-              <Button
-                onClick={() => setIsCreateDialogOpen(true)}
-                className="bg-blue-500 hover:bg-blue-600 text-white shadow-md flex-1 sm:flex-none"
-                data-testid="button-create-new"
-              >
-                <Plus className="h-4 w-4 sm:mr-2" />
-                <span className="hidden sm:inline">Create New</span>
-                <span className="sm:hidden">Create</span>
-              </Button>
-            </div>
+            
+            <Select value={selectedDestinationId} onValueChange={setSelectedDestinationId}>
+              <SelectTrigger className="w-full sm:w-40 bg-white" data-testid="select-destination-filter">
+                <SelectValue placeholder="Destination" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Destinations</SelectItem>
+                {destinationsQuery.data?.map((destination) => (
+                  <SelectItem key={destination.id} value={destination.id.toString()}>
+                    {destination.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+
+            <Select value={selectedTemplateSlug} onValueChange={setSelectedTemplateSlug}>
+              <SelectTrigger className="w-full sm:w-40 bg-white" data-testid="select-template-filter">
+                <SelectValue placeholder="Template" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Templates</SelectItem>
+                {templatesWithChannels.map((template) => (
+                  <SelectItem key={template.id} value={template.slug}>
+                    {template.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            
+            <Button
+              onClick={() => setIsCreateDialogOpen(true)}
+              className="bg-blue-500 hover:bg-blue-600 text-white shadow-md"
+              data-testid="button-create-new"
+            >
+              <Plus className="h-4 w-4 sm:mr-2" />
+              <span className="hidden sm:inline">Create New</span>
+              <span className="sm:hidden">Create</span>
+            </Button>
           </div>
         </div>
 
