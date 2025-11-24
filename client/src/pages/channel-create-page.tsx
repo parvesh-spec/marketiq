@@ -71,9 +71,9 @@ export default function ChannelCreatePage() {
     resolver: zodResolver(insertChannelSchema),
     defaultValues: {
       name: "",
-      nickname: "",
-      subscribers: 1000,
-      invite_link: "",
+      nickname: destinationSlug === "whatsapp" ? "" : "",
+      subscribers: 1000, // Default for both destinations (DB column is NOT NULL)
+      invite_link: destinationSlug === "whatsapp" ? "N/A" : "", // Placeholder for WhatsApp (DB column is NOT NULL)
       description: "",
       template: (templateSlug === "default" || templateSlug === "whatsapp") ? templateSlug : "default",
       destination: destinationSlug,
@@ -88,12 +88,12 @@ export default function ChannelCreatePage() {
   const previewChannel = useMemo<Channel>(() => ({
     id: 0,
     uuid: "preview",
-    name: watchedValues.name || "Your Channel Name",
-    nickname: watchedValues.nickname || "channel_name",
+    name: watchedValues.name || "Your Business Name",
+    nickname: watchedValues.nickname || "business-name",
     subscribers: watchedValues.subscribers || 1000,
     logo: logoPreview || "https://via.placeholder.com/150",
     invite_link: watchedValues.invite_link || "#preview",
-    description: watchedValues.description || "Your channel description will appear here. Tell your audience what makes your channel special.",
+    description: watchedValues.description || "Your business description will appear here. Tell your audience what makes your business special.",
     created_at: new Date(),
     user_id: 0,
     custom_pixel_id: null,
@@ -159,10 +159,17 @@ export default function ChannelCreatePage() {
     if (!logoFile) {
       toast({
         title: "Logo required",
-        description: "Please upload a channel logo",
+        description: "Please upload a business logo",
         variant: "destructive",
       });
       return;
+    }
+
+    // Ensure WhatsApp destinations have safe defaults for hidden fields (DB columns are NOT NULL)
+    if (data.destination === "whatsapp") {
+      if (!data.subscribers) data.subscribers = 1000;
+      if (!data.invite_link) data.invite_link = "N/A";
+      if (!data.nickname) data.nickname = "";
     }
 
     createChannelMutation.mutate(data);
