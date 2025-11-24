@@ -263,7 +263,8 @@ export class DatabaseStorage implements IStorage {
         template: insertChannel.template,
         template_data: templateData as any,
         destination: insertChannel.destination || 'telegram',
-        template_category_id: insertChannel.template_category_id,
+        destination_id: insertChannel.destination_id, // FK to destinations table
+        template_category_id: insertChannel.template_category_id || 1, // Default to Stock Market (id=1)
         template_id: insertChannel.template_id,
       };
 
