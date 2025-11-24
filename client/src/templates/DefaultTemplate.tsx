@@ -1,6 +1,7 @@
 import { LandingPageTemplateProps } from "./types";
 import { formatIndianNumber } from "@/lib/utils";
 import { Link } from "wouter";
+import { AgencyBrandingButton } from "@/components/AgencyBrandingButton";
 
 export function DefaultTemplate({
   channel,
@@ -61,20 +62,13 @@ export function DefaultTemplate({
             away.
           </p>
         </div>
-
-        <div className="mt-4 mb-3 text-center">
-          <span className="text-gray-600 text-base">{agencyInfo?.footerPrefix || "Contact for Ads"} </span>
-          <a
-            href="/contact"
-            className="text-[#0088cc] hover:text-[#006699] font-semibold text-base underline"
-            rel="noopener noreferrer"
-            onClick={onTelegramClick}
-            data-agency="true"
-          >
-            {agencyInfo?.name || "MarketIQ"}
-          </a>
-        </div>
       </div>
+      
+      {/* Floating Branding Button */}
+      <AgencyBrandingButton 
+        agencyName={agencyInfo?.name}
+        agencyUrl={agencyInfo?.url}
+      />
     </div>
   );
 }
