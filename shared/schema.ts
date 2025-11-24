@@ -104,10 +104,10 @@ export const templates = pgTable("templates", {
 
 // Create base schema from database table and extend with validations
 export const insertChannelSchema = createInsertSchema(channels, {
-  name: z.string().min(1, "Name is required"),
+  name: z.string().min(1, "Business name is required"),
   nickname: z.string().optional(),
-  subscribers: z.coerce.number().min(0),
-  invite_link: z.string().min(1, "Invite link is required"),
+  subscribers: z.coerce.number().optional(),
+  invite_link: z.string().optional(),
   description: z.string().optional(),
   custom_pixel_id: z.string().optional(),
   custom_access_token: z.string().optional(),
@@ -127,6 +127,27 @@ export const insertChannelSchema = createInsertSchema(channels, {
   created_at: true,
   user_id: true,
   deleted: true
+}).superRefine((data, ctx) => {
+  // Telegram destination requires subscribers and invite_link
+  if (data.destination === "telegram") {
+    if (!data.subscribers || data.subscribers < 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Subscribers count is required for Telegram",
+        path: ["subscribers"]
+      });
+    }
+    if (!data.invite_link || data.invite_link.trim().length === 0) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Invite link is required for Telegram",
+        path: ["invite_link"]
+      });
+    }
+  }
+  
+  // WhatsApp destination doesn't require nickname, subscribers, or invite_link
+  // But name and logo are always required (handled by base schema)
 });
 
 export const insertUserSchema = z.object({
