@@ -250,10 +250,10 @@ export default function ChannelCreatePage() {
                       name="name"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Channel Name *</FormLabel>
+                          <FormLabel>Business Name *</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="Amazing Telegram Channel"
+                              placeholder="My Awesome Business"
                               {...field}
                               data-testid="input-channel-name"
                             />
@@ -268,10 +268,10 @@ export default function ChannelCreatePage() {
                       name="nickname"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>Channel Username</FormLabel>
+                          <FormLabel>Landing Page Nickname</FormLabel>
                           <FormControl>
                             <Input
-                              placeholder="@channelname"
+                              placeholder="my-business"
                               {...field}
                               data-testid="input-channel-nickname"
                             />
@@ -282,7 +282,7 @@ export default function ChannelCreatePage() {
                     />
 
                     <div>
-                      <FormLabel htmlFor="logo-input">Channel Logo *</FormLabel>
+                      <FormLabel htmlFor="logo-input">Business Logo *</FormLabel>
                       <Input
                         id="logo-input"
                         type="file"
