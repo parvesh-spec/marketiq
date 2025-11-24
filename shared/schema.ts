@@ -103,7 +103,7 @@ export const templates = pgTable("templates", {
 });
 
 // Create base schema from database table and extend with validations
-export const insertChannelSchema = createInsertSchema(channels, {
+const baseChannelSchema = createInsertSchema(channels, {
   name: z.string().min(1, "Business name is required"),
   nickname: z.string().optional(),
   subscribers: z.coerce.number().optional(),
@@ -127,7 +127,9 @@ export const insertChannelSchema = createInsertSchema(channels, {
   created_at: true,
   user_id: true,
   deleted: true
-}).superRefine((data, ctx) => {
+});
+
+export const insertChannelSchema = baseChannelSchema.superRefine((data, ctx) => {
   // Telegram destination requires subscribers and invite_link
   if (data.destination === "telegram") {
     if (!data.subscribers || data.subscribers < 0) {
@@ -187,8 +189,8 @@ export const insertContactSubmissionSchema = z.object({
   message: z.string().min(1, "Message is required")
 });
 
-// Update channel schema (partial version of insert schema for PATCH requests)
-export const updateChannelSchema = insertChannelSchema.partial();
+// Update channel schema (partial version of base schema for PATCH requests)
+export const updateChannelSchema = baseChannelSchema.partial();
 
 // Destinations schema
 export const insertDestinationSchema = createInsertSchema(destinations, {
