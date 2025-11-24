@@ -146,7 +146,11 @@ export default function TemplatesPage() {
                     <Button
                       size="sm"
                       className="bg-blue-600 hover:bg-blue-700"
-                      onClick={() => setLocation(`/channels/new?template=${template.slug}`)}
+                      onClick={() => {
+                        const destination = destinations.find(d => d.id === template.destinationId);
+                        const destinationSlug = destination?.slug || 'telegram';
+                        setLocation(`/channels/new?template=${template.slug}&destination=${destinationSlug}`);
+                      }}
                       data-testid={`button-use-${template.slug}`}
                     >
                       Use Template

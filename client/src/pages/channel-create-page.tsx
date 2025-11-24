@@ -39,12 +39,31 @@ export default function ChannelCreatePage() {
   const [logoPreview, setLogoPreview] = useState<string>("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
   
-  // Get template from URL params (memoized to avoid hydration issues)
+  // Get template and destination from URL params (memoized to avoid hydration issues)
   const templateSlug = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     const slug = params.get("template") || "default";
     return (slug === "default" || slug === "whatsapp") ? slug : "default";
   }, []);
+
+  const destinationSlug = useMemo(() => {
+    const params = new URLSearchParams(window.location.search);
+    const dest = params.get("destination");
+    
+    // If destination is explicitly provided and valid, use it
+    if (dest && (dest === "telegram" || dest === "whatsapp" || dest === "form")) {
+      return dest;
+    }
+    
+    // Fallback: map template to destination for backwards compatibility
+    // This ensures WhatsApp templates always create WhatsApp destinations
+    const templateToDestinationMap: Record<string, "telegram" | "whatsapp" | "form"> = {
+      "whatsapp": "whatsapp",
+      "default": "telegram",
+    };
+    
+    return templateToDestinationMap[templateSlug] || "telegram";
+  }, [templateSlug]);
 
   const form = useForm<InsertChannel>({
     resolver: zodResolver(insertChannelSchema),
@@ -55,7 +74,7 @@ export default function ChannelCreatePage() {
       invite_link: "",
       description: "",
       template: (templateSlug === "default" || templateSlug === "whatsapp") ? templateSlug : "default",
-      destination: "telegram",
+      destination: destinationSlug,
       whatsapp_number: "",
       whatsapp_message: "",
     },
@@ -80,10 +99,13 @@ export default function ChannelCreatePage() {
     custom_gtm_id: null,
     deleted: false,
     template: watchedValues.template || templateSlug,
-    destination: watchedValues.destination || "telegram",
+    destination: watchedValues.destination || destinationSlug,
     whatsapp_number: watchedValues.whatsapp_number || null,
     whatsapp_message: watchedValues.whatsapp_message || null,
     template_data: null,
+    template_id: null,
+    template_category_id: null,
+    destination_id: null,
   }), [watchedValues, logoPreview, templateSlug]);
 
   const createChannelMutation = useMutation({
@@ -223,57 +245,6 @@ export default function ChannelCreatePage() {
               <FormProvider {...form}>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-                    <FormField
-                      control={form.control}
-                      name="template"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Landing Page Template *</FormLabel>
-                          <Select
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger data-testid="select-template">
-                                <SelectValue placeholder="Select a template" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="default">Classic Template</SelectItem>
-                              <SelectItem value="whatsapp">WhatsApp Template</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
-                    <FormField
-                      control={form.control}
-                      name="destination"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Lead Destination *</FormLabel>
-                          <Select
-                            onValueChange={field.onChange}
-                            defaultValue={field.value}
-                          >
-                            <FormControl>
-                              <SelectTrigger data-testid="select-destination">
-                                <SelectValue placeholder="Select destination" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                              <SelectItem value="telegram">Telegram Channel</SelectItem>
-                              <SelectItem value="whatsapp">WhatsApp Contact</SelectItem>
-                              <SelectItem value="form">Form Submission</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
-
                     <FormField
                       control={form.control}
                       name="name"

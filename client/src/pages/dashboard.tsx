@@ -83,8 +83,11 @@ function QuickCreateDialog({
   }, [selectedDestinationId, filteredTemplates.length]);
 
   const handleProceed = () => {
-    if (selectedTemplateSlug) {
-      setLocation(`/channels/new?template=${selectedTemplateSlug}`);
+    if (selectedTemplateSlug && selectedDestinationId) {
+      // Find destination slug for URL param
+      const destination = destinationsQuery.data?.find(d => d.id === selectedDestinationId);
+      const destinationSlug = destination?.slug || 'telegram';
+      setLocation(`/channels/new?template=${selectedTemplateSlug}&destination=${destinationSlug}`);
       onOpenChange(false);
     }
   };
