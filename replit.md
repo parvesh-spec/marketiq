@@ -6,6 +6,21 @@ A specialized web application for creating and managing high-conversion landing 
 
 ## Recent Changes (November 2024)
 
+### Destination-Aware Form Implementation (Nov 24, 2024)
+- **Business-Focused Terminology:** Updated all form labels from channel-centric to business-centric language:
+  - Channel Name → Business Name
+  - Channel Username → Landing Page Nickname
+  - Channel Logo → Business Logo
+- **Destination-Specific Field Rendering:** Form fields dynamically show/hide based on destination:
+  - Telegram: Shows Business Name, Landing Page Nickname, Logo, Subscribers, Invite Link, Description
+  - WhatsApp: Shows Business Name, Logo, Description, WhatsApp Number, WhatsApp Message (hides nickname, subscribers, invite link)
+- **Schema Validation Enhancement:** Added destination-aware validation using Zod superRefine:
+  - Telegram destination requires subscribers and invite_link
+  - WhatsApp destination makes them optional with safe defaults (subscribers: 1000, invite_link: "N/A")
+  - Prevents database NOT NULL constraint violations for WhatsApp channels
+- **Advanced Options Section:** Added collapsible Advanced Options for tracking settings (custom_pixel_id, custom_access_token, custom_gtm_id) visible for all destinations
+- **Backwards Compatibility:** Zero impact on existing 388 channels - database schema unchanged, only UI labels and validation logic updated
+
 ### Template-Based Architecture Migration (Nov 23, 2024)
 - **JSONB Template Data:** Migrated all 388 channels to flexible JSONB `template_data` column containing profile, tracking, and whatsapp blocks
 - **Template Linking System:** Added `template_id` and `template_category_id` foreign keys to channels table for proper template-based organization
