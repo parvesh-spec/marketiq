@@ -536,8 +536,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const channel = await storage.getChannel(updatedChannel.uuid);
       if (channel) {
         cache.del(`channel_${channel.uuid}`);
+        console.log(`✅ Cache cleared for channel UUID: ${channel.uuid}`);
       }
 
+      // Force browser to not use cached version
+      res.set('Cache-Control', 'no-cache, no-store, must-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      
       res.json(updatedChannel);
     } catch (error) {
       console.error('Error updating channel:', error);
