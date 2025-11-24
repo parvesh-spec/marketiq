@@ -7,6 +7,7 @@ export function WhatsAppTemplate({
   channel,
   onTelegramClick,
   agencyInfo,
+  isPreview = false,
 }: LandingPageTemplateProps) {
   // Format WhatsApp number for correct URL
   const formatWhatsAppNumber = (number: string | null | undefined): string => {
@@ -105,6 +106,7 @@ export function WhatsAppTemplate({
       <AgencyBrandingButton 
         agencyName={agencyInfo?.name}
         agencyUrl={agencyInfo?.url}
+        isPreview={isPreview}
       />
     </div>
   );
