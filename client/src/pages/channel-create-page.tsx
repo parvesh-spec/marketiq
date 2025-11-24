@@ -12,7 +12,8 @@ import { FormField, FormItem, FormLabel, FormControl, FormMessage, Form } from "
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Loader2, Smartphone, Monitor, ArrowLeft, Edit } from "lucide-react";
+import { Loader2, Smartphone, Monitor, ArrowLeft, Edit, ChevronDown } from "lucide-react";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { DefaultTemplate } from "@/templates/DefaultTemplate";
 import { WhatsAppTemplate } from "@/templates/WhatsAppTemplate";
 import { type Channel } from "@shared/schema";
@@ -38,6 +39,7 @@ export default function ChannelCreatePage() {
   const [showForm, setShowForm] = useState(true);
   const [logoPreview, setLogoPreview] = useState<string>("");
   const [logoFile, setLogoFile] = useState<File | null>(null);
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   
   // Get template and destination from URL params (memoized to avoid hydration issues)
   const templateSlug = useMemo(() => {
@@ -406,6 +408,86 @@ export default function ChannelCreatePage() {
                         />
                       </>
                     )}
+
+                    <Collapsible
+                      open={isAdvancedOpen}
+                      onOpenChange={setIsAdvancedOpen}
+                      className="space-y-4"
+                    >
+                      <CollapsibleTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          className="w-full flex items-center justify-between"
+                          data-testid="button-toggle-advanced"
+                        >
+                          <span>Advanced Options (Tracking Settings)</span>
+                          <ChevronDown
+                            className={`h-4 w-4 transition-transform ${
+                              isAdvancedOpen ? "rotate-180" : ""
+                            }`}
+                          />
+                        </Button>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="space-y-4 pt-4">
+                        <FormField
+                          control={form.control}
+                          name="custom_pixel_id"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Custom Facebook Pixel ID</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="123456789012345"
+                                  {...field}
+                                  value={field.value || ""}
+                                  data-testid="input-custom-pixel-id"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="custom_access_token"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Custom Pixel Access Token</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="EAAxxxxxxxxxxxxx"
+                                  {...field}
+                                  value={field.value || ""}
+                                  data-testid="input-custom-access-token"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+
+                        <FormField
+                          control={form.control}
+                          name="custom_gtm_id"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Custom Google Tag Manager ID</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="GTM-XXXXXX"
+                                  {...field}
+                                  value={field.value || ""}
+                                  data-testid="input-custom-gtm-id"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </CollapsibleContent>
+                    </Collapsible>
 
                     <Button
                       type="submit"
