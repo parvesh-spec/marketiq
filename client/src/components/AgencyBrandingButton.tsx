@@ -14,16 +14,21 @@ export function AgencyBrandingButton({
   return (
     <button
       onClick={handleClick}
-      className="fixed bottom-4 right-4 z-50 bg-white hover:bg-gray-50 shadow-lg hover:shadow-xl transition-all duration-200 rounded-lg border border-gray-200 p-3 flex flex-col items-center justify-center gap-0.5 min-w-[100px] group"
+      className="fixed bottom-4 right-4 z-50 bg-gradient-to-br from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 shadow-[0_8px_16px_rgba(0,0,0,0.2)] hover:shadow-[0_12px_24px_rgba(0,0,0,0.3)] transition-all duration-300 rounded-2xl p-4 flex flex-col items-center justify-center gap-1 min-w-[110px] group hover:scale-105 active:scale-95 cursor-pointer"
       data-testid="agency-branding-button"
       aria-label={`Powered by ${agencyName}`}
+      style={{
+        transform: 'translateZ(0)',
+        backfaceVisibility: 'hidden',
+      }}
     >
-      <span className="text-[10px] text-gray-500 font-medium uppercase tracking-wide">
+      <span className="text-[10px] text-white/90 font-semibold uppercase tracking-wider">
         Powered by
       </span>
-      <span className="text-sm font-bold text-blue-600 group-hover:text-blue-700">
+      <span className="text-base font-bold text-white drop-shadow-sm">
         {agencyName}
       </span>
+      <div className="absolute inset-0 rounded-2xl bg-white/10 group-hover:bg-white/20 transition-all duration-300"></div>
     </button>
   );
 }
