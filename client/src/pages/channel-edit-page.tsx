@@ -53,6 +53,8 @@ export default function ChannelEditPage() {
       return res.json();
     },
     enabled: !!channelUuid,
+    staleTime: 0, // Always fetch fresh data when edit page opens
+    gcTime: 0, // Don't cache data for edit page
   });
 
   const form = useForm<InsertChannel>({
@@ -100,7 +102,7 @@ export default function ChannelEditPage() {
       });
       setLogoPreview(channel.logo);
     }
-  }, [channelQuery.data, form]);
+  }, [channelQuery.data]);
 
   const watchedValues = form.watch();
   const destinationSlug = watchedValues.destination || "telegram";
