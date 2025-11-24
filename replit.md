@@ -6,6 +6,13 @@ A specialized web application for creating and managing high-conversion landing 
 
 ## Recent Changes (November 2024)
 
+### Edit Page Cache Fix (Nov 24, 2024)
+- **Cache Invalidation Issue Resolved:** Fixed browser and server caching preventing fresh data display on edit and landing pages
+- **Server-Side Fix:** GET `/api/channels/:uuid` endpoint now uses `no-cache` headers and skips server-side cache for individual channels
+- **Client-Side Fix:** Edit page fetch uses `cache: "no-store"` to force browser to bypass HTTP cache
+- **Landing Page Optimization:** Set `staleTime: 0` and `refetchOnMount: true` to always fetch latest data
+- **Result:** Edit form and landing pages now instantly reflect updated channel data after save
+
 ### Destination-Aware Form Implementation (Nov 24, 2024)
 - **Business-Focused Terminology:** Updated all form labels from channel-centric to business-centric language:
   - Channel Name → Business Name
