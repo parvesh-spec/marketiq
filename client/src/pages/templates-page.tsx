@@ -1,25 +1,27 @@
 import { useQuery } from "@tanstack/react-query";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Loader2, Eye, CheckCircle } from "lucide-react";
+import { Loader2, CheckCircle } from "lucide-react";
 import { useLocation } from "wouter";
-import { type TemplateCategory, type Template } from "@shared/schema";
+import { type Template, type Destination } from "@shared/schema";
 import { Badge } from "@/components/ui/badge";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useState } from "react";
 
 export default function TemplatesPage() {
   const [, setLocation] = useLocation();
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const [selectedDestinationId, setSelectedDestinationId] = useState<string>("all");
+  const [selectedTemplateSlug, setSelectedTemplateSlug] = useState<string>("all");
 
-  const categoriesQuery = useQuery<TemplateCategory[]>({
-    queryKey: ["/api/template-categories"],
+  const destinationsQuery = useQuery<Destination[]>({
+    queryKey: ["/api/destinations"],
   });
 
   const templatesQuery = useQuery<Template[]>({
     queryKey: ["/api/templates"],
   });
 
-  if (categoriesQuery.isLoading || templatesQuery.isLoading) {
+  if (destinationsQuery.isLoading || templatesQuery.isLoading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
@@ -27,17 +29,25 @@ export default function TemplatesPage() {
     );
   }
 
-  const categories = categoriesQuery.data || [];
+  const destinations = destinationsQuery.data || [];
   const allTemplates = templatesQuery.data || [];
 
-  // Filter templates by selected category (null = show all)
-  const filteredTemplates = selectedCategoryId === null 
-    ? allTemplates 
-    : allTemplates.filter(t => t.categoryId === selectedCategoryId);
+  // Get destinations that have at least one template
+  const destinationsWithTemplates = destinations.filter(destination =>
+    allTemplates.some(template => template.destinationId === destination.id)
+  );
 
-  // Get category name by ID
-  const getCategoryName = (categoryId: number) => {
-    return categories.find(c => c.id === categoryId)?.name || "Unknown";
+  // Filter templates by destination and template slug
+  const filteredTemplates = allTemplates.filter(template => {
+    const matchesDestination = selectedDestinationId === "all" || template.destinationId === parseInt(selectedDestinationId);
+    const matchesTemplate = selectedTemplateSlug === "all" || template.slug === selectedTemplateSlug;
+    return matchesDestination && matchesTemplate;
+  });
+
+  // Get destination name by ID
+  const getDestinationName = (destinationId: number | null) => {
+    if (!destinationId) return "Unknown";
+    return destinations.find(d => d.id === destinationId)?.name || "Unknown";
   };
 
   return (
@@ -51,30 +61,38 @@ export default function TemplatesPage() {
         </p>
       </div>
 
-      {/* Category Filters */}
-      <div className="flex items-center gap-2 flex-wrap">
-        <Button
-          variant={selectedCategoryId === null ? "default" : "outline"}
-          onClick={() => setSelectedCategoryId(null)}
-          className={selectedCategoryId === null ? "bg-blue-600 hover:bg-blue-700" : ""}
-          data-testid="filter-all-templates"
-        >
-          All Templates
-        </Button>
-        {categories.map((category) => (
-          <Button
-            key={category.id}
-            variant={selectedCategoryId === category.id ? "default" : "outline"}
-            onClick={() => setSelectedCategoryId(category.id)}
-            className={selectedCategoryId === category.id ? "bg-blue-600 hover:bg-blue-700" : ""}
-            data-testid={`filter-category-${category.slug}`}
-          >
-            {category.name}
-          </Button>
-        ))}
+      {/* Filters */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Select value={selectedDestinationId} onValueChange={setSelectedDestinationId}>
+          <SelectTrigger className="w-[180px] bg-white" data-testid="select-destination-filter">
+            <SelectValue placeholder="Destination" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Destinations</SelectItem>
+            {destinationsWithTemplates.map((destination) => (
+              <SelectItem key={destination.id} value={destination.id.toString()}>
+                {destination.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+
+        <Select value={selectedTemplateSlug} onValueChange={setSelectedTemplateSlug}>
+          <SelectTrigger className="w-[180px] bg-white" data-testid="select-template-filter">
+            <SelectValue placeholder="Template" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">All Templates</SelectItem>
+            {allTemplates.map((template) => (
+              <SelectItem key={template.id} value={template.slug}>
+                {template.name}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      {/* Templates Table/List */}
+      {/* Templates Table */}
       <Card>
         <div className="divide-y">
           {filteredTemplates.length === 0 ? (
@@ -88,16 +106,13 @@ export default function TemplatesPage() {
                 className="p-6 hover:bg-gray-50 transition-colors"
                 data-testid={`template-row-${template.slug}`}
               >
-                <div className="flex items-center justify-between gap-6">
-                  {/* Template Info */}
-                  <div className="flex-1 space-y-2">
+                <div className="grid grid-cols-12 gap-4 items-center">
+                  {/* Template Name - 4 columns */}
+                  <div className="col-span-4">
                     <div className="flex items-center gap-3">
                       <h3 className="text-lg font-semibold text-gray-900">
                         {template.name}
                       </h3>
-                      <Badge variant="outline" className="text-xs">
-                        {getCategoryName(template.categoryId)}
-                      </Badge>
                       {template.isActive && (
                         <Badge className="bg-green-100 text-green-700 text-xs">
                           <CheckCircle className="h-3 w-3 mr-1" />
@@ -105,11 +120,15 @@ export default function TemplatesPage() {
                         </Badge>
                       )}
                     </div>
+                  </div>
+
+                  {/* Description - 5 columns */}
+                  <div className="col-span-5">
                     {template.description && (
                       <p className="text-sm text-gray-600">{template.description}</p>
                     )}
                     {template.features && template.features.length > 0 && (
-                      <div className="flex flex-wrap gap-2">
+                      <div className="flex flex-wrap gap-2 mt-2">
                         {template.features.slice(0, 3).map((feature, idx) => (
                           <span
                             key={idx}
@@ -122,17 +141,8 @@ export default function TemplatesPage() {
                     )}
                   </div>
 
-                  {/* Actions */}
-                  <div className="flex items-center gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => window.open(`/channels/new?template=${template.slug}`, '_blank')}
-                      data-testid={`button-preview-${template.slug}`}
-                    >
-                      <Eye className="h-4 w-4 mr-2" />
-                      Preview
-                    </Button>
+                  {/* Actions - 3 columns */}
+                  <div className="col-span-3 flex justify-end">
                     <Button
                       size="sm"
                       className="bg-blue-600 hover:bg-blue-700"
