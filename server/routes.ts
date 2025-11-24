@@ -221,7 +221,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         description: req.body.description || undefined,
         custom_pixel_id: req.body.custom_pixel_id || undefined,
         custom_access_token: req.body.custom_access_token || undefined,
-        template: req.body.template
+        custom_gtm_id: req.body.custom_gtm_id || undefined,
+        template: req.body.template,
+        destination: req.body.destination
       };
       
       // Parse and validate channel data
