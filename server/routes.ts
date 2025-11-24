@@ -285,35 +285,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/channels/:uuid", async (req, res) => {
     const cacheKey = `channel_${req.params.uuid}`;
-    const cachedChannel = cache.get(cacheKey);
-
-    // Generate ETag based on channel data
-    const generateETag = (channel: any) => {
-      return `"${channel.id}-${channel.updatedAt || Date.now()}"`;
-    };
-
-    if (cachedChannel) {
-      const etag = generateETag(cachedChannel);
-      res.set('ETag', etag);
-
-      // Check if client cache is still valid
-      if (req.headers['if-none-match'] === etag) {
-        return res.status(304).end();
-      }
-
-      res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
-      return res.json(cachedChannel);
-    }
-
+    
+    // Always fetch fresh data from database (don't use server cache for individual channels)
     const channel = await storage.getChannel(req.params.uuid);
     if (!channel) return res.sendStatus(404);
 
-    // Cache for 5 minutes
-    cache.set(cacheKey, channel);
-
-    const etag = generateETag(channel);
-    res.set('ETag', etag);
-    res.set('Cache-Control', 'public, max-age=300, stale-while-revalidate=600');
+    // Disable browser caching to ensure fresh data on edit/landing pages
+    res.set('Cache-Control', 'no-cache, must-revalidate');
+    res.set('Pragma', 'no-cache');
+    res.set('Expires', '0');
+    
     res.json(channel);
   });
 
