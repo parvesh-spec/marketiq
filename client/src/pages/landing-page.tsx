@@ -28,8 +28,10 @@ export default function ChannelPage() {
   const { uuid } = useParams();
   const channelQuery = useQuery<Channel>({
     queryKey: [`/api/channels/${uuid}`],
-    staleTime: 300000, // 5 minutes
-    gcTime: 3600000, // 1 hour
+    staleTime: 0, // Always fetch fresh data for landing page
+    gcTime: 60000, // 1 minute cache
+    refetchOnWindowFocus: true, // Refetch when window gets focus
+    refetchOnMount: true, // Always refetch on component mount
   });
 
   // Fetch agency settings for the channel owner
@@ -45,8 +47,10 @@ export default function ChannelPage() {
   // Fetch 3-level tracking settings
   const trackingSettingsQuery = useQuery<TrackingSettings>({
     queryKey: [`/api/channels/${uuid}/tracking-settings`],
-    staleTime: 300000, // 5 minutes
-    gcTime: 3600000, // 1 hour
+    staleTime: 0, // Always fetch fresh data
+    gcTime: 60000, // 1 minute cache
+    refetchOnWindowFocus: true, // Refetch when window gets focus
+    refetchOnMount: true, // Always refetch on component mount
     enabled: !!uuid,
   });
 
