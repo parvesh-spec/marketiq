@@ -1,4 +1,4 @@
-import { users, channels, pixelSettings, contactSubmissions, templateCategories, templates, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings, type InsertContactSubmission, type ContactSubmission, type TemplateCategory, type Template } from "@shared/schema";
+import { users, channels, pixelSettings, contactSubmissions, templateCategories, templates, destinations, type User, type InsertUser, type Channel, type InsertChannel, type InsertPixelSettings, type InsertContactSubmission, type ContactSubmission, type TemplateCategory, type Template, type Destination } from "@shared/schema";
 import type { PixelSettings } from "../types"; // Define this if not already defined
 import { db } from "./db";
 import { eq, and } from "drizzle-orm";
@@ -43,6 +43,7 @@ export interface IStorage {
 
   getTemplateCategories(): Promise<TemplateCategory[]>;
   getTemplates(categoryId?: number): Promise<Template[]>;
+  getDestinations(): Promise<Destination[]>;
 
   sessionStore: session.Store;
 }
@@ -507,6 +508,15 @@ export class DatabaseStorage implements IStorage {
         .orderBy(templates.sortOrder);
       return templatesData;
     }
+  }
+
+  async getDestinations(): Promise<Destination[]> {
+    const destinationsData = await db
+      .select()
+      .from(destinations)
+      .where(eq(destinations.isActive, true))
+      .orderBy(destinations.sortOrder);
+    return destinationsData;
   }
 
   async getUserByApiKey(apiKey: string): Promise<User | undefined> {
