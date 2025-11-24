@@ -263,23 +263,25 @@ export default function ChannelCreatePage() {
                       )}
                     />
 
-                    <FormField
-                      control={form.control}
-                      name="nickname"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Landing Page Nickname</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="my-business"
-                              {...field}
-                              data-testid="input-channel-nickname"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                    {destinationSlug === "telegram" && (
+                      <FormField
+                        control={form.control}
+                        name="nickname"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Landing Page Nickname</FormLabel>
+                            <FormControl>
+                              <Input
+                                placeholder="my-business"
+                                {...field}
+                                data-testid="input-channel-nickname"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    )}
 
                     <div>
                       <FormLabel htmlFor="logo-input">Business Logo *</FormLabel>
@@ -302,43 +304,47 @@ export default function ChannelCreatePage() {
                       )}
                     </div>
 
-                    <FormField
-                      control={form.control}
-                      name="subscribers"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Subscribers Count *</FormLabel>
-                          <FormControl>
-                            <Input
-                              type="number"
-                              placeholder="10000"
-                              {...field}
-                              onChange={(e) => field.onChange(parseInt(e.target.value))}
-                              data-testid="input-channel-subscribers"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                    {destinationSlug === "telegram" && (
+                      <>
+                        <FormField
+                          control={form.control}
+                          name="subscribers"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Subscribers Count *</FormLabel>
+                              <FormControl>
+                                <Input
+                                  type="number"
+                                  placeholder="10000"
+                                  {...field}
+                                  onChange={(e) => field.onChange(parseInt(e.target.value))}
+                                  data-testid="input-channel-subscribers"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
 
-                    <FormField
-                      control={form.control}
-                      name="invite_link"
-                      render={({ field }) => (
-                        <FormItem>
-                          <FormLabel>Invite Link *</FormLabel>
-                          <FormControl>
-                            <Input
-                              placeholder="https://t.me/joinchat/xxxxx"
-                              {...field}
-                              data-testid="input-channel-invite-link"
-                            />
-                          </FormControl>
-                          <FormMessage />
-                        </FormItem>
-                      )}
-                    />
+                        <FormField
+                          control={form.control}
+                          name="invite_link"
+                          render={({ field }) => (
+                            <FormItem>
+                              <FormLabel>Invite Link *</FormLabel>
+                              <FormControl>
+                                <Input
+                                  placeholder="https://t.me/joinchat/xxxxx"
+                                  {...field}
+                                  data-testid="input-channel-invite-link"
+                                />
+                              </FormControl>
+                              <FormMessage />
+                            </FormItem>
+                          )}
+                        />
+                      </>
+                    )}
 
                     <FormField
                       control={form.control}
@@ -359,7 +365,7 @@ export default function ChannelCreatePage() {
                       )}
                     />
 
-                    {isWhatsAppTemplate && (
+                    {destinationSlug === "whatsapp" && (
                       <>
                         <FormField
                           control={form.control}
