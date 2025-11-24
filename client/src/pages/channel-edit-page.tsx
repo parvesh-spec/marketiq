@@ -46,15 +46,12 @@ export default function ChannelEditPage() {
     queryKey: ["/api/channels", channelUuid],
     queryFn: async () => {
       if (!channelUuid) throw new Error("Channel UUID is required");
-      console.log('🔄 Fetching channel data for UUID:', channelUuid);
       const res = await fetch(`/api/channels/${channelUuid}`, {
         credentials: "include",
         cache: "no-store", // Force browser to not use cache
       });
       if (!res.ok) throw new Error("Failed to fetch channel");
-      const data = await res.json();
-      console.log('✅ Received channel data:', { name: data.name, id: data.id });
-      return data;
+      return res.json();
     },
     enabled: !!channelUuid,
     staleTime: 0, // Always fetch fresh data when edit page opens
@@ -85,8 +82,6 @@ export default function ChannelEditPage() {
   useEffect(() => {
     if (channelQuery.data) {
       const channel = channelQuery.data;
-      console.log('📝 Resetting form with channel data:', { name: channel.name, id: channel.id });
-      
       const templateValue = (channel.template === "default" || channel.template === "whatsapp") 
         ? channel.template 
         : "default" as const;
@@ -109,7 +104,6 @@ export default function ChannelEditPage() {
         custom_gtm_id: channel.custom_gtm_id || "",
       });
       setLogoPreview(channel.logo);
-      console.log('✅ Form reset complete');
     }
   }, [channelQuery.data]);
 
