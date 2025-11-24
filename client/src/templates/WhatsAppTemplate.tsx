@@ -1,6 +1,7 @@
 import { LandingPageTemplateProps } from "./types";
 import { formatIndianNumber } from "@/lib/utils";
 import { Link } from "wouter";
+import { AgencyBrandingButton } from "@/components/AgencyBrandingButton";
 
 export function WhatsAppTemplate({
   channel,
@@ -98,21 +99,13 @@ export function WhatsAppTemplate({
             </div>
           </div>
         </div>
-
-        {/* Footer */}
-        <div className="mt-6 mb-4 text-center">
-          <span className="text-gray-600 text-lg">{agencyInfo?.footerPrefix || "Contact for Ads"} </span>
-          <a
-            href="/contact"
-            className="text-[#0088cc] hover:text-[#006699] font-semibold text-lg underline"
-            rel="noopener noreferrer"
-            onClick={onTelegramClick}
-            data-agency="true"
-          >
-            {agencyInfo?.name || "MarketIQ"}
-          </a>
-        </div>
       </div>
+      
+      {/* Floating Branding Button */}
+      <AgencyBrandingButton 
+        agencyName={agencyInfo?.name}
+        agencyUrl={agencyInfo?.url}
+      />
     </div>
   );
 }
