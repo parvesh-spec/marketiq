@@ -220,7 +220,7 @@ export default function ServicesPage() {
                       ))}
                     </div>
                     
-                    <Link href="/contact">
+                    <Link href="/contact" data-testid={`link-service-contact-${index}`}>
                       <Button className={`bg-gradient-to-r ${service.color} hover:opacity-90`} data-testid={`button-service-${index}`}>
                         Get Started
                         <ArrowRight className="ml-2 h-4 w-4" />
@@ -386,7 +386,7 @@ export default function ServicesPage() {
                 Let's discuss your project and create a custom solution that fits your needs perfectly.
               </p>
               <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                <Link href="/contact">
+                <Link href="/contact" data-testid="link-cta-contact">
                   <Button 
                     size="lg" 
                     className="bg-white text-purple-600 hover:bg-gray-100 text-lg px-10 py-6 rounded-xl shadow-lg"
