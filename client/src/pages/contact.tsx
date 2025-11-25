@@ -1,16 +1,26 @@
 import { Layout } from "@/components/layout";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { Mail, Phone, MessageSquare, MapPin, Send, Facebook, Globe, Bot, ArrowRight } from "lucide-react";
-import { SiWhatsapp, SiTelegram } from "react-icons/si";
+import { Mail, Phone, MessageSquare, MapPin, Send, TrendingUp, Users, Globe, Code, Search, Zap, ArrowRight, Building2, Clock } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 import { useState } from "react";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
 import { Link } from "wouter";
+import { motion } from "framer-motion";
+import { AnimatedBackground, FloatingShapes } from "@/components/animated-background";
 
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+
+  const services = [
+    { icon: TrendingUp, title: "Website Traffic", description: "Google & Meta Ads campaigns", color: "bg-blue-500" },
+    { icon: Users, title: "Lead Generation", description: "Targeted lead acquisition", color: "bg-purple-500" },
+    { icon: Globe, title: "Website Development", description: "Professional web solutions", color: "bg-orange-500" },
+    { icon: Code, title: "CRM & Automation", description: "Custom software solutions", color: "bg-green-500" },
+    { icon: Search, title: "SEO Services", description: "Organic growth strategy", color: "bg-yellow-500" },
+    { icon: Zap, title: "Tech Solutions", description: "Bots, APIs & integrations", color: "bg-indigo-500" },
+  ];
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -48,7 +58,6 @@ export default function ContactPage() {
         description: "We'll get back to you within 24 hours.",
       });
 
-      // Reset form
       form.reset();
     } catch (error) {
       console.error('Contact form catch error:', error);
@@ -64,255 +73,316 @@ export default function ContactPage() {
 
   return (
     <Layout>
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 via-purple-50 to-pink-50">
+      <div className="bg-white overflow-hidden">
         {/* Hero Section */}
-        <section className="py-20 px-4">
-          <div className="container mx-auto max-w-6xl">
-            <div className="text-center mb-16">
-              <h1 className="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+        <section className="relative py-20 px-4 overflow-hidden">
+          <div className="absolute inset-0 bg-gradient-to-br from-purple-900 via-blue-900 to-black" />
+          <FloatingShapes />
+          
+          <div className="container mx-auto max-w-6xl relative z-10">
+            <motion.div
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6 }}
+              className="text-center mb-12"
+            >
+              <span className="inline-block px-4 py-2 bg-white/10 backdrop-blur-sm text-purple-300 rounded-full text-sm font-semibold mb-6 border border-purple-500/30">
                 Get In Touch
+              </span>
+              <h1 className="text-5xl md:text-6xl font-bold text-white mb-6">
+                Let's Work{" "}
+                <span className="bg-gradient-to-r from-purple-400 via-blue-400 to-cyan-400 bg-clip-text text-transparent">
+                  Together
+                </span>
               </h1>
-              <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                Ready to scale your Telegram channel? Let's discuss how we can help you achieve your marketing goals.
+              <p className="text-xl text-gray-300 max-w-2xl mx-auto">
+                Ready to grow your business? Let's discuss how our marketing and technology solutions can help you achieve your goals.
               </p>
-            </div>
+            </motion.div>
+          </div>
+        </section>
 
-            {/* Services Section */}
-            <div className="mb-16">
-              <h2 className="text-3xl font-bold text-center mb-8">Our Services</h2>
-              <div className="grid md:grid-cols-2 gap-6 max-w-4xl mx-auto">
-                {/* Meta Ads */}
-                <Card className="border-2 border-blue-200 hover:shadow-xl transition-all hover:-translate-y-1">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <Facebook className="h-8 w-8 text-blue-600" />
-                    </div>
-                    <h3 className="text-lg font-bold mb-2">Meta Ads</h3>
-                    <p className="text-sm text-gray-600 mb-4">Facebook & Instagram advertising for SEBI channels</p>
-                    <Link href="/services/facebook-ads">
-                      <Button variant="outline" size="sm" className="w-full" data-testid="button-meta-ads">
-                        Learn More <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </Link>
+        {/* Services Section */}
+        <section className="py-16 px-4 bg-gradient-to-b from-gray-50 to-white">
+          <div className="container mx-auto max-w-6xl">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.5 }}
+              className="text-center mb-10"
+            >
+              <h2 className="text-3xl font-bold mb-4">Our Services</h2>
+              <p className="text-gray-600">Select the service you're interested in</p>
+            </motion.div>
+            
+            <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-4 mb-12">
+              {services.map((service, index) => (
+                <motion.div
+                  key={index}
+                  initial={{ opacity: 0, y: 20 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true }}
+                  transition={{ duration: 0.5, delay: index * 0.1 }}
+                >
+                  <Link href="/services" data-testid={`link-service-${index}`}>
+                    <Card className="h-full text-center hover:shadow-lg transition-all cursor-pointer border-2 border-transparent hover:border-purple-200 group">
+                      <CardContent className="p-4">
+                        <div className={`w-12 h-12 ${service.color} rounded-xl flex items-center justify-center mx-auto mb-3 group-hover:scale-110 transition-transform`}>
+                          <service.icon className="h-6 w-6 text-white" />
+                        </div>
+                        <h3 className="font-bold text-sm mb-1">{service.title}</h3>
+                        <p className="text-xs text-gray-500">{service.description}</p>
+                      </CardContent>
+                    </Card>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Contact Section */}
+        <section className="py-16 px-4 relative">
+          <AnimatedBackground />
+          <div className="container mx-auto max-w-6xl relative z-10">
+            <div className="grid lg:grid-cols-2 gap-12">
+              {/* Contact Info */}
+              <motion.div
+                initial={{ opacity: 0, x: -30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+              >
+                <h2 className="text-3xl font-bold mb-8">Contact Information</h2>
+                
+                <div className="space-y-6 mb-8">
+                  {/* Company Card */}
+                  <Card className="border-2 border-purple-100 bg-gradient-to-r from-purple-50 to-blue-50">
+                    <CardContent className="p-6">
+                      <div className="flex items-start gap-4">
+                        <div className="w-12 h-12 bg-purple-500 rounded-xl flex items-center justify-center flex-shrink-0">
+                          <Building2 className="h-6 w-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold text-lg mb-1">GLINETECH TECHNOLOGY PVT LTD</h3>
+                          <p className="text-sm text-gray-600">CIN: U62099HR2024PTC125308</p>
+                          <p className="text-sm text-gray-600 mt-2">
+                            454, SURYA VIHAR PART 2, Amarnagar (Faridabad),<br />
+                            Faridabad- 121003, Haryana, India
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Email */}
+                  <Card className="border-2 border-blue-100 hover:shadow-lg transition-all">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-blue-500 rounded-xl flex items-center justify-center">
+                          <Mail className="h-6 w-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold mb-1">Email Us</h3>
+                          <a 
+                            href="mailto:support@marketiq.click" 
+                            className="text-blue-600 hover:text-blue-700 font-medium"
+                            data-testid="link-email"
+                          >
+                            support@marketiq.click
+                          </a>
+                          <p className="text-sm text-gray-500">Quick response within 24 hours</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Phone */}
+                  <Card className="border-2 border-green-100 hover:shadow-lg transition-all">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-green-500 rounded-xl flex items-center justify-center">
+                          <Phone className="h-6 w-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold mb-1">Call Us</h3>
+                          <a 
+                            href="tel:+917056636354" 
+                            className="text-green-600 hover:text-green-700 font-medium"
+                            data-testid="link-phone"
+                          >
+                            +91 70566 36354
+                          </a>
+                          <p className="text-sm text-gray-500">Mon-Sat, 10AM - 8PM IST</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* WhatsApp */}
+                  <Card className="border-2 border-emerald-100 hover:shadow-lg transition-all">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-emerald-500 rounded-xl flex items-center justify-center">
+                          <SiWhatsapp className="h-6 w-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold mb-1">WhatsApp</h3>
+                          <a 
+                            href="https://wa.me/917056636354" 
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="text-emerald-600 hover:text-emerald-700 font-medium"
+                            data-testid="link-whatsapp"
+                          >
+                            +91 70566 36354
+                          </a>
+                          <p className="text-sm text-gray-500">Instant chat support</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+
+                  {/* Business Hours */}
+                  <Card className="border-2 border-orange-100">
+                    <CardContent className="p-6">
+                      <div className="flex items-center gap-4">
+                        <div className="w-12 h-12 bg-orange-500 rounded-xl flex items-center justify-center">
+                          <Clock className="h-6 w-6 text-white" />
+                        </div>
+                        <div>
+                          <h3 className="font-bold mb-1">Business Hours</h3>
+                          <p className="text-gray-700">Monday - Saturday: 10:00 AM - 8:00 PM IST</p>
+                          <p className="text-gray-500">Sunday: Closed</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </motion.div>
+
+              {/* Contact Form */}
+              <motion.div
+                initial={{ opacity: 0, x: 30 }}
+                whileInView={{ opacity: 1, x: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.6 }}
+              >
+                <Card className="border-2 border-purple-200 shadow-xl">
+                  <CardHeader className="bg-gradient-to-r from-purple-50 to-blue-50 border-b">
+                    <CardTitle className="text-2xl text-center flex items-center justify-center gap-2">
+                      <Send className="h-6 w-6 text-purple-600" />
+                      Send Us a Message
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-8">
+                    <form className="space-y-6" onSubmit={handleSubmit}>
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Your Name *
+                          </label>
+                          <input
+                            type="text"
+                            name="name"
+                            required
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                            placeholder="John Doe"
+                            data-testid="input-name"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Email Address *
+                          </label>
+                          <input
+                            type="email"
+                            name="email"
+                            required
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                            placeholder="john@example.com"
+                            data-testid="input-email"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="grid md:grid-cols-2 gap-6">
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Phone Number
+                          </label>
+                          <input
+                            type="tel"
+                            name="phone"
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                            placeholder="+91 98765 43210"
+                            data-testid="input-phone"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-sm font-semibold text-gray-700 mb-2">
+                            Service Interested In
+                          </label>
+                          <select
+                            name="service"
+                            className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                            data-testid="select-service"
+                          >
+                            <option value="">Select a service</option>
+                            <option value="website-traffic">Website Traffic (Google/Meta Ads)</option>
+                            <option value="lead-generation">Lead Generation</option>
+                            <option value="website-development">Website Development</option>
+                            <option value="crm-automation">CRM & Automation</option>
+                            <option value="seo-services">SEO Services</option>
+                            <option value="tech-solutions">Tech Solutions (Bots, APIs)</option>
+                            <option value="other">Other</option>
+                          </select>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-sm font-semibold text-gray-700 mb-2">
+                          Message *
+                        </label>
+                        <textarea
+                          name="message"
+                          required
+                          rows={5}
+                          className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent"
+                          placeholder="Tell us about your business and what you're looking to achieve..."
+                          data-testid="input-message"
+                        />
+                      </div>
+
+                      <div className="text-center">
+                        <Button
+                          type="submit"
+                          disabled={isSubmitting}
+                          className="bg-gradient-to-r from-purple-600 to-blue-600 hover:from-purple-700 hover:to-blue-700 px-12 py-6 text-lg disabled:opacity-50"
+                          data-testid="button-submit"
+                        >
+                          <Send className="mr-2 h-5 w-5" />
+                          {isSubmitting ? "Sending..." : "Send Message"}
+                        </Button>
+                      </div>
+                    </form>
                   </CardContent>
                 </Card>
-
-                {/* Google Ads */}
-                <Card className="border-2 border-purple-200 hover:shadow-xl transition-all hover:-translate-y-1">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <Globe className="h-8 w-8 text-purple-600" />
-                    </div>
-                    <h3 className="text-lg font-bold mb-2">Google Ads</h3>
-                    <p className="text-sm text-gray-600 mb-4">Search & Display campaigns for maximum reach</p>
-                    <Link href="/services/google-ads">
-                      <Button variant="outline" size="sm" className="w-full" data-testid="button-google-ads">
-                        Learn More <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
-
-                {/* Telegram Ads */}
-                <Card className="border-2 border-cyan-200 hover:shadow-xl transition-all hover:-translate-y-1">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-16 h-16 bg-cyan-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <SiTelegram className="h-8 w-8 text-cyan-600" />
-                    </div>
-                    <h3 className="text-lg font-bold mb-2">Telegram Ads</h3>
-                    <p className="text-sm text-gray-600 mb-4">Native advertising on Telegram platform</p>
-                    <Link href="/services/telegram-ads">
-                      <Button variant="outline" size="sm" className="w-full" data-testid="button-telegram-ads">
-                        Learn More <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
-
-                {/* Bot Solutions */}
-                <Card className="border-2 border-green-200 hover:shadow-xl transition-all hover:-translate-y-1">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <Bot className="h-8 w-8 text-green-600" />
-                    </div>
-                    <h3 className="text-lg font-bold mb-2">Bot & Web Dev</h3>
-                    <p className="text-sm text-gray-600 mb-4">Custom Telegram bots and websites</p>
-                    <Link href="/services/bot-solutions">
-                      <Button variant="outline" size="sm" className="w-full" data-testid="button-bot-solutions">
-                        Learn More <ArrowRight className="ml-2 h-4 w-4" />
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
-              </div>
+              </motion.div>
             </div>
+          </div>
+        </section>
 
-            {/* Contact Cards */}
-            <div className="grid md:grid-cols-2 gap-6 mb-12 max-w-3xl mx-auto">
-              {/* Email */}
-              <Card className="border-2 border-blue-200 hover:shadow-xl transition-all hover:-translate-y-1">
-                <CardContent className="p-8 text-center">
-                  <div className="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <Mail className="h-8 w-8 text-blue-600" />
-                  </div>
-                  <h3 className="text-xl font-bold mb-2">Email Us</h3>
-                  <p className="text-gray-600 mb-4">Quick response within 24 hours</p>
-                  <a 
-                    href="mailto:support@marketiq.click" 
-                    className="text-blue-600 hover:text-blue-700 font-semibold"
-                    data-testid="link-email"
-                  >
-                    support@marketiq.click
-                  </a>
-                </CardContent>
-              </Card>
-
-              {/* WhatsApp */}
-              <Card className="border-2 border-green-200 hover:shadow-xl transition-all hover:-translate-y-1">
-                <CardContent className="p-8 text-center">
-                  <div className="w-16 h-16 bg-green-100 rounded-2xl flex items-center justify-center mx-auto mb-4">
-                    <SiWhatsapp className="h-8 w-8 text-green-600" />
-                  </div>
-                  <h3 className="text-xl font-bold mb-2">WhatsApp</h3>
-                  <p className="text-gray-600 mb-4">Instant chat support</p>
-                  <a 
-                    href="https://wa.me/917056636354" 
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-green-600 hover:text-green-700 font-semibold"
-                    data-testid="link-whatsapp"
-                  >
-                    +91 70566 36354
-                  </a>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Main Contact Form */}
-            <Card className="border-2 border-purple-200 shadow-xl">
-              <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 border-b">
-                <CardTitle className="text-2xl text-center flex items-center justify-center gap-2">
-                  <Send className="h-6 w-6 text-purple-600" />
-                  Send Us a Message
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="p-8">
-                <form className="space-y-6" onSubmit={handleSubmit}>
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Your Name *
-                      </label>
-                      <input
-                        type="text"
-                        name="name"
-                        required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="John Doe"
-                        data-testid="input-name"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Email Address *
-                      </label>
-                      <input
-                        type="email"
-                        name="email"
-                        required
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="john@example.com"
-                        data-testid="input-email"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid md:grid-cols-2 gap-6">
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Phone Number
-                      </label>
-                      <input
-                        type="tel"
-                        name="phone"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        placeholder="+91 70566 36354"
-                        data-testid="input-phone"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-semibold text-gray-700 mb-2">
-                        Service Interested In
-                      </label>
-                      <select
-                        name="service"
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                        data-testid="select-service"
-                      >
-                        <option value="">Select a service</option>
-                        <option value="meta-ads">Meta Ads Management</option>
-                        <option value="google-ads">Google Ads Management</option>
-                        <option value="telegram-ads">Telegram Ads Management</option>
-                        <option value="bot-solutions">Bot & Website Development</option>
-                        <option value="other">Other</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-sm font-semibold text-gray-700 mb-2">
-                      Message *
-                    </label>
-                    <textarea
-                      name="message"
-                      required
-                      rows={6}
-                      className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
-                      placeholder="Tell us about your channel and marketing goals..."
-                      data-testid="input-message"
-                    />
-                  </div>
-
-                  <div className="text-center">
-                    <Button
-                      type="submit"
-                      disabled={isSubmitting}
-                      className="bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 px-12 py-6 text-lg disabled:opacity-50"
-                      data-testid="button-submit"
-                    >
-                      <Send className="mr-2 h-5 w-5" />
-                      {isSubmitting ? "Sending..." : "Send Message"}
-                    </Button>
-                  </div>
-                </form>
-              </CardContent>
-            </Card>
-
-            {/* Business Hours */}
-            <div className="mt-12 text-center">
-              <Card className="border-2 border-blue-200 inline-block">
-                <CardContent className="p-6">
-                  <div className="flex items-center gap-4">
-                    <MapPin className="h-8 w-8 text-blue-600" />
-                    <div className="text-left">
-                      <h3 className="font-bold text-lg mb-1">Business Hours</h3>
-                      <p className="text-gray-600">Monday - Saturday: 10:00 AM - 8:00 PM IST</p>
-                      <p className="text-gray-600">Sunday: Closed</p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-
-            {/* Quick Response Notice */}
-            <div className="mt-8 bg-gradient-to-r from-blue-100 to-purple-100 border-2 border-blue-300 rounded-2xl p-6 text-center">
-              <MessageSquare className="h-12 w-12 text-blue-600 mx-auto mb-3" />
-              <h3 className="text-xl font-bold mb-2">Quick Response Guaranteed</h3>
-              <p className="text-gray-700 max-w-2xl mx-auto">
-                We typically respond to all inquiries within 24 hours. For urgent matters, 
-                please contact us via WhatsApp for immediate assistance.
-              </p>
-            </div>
+        {/* Quick Response Notice */}
+        <section className="py-12 px-4 bg-gradient-to-r from-purple-600 via-blue-600 to-cyan-600">
+          <div className="container mx-auto max-w-4xl text-center text-white">
+            <MessageSquare className="h-12 w-12 mx-auto mb-4" />
+            <h3 className="text-2xl font-bold mb-2">Quick Response Guaranteed</h3>
+            <p className="text-white/90 max-w-2xl mx-auto">
+              We typically respond to all inquiries within 24 hours. For urgent matters, 
+              please contact us via WhatsApp for immediate assistance.
+            </p>
           </div>
         </section>
       </div>

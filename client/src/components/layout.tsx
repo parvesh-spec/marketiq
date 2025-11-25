@@ -155,46 +155,61 @@ export function Layout({ children }: LayoutProps) {
                 </div>
                 <span className="text-xl font-bold">MarketIQ</span>
               </div>
-              <p className="text-gray-400">
+              <p className="text-gray-400 text-sm mb-2">
                 Your Complete Marketing & Technology Partner
+              </p>
+              <p className="text-gray-500 text-xs">
+                GLINETECH TECHNOLOGY PVT LTD<br />
+                CIN: U62099HR2024PTC125308
               </p>
             </div>
             <div>
               <h4 className="font-bold mb-4">Services</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link href="/services" className="hover:text-white transition-colors">Website Traffic</Link></li>
-                <li><Link href="/services" className="hover:text-white transition-colors">Lead Generation</Link></li>
-                <li><Link href="/services" className="hover:text-white transition-colors">Website Development</Link></li>
-                <li><Link href="/services" className="hover:text-white transition-colors">CRM & Automation</Link></li>
-                <li><Link href="/services" className="hover:text-white transition-colors">SEO Services</Link></li>
+              <ul className="space-y-2 text-gray-400 text-sm">
+                <li><Link href="/services" className="hover:text-white transition-colors" data-testid="link-footer-traffic">Website Traffic</Link></li>
+                <li><Link href="/services" className="hover:text-white transition-colors" data-testid="link-footer-leads">Lead Generation</Link></li>
+                <li><Link href="/services" className="hover:text-white transition-colors" data-testid="link-footer-webdev">Website Development</Link></li>
+                <li><Link href="/services" className="hover:text-white transition-colors" data-testid="link-footer-crm">CRM & Automation</Link></li>
+                <li><Link href="/services" className="hover:text-white transition-colors" data-testid="link-footer-seo">SEO Services</Link></li>
               </ul>
             </div>
             <div>
-              <h4 className="font-bold mb-4">Company</h4>
-              <ul className="space-y-2 text-gray-400">
-                <li><Link href="/services" className="hover:text-white transition-colors">All Services</Link></li>
-                <li><Link href="/contact" className="hover:text-white transition-colors">Contact Us</Link></li>
-                <li><Link href="/dashboard" className="hover:text-white transition-colors">Dashboard</Link></li>
+              <h4 className="font-bold mb-4">Legal</h4>
+              <ul className="space-y-2 text-gray-400 text-sm">
+                <li><Link href="/privacy-policy" className="hover:text-white transition-colors" data-testid="link-footer-privacy">Privacy Policy</Link></li>
+                <li><Link href="/terms-of-service" className="hover:text-white transition-colors" data-testid="link-footer-terms">Terms of Service</Link></li>
+                <li><Link href="/refund-policy" className="hover:text-white transition-colors" data-testid="link-footer-refund">Refund Policy</Link></li>
+                <li><Link href="/contact" className="hover:text-white transition-colors" data-testid="link-footer-contact">Contact Us</Link></li>
               </ul>
             </div>
             <div>
               <h4 className="font-bold mb-4">Connect</h4>
-              <ul className="space-y-2 text-gray-400">
+              <ul className="space-y-2 text-gray-400 text-sm">
                 <li>
-                  <a href="mailto:support@marketiq.click" className="hover:text-white transition-colors">
-                    Email: support@marketiq.click
+                  <a href="mailto:support@marketiq.click" className="hover:text-white transition-colors" data-testid="link-footer-email">
+                    support@marketiq.click
                   </a>
                 </li>
                 <li>
-                  <a href="https://wa.me/917056636354" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
-                    WhatsApp: +91 70566 36354
+                  <a href="tel:+917056636354" className="hover:text-white transition-colors" data-testid="link-footer-phone">
+                    +91 70566 36354
+                  </a>
+                </li>
+                <li>
+                  <a href="https://wa.me/917056636354" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" data-testid="link-footer-whatsapp">
+                    WhatsApp
                   </a>
                 </li>
               </ul>
+              <div className="mt-4 text-gray-500 text-xs">
+                <p>454, SURYA VIHAR PART 2,</p>
+                <p>Amarnagar, Faridabad- 121003,</p>
+                <p>Haryana, India</p>
+              </div>
             </div>
           </div>
-          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400">
-            <p>&copy; 2024 MarketIQ. All rights reserved.</p>
+          <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400 text-sm">
+            <p>&copy; 2024 MarketIQ (GLINETECH TECHNOLOGY PVT LTD). All rights reserved.</p>
           </div>
         </div>
       </footer>

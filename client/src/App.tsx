@@ -20,6 +20,9 @@ import FacebookAdsPage from "@/pages/service-facebook-ads";
 import GoogleAdsPage from "@/pages/service-google-ads";
 import TelegramAdsPage from "@/pages/service-telegram-ads";
 import BotSolutionsPage from "@/pages/service-bot-solutions";
+import PrivacyPolicyPage from "@/pages/privacy-policy";
+import TermsOfServicePage from "@/pages/terms-of-service";
+import RefundPolicyPage from "@/pages/refund-policy";
 
 function Router() {
   return (
@@ -31,6 +34,9 @@ function Router() {
       <Route path="/services/telegram-ads" component={TelegramAdsPage} />
       <Route path="/services/bot-solutions" component={BotSolutionsPage} />
       <Route path="/contact" component={ContactPage} />
+      <Route path="/privacy-policy" component={PrivacyPolicyPage} />
+      <Route path="/terms-of-service" component={TermsOfServicePage} />
+      <Route path="/refund-policy" component={RefundPolicyPage} />
       <ProtectedRoute path="/dashboard" component={Dashboard} layout={AuthenticatedLayout} />
       <ProtectedRoute path="/settings" component={SettingsPage} layout={AuthenticatedLayout} />
       <ProtectedRoute path="/admin" component={AdminPage} layout={AuthenticatedLayout} />
