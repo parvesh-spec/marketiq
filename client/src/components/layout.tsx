@@ -192,12 +192,12 @@ export function Layout({ children }: LayoutProps) {
                   </a>
                 </li>
                 <li>
-                  <a href="tel:+917056636354" className="hover:text-white transition-colors" data-testid="link-footer-phone">
-                    +91 70566 36354
+                  <a href="tel:+917042740180" className="hover:text-white transition-colors" data-testid="link-footer-phone">
+                    +91 70427 40180
                   </a>
                 </li>
                 <li>
-                  <a href="https://wa.me/917056636354" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" data-testid="link-footer-whatsapp">
+                  <a href="https://wa.me/917042740180" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" data-testid="link-footer-whatsapp">
                     WhatsApp
                   </a>
                 </li>
