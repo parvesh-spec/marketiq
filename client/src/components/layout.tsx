@@ -155,13 +155,14 @@ export function Layout({ children }: LayoutProps) {
                 </div>
                 <span className="text-xl font-bold">MarketIQ</span>
               </div>
-              <p className="text-gray-400 text-sm mb-2">
+              <p className="text-gray-400 text-sm mb-3">
                 Your Complete Marketing & Technology Partner
               </p>
-              <p className="text-gray-500 text-xs">
-                GLINETECH TECHNOLOGY PVT LTD<br />
-                CIN: U62099HR2024PTC125308
-              </p>
+              <div className="text-gray-500 text-xs space-y-1">
+                <p className="font-medium text-gray-400">GLINETECH TECHNOLOGY PRIVATE LIMITED</p>
+                <p>CIN: U62099HR2024PTC125308</p>
+                <p className="mt-2">454, SURYA VIHAR PART 2,<br />Amarnagar (Faridabad),<br />Faridabad- 121003, Haryana, India</p>
+              </div>
             </div>
             <div>
               <h4 className="font-bold mb-4">Services</h4>
@@ -201,15 +202,10 @@ export function Layout({ children }: LayoutProps) {
                   </a>
                 </li>
               </ul>
-              <div className="mt-4 text-gray-500 text-xs">
-                <p>454, SURYA VIHAR PART 2,</p>
-                <p>Amarnagar, Faridabad- 121003,</p>
-                <p>Haryana, India</p>
-              </div>
             </div>
           </div>
           <div className="border-t border-gray-800 mt-8 pt-8 text-center text-gray-400 text-sm">
-            <p>&copy; 2024 MarketIQ (GLINETECH TECHNOLOGY PVT LTD). All rights reserved.</p>
+            <p>&copy; 2024 MarketIQ (GLINETECH TECHNOLOGY PRIVATE LIMITED). All rights reserved.</p>
           </div>
         </div>
       </footer>
