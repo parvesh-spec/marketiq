@@ -1,10 +1,28 @@
-# Telegram Channel Marketing Platform
+# MarketIQ - Marketing & Technology Company
 
 ## Overview
 
-A specialized web application for creating and managing high-conversion landing pages for Telegram channels with advanced tracking capabilities. The platform enables users to create customizable landing pages with **flexible template system** supporting default and WhatsApp templates, **3-level tracking system** (Facebook Pixel + Google Tag Manager), and WhatsApp contact options. Built as a multi-tenant system with role-based access control supporting admin and employee roles.
+A comprehensive marketing and technology company website with internal tools for managing client landing pages. The platform serves dual purposes: (1) Public-facing website showcasing marketing and tech services, and (2) Internal dashboard for creating customizable landing pages with **flexible template system** supporting default and WhatsApp templates, **3-level tracking system** (Facebook Pixel + Google Tag Manager), and WhatsApp contact options. Built as a multi-tenant system with role-based access control supporting admin and employee roles.
+
+**Core Services:**
+- Website Traffic (Google Ads & Meta Ads)
+- Lead Generation
+- Website Development (with admin dashboards)
+- CRM & Software Automation
+- SEO Services
+- Custom Tech Solutions (Bots, APIs, Integrations)
 
 ## Recent Changes (November 2024)
+
+### Website Redesign (Nov 25, 2024)
+- **Complete Home Page Redesign:** Modern hero with animated gradient backgrounds, floating shapes, and scroll animations using Framer Motion
+- **New Services Structure:** Updated from Telegram-specific to full marketing + tech company services (Traffic, Lead Gen, Web Dev, CRM, SEO, Tech Solutions)
+- **Services Page Overhaul:** Detailed service cards with features list, process section, and additional services grid
+- **Modern Animations:** Floating 3D-like shapes, gradient blobs, scroll-triggered animations, and hover effects
+- **Updated Branding:** New tagline "Your Complete Marketing & Technology Partner"
+- **Theme Update:** Vibrant purple primary color scheme with modern styling
+- **Testimonials Section:** Client reviews with star ratings
+- **Stats Section:** Key metrics (500+ Projects, 150+ Clients, 10M+ Leads, 98% Satisfaction)
 
 ### Edit Page Cache Fix (Nov 24, 2024)
 - **Cache Invalidation Issue Resolved:** Fixed browser and server caching preventing fresh data display on edit and landing pages
