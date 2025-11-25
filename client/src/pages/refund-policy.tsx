@@ -34,6 +34,7 @@ export default function RefundPolicyPage() {
                 <h3 className="text-lg font-bold text-gray-900 mb-2">Company Information</h3>
                 <p className="text-gray-700 mb-1"><strong>Legal Entity:</strong> GLINETECH TECHNOLOGY PRIVATE LIMITED</p>
                 <p className="text-gray-700 mb-1"><strong>CIN:</strong> U62099HR2024PTC125308</p>
+                <p className="text-gray-700 mb-1"><strong>Registered Address:</strong> 454, SURYA VIHAR PART 2, Amarnagar (Faridabad), Faridabad, Faridabad- 121003, Haryana, India</p>
                 <p className="text-gray-700 mb-1"><strong>Email:</strong> support@marketiq.click</p>
                 <p className="text-gray-700"><strong>Phone:</strong> +91 70566 36354</p>
               </div>

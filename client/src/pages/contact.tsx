@@ -165,11 +165,12 @@ export default function ContactPage() {
                           <Building2 className="h-6 w-6 text-white" />
                         </div>
                         <div>
-                          <h3 className="font-bold text-lg mb-1">GLINETECH TECHNOLOGY PVT LTD</h3>
-                          <p className="text-sm text-gray-600">CIN: U62099HR2024PTC125308</p>
+                          <h3 className="font-bold text-lg mb-1">GLINETECH TECHNOLOGY PRIVATE LIMITED</h3>
+                          <p className="text-sm text-gray-600 font-medium">CIN: U62099HR2024PTC125308</p>
                           <p className="text-sm text-gray-600 mt-2">
+                            <strong>Registered Address:</strong><br />
                             454, SURYA VIHAR PART 2, Amarnagar (Faridabad),<br />
-                            Faridabad- 121003, Haryana, India
+                            Faridabad, Faridabad- 121003, Haryana, India
                           </p>
                         </div>
                       </div>
