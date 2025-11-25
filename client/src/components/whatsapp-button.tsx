@@ -1,4 +1,4 @@
-import { MessageCircle } from "lucide-react";
+import { SiWhatsapp } from "react-icons/si";
 
 export function WhatsAppButton() {
   const phoneNumber = "917042740180";
@@ -13,7 +13,7 @@ export function WhatsAppButton() {
       aria-label="Chat on WhatsApp"
       data-testid="button-whatsapp-float"
     >
-      <MessageCircle className="h-6 w-6" />
+      <SiWhatsapp className="h-6 w-6" />
       <span className="absolute right-full mr-3 bg-gray-900 text-white px-3 py-2 rounded-lg text-sm whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none">
         Chat with us
       </span>
