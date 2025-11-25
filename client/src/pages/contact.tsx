@@ -209,11 +209,11 @@ export default function ContactPage() {
                         <div>
                           <h3 className="font-bold mb-1">Call Us</h3>
                           <a 
-                            href="tel:+917056636354" 
+                            href="tel:+917042740180" 
                             className="text-green-600 hover:text-green-700 font-medium"
                             data-testid="link-phone"
                           >
-                            +91 70566 36354
+                            +91 70427 40180
                           </a>
                           <p className="text-sm text-gray-500">Mon-Sat, 10AM - 8PM IST</p>
                         </div>
@@ -231,13 +231,13 @@ export default function ContactPage() {
                         <div>
                           <h3 className="font-bold mb-1">WhatsApp</h3>
                           <a 
-                            href="https://wa.me/917056636354" 
+                            href="https://wa.me/917042740180" 
                             target="_blank"
                             rel="noopener noreferrer"
                             className="text-emerald-600 hover:text-emerald-700 font-medium"
                             data-testid="link-whatsapp"
                           >
-                            +91 70566 36354
+                            +91 70427 40180
                           </a>
                           <p className="text-sm text-gray-500">Instant chat support</p>
                         </div>

@@ -36,7 +36,7 @@ export default function PrivacyPolicyPage() {
                 <p className="text-gray-700 mb-1"><strong>CIN:</strong> U62099HR2024PTC125308</p>
                 <p className="text-gray-700 mb-1"><strong>Registered Address:</strong> 454, SURYA VIHAR PART 2, Amarnagar (Faridabad), Faridabad, Faridabad- 121003, Haryana, India</p>
                 <p className="text-gray-700 mb-1"><strong>Email:</strong> support@marketiq.click</p>
-                <p className="text-gray-700"><strong>Phone:</strong> +91 70566 36354</p>
+                <p className="text-gray-700"><strong>Phone:</strong> +91 70427 40180</p>
               </div>
 
               <h2 className="text-2xl font-bold text-gray-900 mt-8 mb-4">1. Introduction</h2>
@@ -225,7 +225,7 @@ export default function PrivacyPolicyPage() {
                 <p className="text-gray-700 mb-1"><strong>Name:</strong> Grievance Officer, GLINETECH TECHNOLOGY PRIVATE LIMITED</p>
                 <p className="text-gray-700 mb-1"><strong>Address:</strong> 454, SURYA VIHAR PART 2, Amarnagar (Faridabad), Faridabad- 121003, Haryana, India</p>
                 <p className="text-gray-700 mb-1"><strong>Email:</strong> support@marketiq.click</p>
-                <p className="text-gray-700"><strong>Phone:</strong> +91 70566 36354</p>
+                <p className="text-gray-700"><strong>Phone:</strong> +91 70427 40180</p>
                 <p className="text-gray-700 mt-2"><strong>Working Hours:</strong> Monday to Saturday, 10:00 AM - 8:00 PM IST</p>
               </div>
 
@@ -238,7 +238,7 @@ export default function PrivacyPolicyPage() {
                 <p className="text-gray-700 mb-1">454, SURYA VIHAR PART 2, Amarnagar (Faridabad)</p>
                 <p className="text-gray-700 mb-1">Faridabad, Faridabad- 121003, Haryana, India</p>
                 <p className="text-gray-700 mb-1"><strong>Email:</strong> <a href="mailto:support@marketiq.click" className="text-purple-600 hover:text-purple-700">support@marketiq.click</a></p>
-                <p className="text-gray-700"><strong>Phone:</strong> <a href="tel:+917056636354" className="text-purple-600 hover:text-purple-700">+91 70566 36354</a></p>
+                <p className="text-gray-700"><strong>Phone:</strong> <a href="tel:+917042740180" className="text-purple-600 hover:text-purple-700">+91 70427 40180</a></p>
               </div>
             </motion.div>
           </div>
