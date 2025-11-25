@@ -27,42 +27,42 @@ export default function HomePage() {
       title: "Website Traffic",
       description: "Drive qualified traffic to your website through strategic Google Ads & Meta Ads campaigns",
       color: "from-blue-500 to-cyan-500",
-      bgColor: "bg-blue-500/10",
+      bgColor: "bg-blue-500",
     },
     {
       icon: Users,
       title: "Lead Generation",
       description: "Generate high-quality leads with targeted advertising campaigns that convert",
       color: "from-purple-500 to-pink-500",
-      bgColor: "bg-purple-500/10",
+      bgColor: "bg-purple-500",
     },
     {
       icon: Globe,
       title: "Website Development",
       description: "Professional websites with admin dashboards, e-commerce, and custom solutions",
       color: "from-orange-500 to-red-500",
-      bgColor: "bg-orange-500/10",
+      bgColor: "bg-orange-500",
     },
     {
       icon: Code,
       title: "CRM & Automation",
       description: "Custom CRM software and automation solutions to streamline your business",
       color: "from-green-500 to-emerald-500",
-      bgColor: "bg-green-500/10",
+      bgColor: "bg-green-500",
     },
     {
       icon: Search,
       title: "SEO Services",
       description: "Boost your organic visibility with expert search engine optimization",
       color: "from-yellow-500 to-orange-500",
-      bgColor: "bg-yellow-500/10",
+      bgColor: "bg-yellow-500",
     },
     {
       icon: Zap,
       title: "Tech Solutions",
       description: "End-to-end technology solutions including bots, APIs, and integrations",
       color: "from-indigo-500 to-purple-500",
-      bgColor: "bg-indigo-500/10",
+      bgColor: "bg-indigo-500",
     },
   ];
 
@@ -243,12 +243,11 @@ export default function HomePage() {
                   <Card className="h-full border-2 border-transparent hover:border-purple-200 transition-all duration-300 shadow-lg hover:shadow-xl bg-white/80 backdrop-blur-sm" data-testid={`card-service-${index}`}>
                     <CardContent className="p-8">
                       <div className={`w-14 h-14 ${service.bgColor} rounded-2xl flex items-center justify-center mb-6`}>
-                        <service.icon className={`h-7 w-7 bg-gradient-to-r ${service.color} bg-clip-text`} style={{ color: 'transparent', background: `linear-gradient(to right, var(--tw-gradient-stops))`, WebkitBackgroundClip: 'text' }} />
-                        <service.icon className={`h-7 w-7`} style={{ color: service.color.includes('blue') ? '#3b82f6' : service.color.includes('purple') ? '#8b5cf6' : service.color.includes('orange') ? '#f97316' : service.color.includes('green') ? '#22c55e' : service.color.includes('yellow') ? '#eab308' : '#6366f1' }} />
+                        <service.icon className="h-7 w-7 text-white" />
                       </div>
                       <h3 className="text-xl font-bold mb-3">{service.title}</h3>
                       <p className="text-gray-600 mb-4">{service.description}</p>
-                      <Link href="/services">
+                      <Link href="/services" data-testid={`link-service-learn-more-${index}`}>
                         <span className="text-purple-600 font-semibold inline-flex items-center hover:text-purple-700 cursor-pointer">
                           Learn More <ArrowRight className="ml-1 h-4 w-4" />
                         </span>

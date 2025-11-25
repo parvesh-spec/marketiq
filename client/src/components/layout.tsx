@@ -156,16 +156,17 @@ export function Layout({ children }: LayoutProps) {
                 <span className="text-xl font-bold">MarketIQ</span>
               </div>
               <p className="text-gray-400">
-                Premium marketing solutions for Telegram channels
+                Your Complete Marketing & Technology Partner
               </p>
             </div>
             <div>
               <h4 className="font-bold mb-4">Services</h4>
               <ul className="space-y-2 text-gray-400">
-                <li><Link href="/services/facebook-ads" className="hover:text-white transition-colors">Facebook Ads</Link></li>
-                <li><Link href="/services/google-ads" className="hover:text-white transition-colors">Google Ads</Link></li>
-                <li><Link href="/services/telegram-ads" className="hover:text-white transition-colors">Telegram Ads</Link></li>
-                <li><Link href="/services/bot-solutions" className="hover:text-white transition-colors">Bot Solutions</Link></li>
+                <li><Link href="/services" className="hover:text-white transition-colors">Website Traffic</Link></li>
+                <li><Link href="/services" className="hover:text-white transition-colors">Lead Generation</Link></li>
+                <li><Link href="/services" className="hover:text-white transition-colors">Website Development</Link></li>
+                <li><Link href="/services" className="hover:text-white transition-colors">CRM & Automation</Link></li>
+                <li><Link href="/services" className="hover:text-white transition-colors">SEO Services</Link></li>
               </ul>
             </div>
             <div>
