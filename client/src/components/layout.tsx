@@ -5,6 +5,7 @@ import { AuthDialog } from "@/components/auth-dialog";
 import { WhatsAppButton } from "@/components/whatsapp-button";
 import { useAuth } from "@/hooks/use-auth";
 import { User, Menu, X } from "lucide-react";
+import marketiqLogo from "@/assets/marketiq-logo.jpeg";
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -23,9 +24,7 @@ export function Layout({ children }: LayoutProps) {
           <div className="flex justify-between items-center">
             <Link href="/">
               <div className="flex items-center gap-2 cursor-pointer">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-xl">M</span>
-                </div>
+                <img src={marketiqLogo} alt="MarketIQ Logo" className="w-10 h-10 rounded-lg object-cover" />
                 <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                   MarketIQ
                 </span>
@@ -150,9 +149,7 @@ export function Layout({ children }: LayoutProps) {
           <div className="grid md:grid-cols-4 gap-8">
             <div>
               <div className="flex items-center gap-2 mb-4">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-                  <span className="text-white font-bold text-xl">M</span>
-                </div>
+                <img src={marketiqLogo} alt="MarketIQ Logo" className="w-10 h-10 rounded-lg object-cover" />
                 <span className="text-xl font-bold">MarketIQ</span>
               </div>
               <p className="text-gray-400 text-sm mb-3">
