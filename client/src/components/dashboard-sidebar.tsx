@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { LayoutDashboard, LogOut, Menu, X, Settings, Layout } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Link, useLocation } from "wouter";
+import marketiqLogo from "@/assets/marketiq-logo.jpeg";
 
 interface DashboardSidebarProps {
   isOpen: boolean;
@@ -31,9 +32,7 @@ export function DashboardSidebar({ isOpen, onToggle }: DashboardSidebarProps) {
         {/* Logo */}
         <div className="p-6 border-b border-gray-200 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-lg flex items-center justify-center">
-              <span className="text-white font-bold text-xl">M</span>
-            </div>
+            <img src={marketiqLogo} alt="MarketIQ Logo" className="w-10 h-10 rounded-lg object-cover" />
             <span className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
               MarketIQ
             </span>
