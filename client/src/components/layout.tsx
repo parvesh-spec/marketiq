@@ -9,9 +9,10 @@ import marketiqLogo from "@/assets/marketiq-logo.jpeg";
 
 interface LayoutProps {
   children: React.ReactNode;
+  hideWhatsAppButton?: boolean;
 }
 
-export function Layout({ children }: LayoutProps) {
+export function Layout({ children, hideWhatsAppButton = false }: LayoutProps) {
   const [authDialogOpen, setAuthDialogOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const { user } = useAuth();
@@ -211,7 +212,7 @@ export function Layout({ children }: LayoutProps) {
       <AuthDialog open={authDialogOpen} onOpenChange={setAuthDialogOpen} />
       
       {/* Floating WhatsApp Button */}
-      <WhatsAppButton />
+      {!hideWhatsAppButton && <WhatsAppButton />}
     </div>
   );
 }

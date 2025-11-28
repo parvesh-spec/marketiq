@@ -146,6 +146,39 @@ export async function trackServerSide(uuid: string, eventId: string): Promise<Re
   }
 }
 
+// Add additional pixel (for pages that need multiple pixels)
+export async function addAdditionalPixel(pixelId: string): Promise<void> {
+  try {
+    if (!pixelId || pixelId.trim() === '') {
+      console.log('⚠️ No additional pixel ID provided');
+      return;
+    }
+    
+    console.log(`🔄 Adding additional Pixel ID: ${pixelId}`);
+
+    // Ensure script is loaded
+    await loadFacebookPixelScript();
+
+    // Check if fbq is available
+    if (!isFbqAvailable()) {
+      console.warn('⚠️ Facebook Pixel not available for additional pixel');
+      return;
+    }
+
+    // Initialize additional pixel
+    window.fbq('init', pixelId);
+    console.log(`✅ Additional Pixel ${pixelId} initialized successfully`);
+
+    // Track PageView ONLY for this specific pixel using trackSingle
+    // This prevents duplicate PageView events on already-initialized pixels
+    window.fbq('trackSingle', pixelId, 'PageView');
+    console.log(`✅ PageView tracked for pixel ${pixelId} only`);
+
+  } catch (error) {
+    console.warn('⚠️ Error adding additional pixel:', error);
+  }
+}
+
 // Track PageView event
 export function trackPageView(): void {
   console.log('🔄 Attempting to track PageView event');

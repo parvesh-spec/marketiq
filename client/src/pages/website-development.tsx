@@ -9,6 +9,8 @@ import {
 import { SiWhatsapp } from "react-icons/si";
 import { motion } from "framer-motion";
 import { FloatingShapes } from "@/components/animated-background";
+import { useEffect } from "react";
+import { initFacebookPixel, addAdditionalPixel } from "@/lib/facebook-pixel";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 40 },
@@ -24,8 +26,9 @@ const staggerContainer = {
   }
 };
 
-const WHATSAPP_NUMBER = "917042740180";
+const WHATSAPP_NUMBER = "917056636354";
 const WHATSAPP_MESSAGE = encodeURIComponent("Hi! I'm interested in the ₹15,000 website development package. Please share more details.");
+const WEB_DEV_PIXEL_ID = import.meta.env.VITE_WEB_DEV_PIXEL_ID;
 
 const trackContactEvent = () => {
   if (typeof window !== 'undefined' && (window as any).fbq) {
@@ -51,7 +54,23 @@ const handleWhatsAppClick = () => {
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MESSAGE}`, '_blank');
 };
 
+const PRIMARY_PIXEL_ID = "520700944254644";
+
 export default function WebsiteDevelopmentPage() {
+  useEffect(() => {
+    const initializePixels = async () => {
+      console.log('🔄 Initializing Primary Pixel:', PRIMARY_PIXEL_ID);
+      await initFacebookPixel(PRIMARY_PIXEL_ID);
+      
+      if (WEB_DEV_PIXEL_ID) {
+        console.log('🔄 Adding Secondary (Environment) Pixel:', WEB_DEV_PIXEL_ID);
+        await addAdditionalPixel(WEB_DEV_PIXEL_ID);
+      }
+    };
+    
+    initializePixels();
+  }, []);
+
   const packageFeatures = [
     { icon: Globe, title: "8-10 Premium Pages", description: "Complete website with all essential pages" },
     { icon: Settings, title: "Free Domain & Hosting", description: "One year domain + hosting included" },
@@ -103,7 +122,7 @@ export default function WebsiteDevelopmentPage() {
   ];
 
   return (
-    <Layout>
+    <Layout hideWhatsAppButton={true}>
       <div className="bg-white overflow-hidden">
         {/* Hero Section */}
         <section className="relative py-20 md:py-28 px-4 overflow-hidden">
