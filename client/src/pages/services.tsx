@@ -5,6 +5,9 @@ import { TrendingUp, Users, Globe, Code, Search, Zap, CheckCircle, ArrowRight, T
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { AnimatedBackground, FloatingShapes } from "@/components/animated-background";
+import { SEOHead } from "@/components/seo-head";
+import { getPageSEO } from "@/lib/seo-config";
+import { generateBreadcrumbSchema, generateServiceSchema } from "@/lib/structured-data";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 40 },
@@ -136,8 +139,23 @@ export default function ServicesPage() {
     { step: "04", title: "Optimization", description: "We continuously improve for better results" },
   ];
 
+  const servicesSEO = getPageSEO("services");
+  const schemas = [
+    generateBreadcrumbSchema([
+      { name: "Home", url: "/" },
+      { name: "Services", url: "/services" }
+    ]),
+    generateServiceSchema({
+      name: "Digital Marketing Services",
+      description: "Comprehensive digital marketing services including Meta Ads, Google Ads, SEO, and lead generation.",
+      url: "/services",
+      priceRange: "₹₹"
+    })
+  ];
+
   return (
     <Layout>
+      <SEOHead seo={servicesSEO} schemas={schemas} />
       <div className="bg-white overflow-hidden">
         {/* Hero Section */}
         <section className="relative py-24 px-4 overflow-hidden">

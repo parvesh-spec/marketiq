@@ -11,6 +11,9 @@ import { motion } from "framer-motion";
 import { FloatingShapes } from "@/components/animated-background";
 import { useEffect } from "react";
 import { initFacebookPixel, addAdditionalPixel, trackLandingPageContact, resetSessionContactEventId } from "@/lib/facebook-pixel";
+import { SEOHead } from "@/components/seo-head";
+import { getPageSEO } from "@/lib/seo-config";
+import { generateBreadcrumbSchema, generateServiceSchema } from "@/lib/structured-data";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 40 },
@@ -137,8 +140,24 @@ export default function LeadGenerationPage() {
     { step: "04", title: "Daily Optimization", description: "Monitor, optimize & scale for best ROI" },
   ];
 
+  const leadGenSEO = getPageSEO("leadGeneration");
+  const seoSchemas = [
+    generateBreadcrumbSchema([
+      { name: "Home", url: "/" },
+      { name: "Services", url: "/services" },
+      { name: "Lead Generation", url: "/services/lead-generation" }
+    ]),
+    generateServiceSchema({
+      name: "Lead Generation Services for Financial Services",
+      description: "End-to-end lead generation for stock market, trading, and financial services. G2 verified Google Ads, Meta Ads campaigns.",
+      url: "/services/lead-generation",
+      priceRange: "₹₹₹"
+    })
+  ];
+
   return (
     <Layout hideWhatsAppButton={true}>
+      <SEOHead seo={leadGenSEO} schemas={seoSchemas} />
       <div className="bg-white overflow-hidden">
         {/* Hero Section */}
         <section className="relative py-20 md:py-28 px-4 overflow-hidden">

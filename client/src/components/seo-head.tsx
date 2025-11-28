@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect, useRef } from "react";
 import { PageSEO, SITE_CONFIG, getFullCanonicalUrl } from "@/lib/seo-config";
 
 interface SEOHeadProps {
@@ -7,6 +7,8 @@ interface SEOHeadProps {
 }
 
 export function SEOHead({ seo, schemas = [] }: SEOHeadProps) {
+  const schemaIdsRef = useRef<string[]>([]);
+
   useEffect(() => {
     document.title = seo.title;
     
@@ -34,8 +36,17 @@ export function SEOHead({ seo, schemas = [] }: SEOHeadProps) {
     updateMetaTag("twitter:description", seo.description, "name");
     updateMetaTag("twitter:image", `${SITE_CONFIG.siteUrl}${seo.ogImage || SITE_CONFIG.defaultOgImage}`, "name");
     
+    schemaIdsRef.current.forEach(id => {
+      const oldScript = document.getElementById(id);
+      if (oldScript) oldScript.remove();
+    });
+    schemaIdsRef.current = [];
+    
+    const pageId = seo.canonical.replace(/\//g, '-') || 'home';
     schemas.forEach((schema, index) => {
-      const scriptId = `schema-${index}`;
+      const scriptId = `schema-${pageId}-${index}`;
+      schemaIdsRef.current.push(scriptId);
+      
       let script = document.getElementById(scriptId) as HTMLScriptElement;
       
       if (!script) {
@@ -49,12 +60,11 @@ export function SEOHead({ seo, schemas = [] }: SEOHeadProps) {
     });
     
     return () => {
-      const existingSchemas = document.querySelectorAll('script[type="application/ld+json"]');
-      existingSchemas.forEach((script) => {
-        if (script.id.startsWith("schema-")) {
-          script.remove();
-        }
+      schemaIdsRef.current.forEach(id => {
+        const script = document.getElementById(id);
+        if (script) script.remove();
       });
+      schemaIdsRef.current = [];
     };
   }, [seo, schemas]);
 
