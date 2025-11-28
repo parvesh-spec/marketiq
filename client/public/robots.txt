@@ -1,0 +1,22 @@
+User-agent: *
+Allow: /
+
+# Sitemap
+Sitemap: https://marketiq.click/sitemap.xml
+
+# Disallow admin/dashboard pages
+Disallow: /dashboard
+Disallow: /dashboard/*
+Disallow: /login
+Disallow: /api/
+
+# Allow all crawlers to access main pages
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+# Crawl delay for less important bots
+User-agent: *
+Crawl-delay: 1
