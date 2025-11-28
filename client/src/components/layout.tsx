@@ -3,6 +3,7 @@ import { Link } from "wouter";
 import { useState } from "react";
 import { AuthDialog } from "@/components/auth-dialog";
 import { WhatsAppButton } from "@/components/whatsapp-button";
+import { ProtectedEmailLink } from "@/components/obfuscated-email";
 import { useAuth } from "@/hooks/use-auth";
 import { User, Menu, X } from "lucide-react";
 import marketiqLogo from "@/assets/marketiq-logo.jpeg";
@@ -185,9 +186,11 @@ export function Layout({ children, hideWhatsAppButton = false }: LayoutProps) {
               <h4 className="font-bold mb-4">Connect</h4>
               <ul className="space-y-2 text-gray-400 text-sm">
                 <li>
-                  <a href="mailto:support@marketiq.click" className="hover:text-white transition-colors" data-testid="link-footer-email">
-                    support@marketiq.click
-                  </a>
+                  <ProtectedEmailLink 
+                    email="support@marketiq.click" 
+                    className="hover:text-white transition-colors"
+                    data-testid="link-footer-email"
+                  />
                 </li>
                 <li>
                   <a href="tel:+917042740180" className="hover:text-white transition-colors" data-testid="link-footer-phone">
