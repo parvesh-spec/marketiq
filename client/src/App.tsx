@@ -23,6 +23,7 @@ import BotSolutionsPage from "@/pages/service-bot-solutions";
 import PrivacyPolicyPage from "@/pages/privacy-policy";
 import TermsOfServicePage from "@/pages/terms-of-service";
 import RefundPolicyPage from "@/pages/refund-policy";
+import WebsiteDevelopmentPage from "@/pages/website-development";
 
 function Router() {
   return (
@@ -33,6 +34,7 @@ function Router() {
       <Route path="/services/google-ads" component={GoogleAdsPage} />
       <Route path="/services/telegram-ads" component={TelegramAdsPage} />
       <Route path="/services/bot-solutions" component={BotSolutionsPage} />
+      <Route path="/services/website-development" component={WebsiteDevelopmentPage} />
       <Route path="/contact" component={ContactPage} />
       <Route path="/privacy-policy" component={PrivacyPolicyPage} />
       <Route path="/terms-of-service" component={TermsOfServicePage} />
