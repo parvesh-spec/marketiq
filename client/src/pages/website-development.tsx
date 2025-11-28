@@ -10,7 +10,7 @@ import { SiWhatsapp } from "react-icons/si";
 import { motion } from "framer-motion";
 import { FloatingShapes } from "@/components/animated-background";
 import { useEffect } from "react";
-import { initFacebookPixel, addAdditionalPixel } from "@/lib/facebook-pixel";
+import { initFacebookPixel, addAdditionalPixel, trackLandingPageContact, resetSessionContactEventId } from "@/lib/facebook-pixel";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 40 },
@@ -29,32 +29,20 @@ const staggerContainer = {
 const WHATSAPP_NUMBER = "917056636354";
 const WHATSAPP_MESSAGE = encodeURIComponent("Hi! I'm interested in the ₹15,000 website development package. Please share more details.");
 const WEB_DEV_PIXEL_ID = import.meta.env.VITE_WEB_DEV_PIXEL_ID;
-
-const trackContactEvent = () => {
-  if (typeof window !== 'undefined' && (window as any).fbq) {
-    (window as any).fbq('track', 'Contact', {
-      content_name: 'Website Development Landing Page',
-      content_category: 'Service Inquiry',
-      value: 15000,
-      currency: 'INR'
-    });
-  }
-  
-  if (typeof window !== 'undefined' && (window as any).dataLayer) {
-    (window as any).dataLayer.push({
-      event: 'contact',
-      contact_source: 'website_development_landing',
-      service_value: 15000
-    });
-  }
-};
+const PRIMARY_PIXEL_ID = "520700944254644";
+const PAGE_IDENTIFIER = "website_development_landing";
 
 const handleWhatsAppClick = () => {
-  trackContactEvent();
+  // Track Contact with session-based deduplication
+  // Same event_id for all clicks on this page session = Facebook deduplicates automatically
+  trackLandingPageContact(
+    PAGE_IDENTIFIER, 
+    'Website Development Landing Page', 
+    15000, 
+    'INR'
+  );
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MESSAGE}`, '_blank');
 };
-
-const PRIMARY_PIXEL_ID = "520700944254644";
 
 export default function WebsiteDevelopmentPage() {
   useEffect(() => {
@@ -69,6 +57,11 @@ export default function WebsiteDevelopmentPage() {
     };
     
     initializePixels();
+    
+    // Cleanup: Reset session event ID when leaving this page
+    return () => {
+      resetSessionContactEventId();
+    };
   }, []);
 
   const packageFeatures = [

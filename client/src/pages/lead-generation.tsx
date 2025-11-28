@@ -10,7 +10,7 @@ import { SiWhatsapp, SiTelegram, SiGoogleads, SiMeta } from "react-icons/si";
 import { motion } from "framer-motion";
 import { FloatingShapes } from "@/components/animated-background";
 import { useEffect } from "react";
-import { initFacebookPixel, addAdditionalPixel } from "@/lib/facebook-pixel";
+import { initFacebookPixel, addAdditionalPixel, trackLandingPageContact, resetSessionContactEventId } from "@/lib/facebook-pixel";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 40 },
@@ -30,28 +30,17 @@ const WHATSAPP_NUMBER = "917056636354";
 const WHATSAPP_MESSAGE = encodeURIComponent("Hi! I'm interested in Lead Generation services for my business. Please share more details.");
 const WEB_DEV_PIXEL_ID = import.meta.env.VITE_WEB_DEV_PIXEL_ID;
 const PRIMARY_PIXEL_ID = "520700944254644";
-
-const trackContactEvent = () => {
-  if (typeof window !== 'undefined' && (window as any).fbq) {
-    (window as any).fbq('track', 'Contact', {
-      content_name: 'Lead Generation Landing Page',
-      content_category: 'Service Inquiry',
-      value: 25000,
-      currency: 'INR'
-    });
-  }
-  
-  if (typeof window !== 'undefined' && (window as any).dataLayer) {
-    (window as any).dataLayer.push({
-      event: 'contact',
-      contact_source: 'lead_generation_landing',
-      service_value: 25000
-    });
-  }
-};
+const PAGE_IDENTIFIER = "lead_generation_landing";
 
 const handleWhatsAppClick = () => {
-  trackContactEvent();
+  // Track Contact with session-based deduplication
+  // Same event_id for all clicks on this page session = Facebook deduplicates automatically
+  trackLandingPageContact(
+    PAGE_IDENTIFIER, 
+    'Lead Generation Landing Page', 
+    25000, 
+    'INR'
+  );
   window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${WHATSAPP_MESSAGE}`, '_blank');
 };
 
@@ -68,6 +57,11 @@ export default function LeadGenerationPage() {
     };
     
     initializePixels();
+    
+    // Cleanup: Reset session event ID when leaving this page
+    return () => {
+      resetSessionContactEventId();
+    };
   }, []);
 
   const services = [
