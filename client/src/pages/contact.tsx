@@ -11,6 +11,7 @@ import { AnimatedBackground, FloatingShapes } from "@/components/animated-backgr
 import { SEOHead } from "@/components/seo-head";
 import { getPageSEO } from "@/lib/seo-config";
 import { generateBreadcrumbSchema } from "@/lib/structured-data";
+import { ProtectedEmailLink } from "@/components/obfuscated-email";
 
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -198,13 +199,11 @@ export default function ContactPage() {
                         </div>
                         <div>
                           <h3 className="font-bold mb-1">Email Us</h3>
-                          <a 
-                            href="mailto:support@marketiq.click" 
+                          <ProtectedEmailLink 
+                            email="support@marketiq.click" 
                             className="text-blue-600 hover:text-blue-700 font-medium"
                             data-testid="link-email"
-                          >
-                            support@marketiq.click
-                          </a>
+                          />
                           <p className="text-sm text-gray-500">Quick response within 24 hours</p>
                         </div>
                       </div>
