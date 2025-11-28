@@ -90,6 +90,84 @@ function generateEventId(uuid: string): string {
   return `${uuid}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
 }
 
+// Session-based Contact event ID storage (for landing page deduplication)
+// This ensures same user clicking multiple buttons on same page = one Contact event
+let landingPageContactEventId: string | null = null;
+let landingPageSessionId: string | null = null;
+
+// Generate or get session-based event ID for landing page Contact events
+export function getSessionContactEventId(pageIdentifier: string): string {
+  // Create session ID based on page + pageview
+  const currentSessionId = `${pageIdentifier}_${performance.now().toString(36)}`;
+  
+  // If no session or new page, generate new event ID
+  if (!landingPageContactEventId || landingPageSessionId !== pageIdentifier) {
+    landingPageSessionId = pageIdentifier;
+    landingPageContactEventId = `contact_${pageIdentifier}_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    console.log('🆔 Generated new session Contact event_id:', landingPageContactEventId);
+  }
+  
+  return landingPageContactEventId;
+}
+
+// Reset session event ID (call on page unmount if needed)
+export function resetSessionContactEventId(): void {
+  landingPageContactEventId = null;
+  landingPageSessionId = null;
+}
+
+// Track Contact event with session-based deduplication for landing pages
+export function trackLandingPageContact(
+  pageIdentifier: string, 
+  contentName: string, 
+  value: number = 25000,
+  currency: string = 'INR'
+): { success: boolean, eventId: string, isDuplicate: boolean } {
+  console.log('🔄 Tracking Landing Page Contact event:', { pageIdentifier, contentName });
+
+  try {
+    // Get or reuse session-based event ID
+    const eventId = getSessionContactEventId(pageIdentifier);
+    
+    // Check if this is a duplicate click (same event_id already used)
+    const isDuplicate = landingPageContactEventId === eventId && landingPageSessionId === pageIdentifier;
+
+    // Check if tracking is possible
+    if (!isFbqAvailable()) {
+      console.warn('⚠️ Facebook Pixel not available (might be blocked)');
+      return { success: false, eventId, isDuplicate: false };
+    }
+
+    const params = {
+      content_name: contentName,
+      content_category: 'Service Inquiry',
+      value: value,
+      currency: currency
+    };
+
+    // Use fbq track with eventID option for deduplication
+    // Facebook will automatically deduplicate events with same eventID
+    window.fbq('track', 'Contact', params, { eventID: eventId });
+    console.log('✅ Contact event tracked with eventID:', eventId, params);
+    console.log('ℹ️ If user clicks again, Facebook will deduplicate using same eventID');
+
+    // Also push to dataLayer with event_id
+    if (typeof window !== 'undefined' && (window as any).dataLayer) {
+      (window as any).dataLayer.push({
+        event: 'contact',
+        contact_source: pageIdentifier,
+        service_value: value,
+        event_id: eventId
+      });
+    }
+
+    return { success: true, eventId, isDuplicate };
+  } catch (error) {
+    console.warn('⚠️ Error tracking Contact event:', error);
+    return { success: false, eventId: '', isDuplicate: false };
+  }
+}
+
 // Track Contact event with event_id
 export function trackContact(name: string, uuid: string): { success: boolean, eventId: string } {
   console.log('🔄 Attempting to track Contact event:', { name, uuid });
