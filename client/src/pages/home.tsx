@@ -5,6 +5,9 @@ import { Link } from "wouter";
 import { Layout } from "@/components/layout";
 import { motion } from "framer-motion";
 import { AnimatedBackground, FloatingShapes, GridBackground } from "@/components/animated-background";
+import { SEOHead } from "@/components/seo-head";
+import { getPageSEO } from "@/lib/seo-config";
+import { generateOrganizationSchema, generateWebSiteSchema, generateLocalBusinessSchema } from "@/lib/structured-data";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 40 },
@@ -94,8 +97,16 @@ export default function HomePage() {
     },
   ];
 
+  const homeSEO = getPageSEO("home");
+  const schemas = [
+    generateOrganizationSchema(),
+    generateWebSiteSchema(),
+    generateLocalBusinessSchema()
+  ];
+
   return (
     <Layout>
+      <SEOHead seo={homeSEO} schemas={schemas} />
       <div className="bg-white overflow-hidden">
         {/* Hero Section */}
         <section className="relative min-h-[90vh] flex items-center py-20 px-4">

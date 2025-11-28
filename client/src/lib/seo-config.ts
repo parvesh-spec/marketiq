@@ -137,5 +137,12 @@ export function getPageSEO(page: keyof typeof PAGE_SEO): PageSEO {
 }
 
 export function getFullCanonicalUrl(path: string): string {
-  return `${SITE_CONFIG.siteUrl}${path}`;
+  if (!path) return SITE_CONFIG.siteUrl;
+  
+  if (path.startsWith('http://') || path.startsWith('https://')) {
+    return path;
+  }
+  
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${SITE_CONFIG.siteUrl}${normalizedPath}`;
 }

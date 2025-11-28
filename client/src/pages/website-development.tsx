@@ -11,6 +11,9 @@ import { motion } from "framer-motion";
 import { FloatingShapes } from "@/components/animated-background";
 import { useEffect } from "react";
 import { initFacebookPixel, addAdditionalPixel, trackLandingPageContact, resetSessionContactEventId } from "@/lib/facebook-pixel";
+import { SEOHead } from "@/components/seo-head";
+import { getPageSEO } from "@/lib/seo-config";
+import { generateBreadcrumbSchema, generateProductSchema } from "@/lib/structured-data";
 
 const fadeInUp = {
   initial: { opacity: 0, y: 40 },
@@ -114,8 +117,24 @@ export default function WebsiteDevelopmentPage() {
     { step: "04", title: "Review & Go Live", description: "Approve the design and launch within 24 hours" },
   ];
 
+  const webDevSEO = getPageSEO("websiteDevelopment");
+  const seoSchemas = [
+    generateBreadcrumbSchema([
+      { name: "Home", url: "/" },
+      { name: "Services", url: "/services" },
+      { name: "Website Development", url: "/services/website-development" }
+    ]),
+    generateProductSchema({
+      name: "Professional Website Development Package",
+      description: "Get a professional, conversion-focused website for just ₹15,000 with 24-hour delivery. Includes domain, hosting, SEO optimization, and complete tracking setup.",
+      url: "/services/website-development",
+      price: "15000"
+    })
+  ];
+
   return (
     <Layout hideWhatsAppButton={true}>
+      <SEOHead seo={webDevSEO} schemas={seoSchemas} />
       <div className="bg-white overflow-hidden">
         {/* Hero Section */}
         <section className="relative py-20 md:py-28 px-4 overflow-hidden">

@@ -8,6 +8,9 @@ import { useToast } from "@/hooks/use-toast";
 import { Link } from "wouter";
 import { motion } from "framer-motion";
 import { AnimatedBackground, FloatingShapes } from "@/components/animated-background";
+import { SEOHead } from "@/components/seo-head";
+import { getPageSEO } from "@/lib/seo-config";
+import { generateBreadcrumbSchema } from "@/lib/structured-data";
 
 export default function ContactPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -71,8 +74,17 @@ export default function ContactPage() {
     }
   };
 
+  const contactSEO = getPageSEO("contact");
+  const schemas = [
+    generateBreadcrumbSchema([
+      { name: "Home", url: "/" },
+      { name: "Contact", url: "/contact" }
+    ])
+  ];
+
   return (
     <Layout>
+      <SEOHead seo={contactSEO} schemas={schemas} />
       <div className="bg-white overflow-hidden">
         {/* Hero Section */}
         <section className="relative py-20 px-4 overflow-hidden">
